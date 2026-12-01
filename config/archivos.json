@@ -630,5 +630,29 @@
       5,
       6
     ]
+  },
+  "semestres/2026_II/gemelo-digital/descargas/gemelo_brazo_app_linux.zip": {
+    "titulo": "App del gemelo digital para Linux",
+    "descripcion": "Aplicación autónoma del gemelo digital para Linux: simulación, operación local y por red, con manuales y programa del PLC. Sin usuarios ni contraseñas.",
+    "subsistemas": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "semestres/2026_II/gemelo-digital/descargas/gemelo_brazo_app_windows.zip": {
+    "titulo": "App del gemelo digital para Windows",
+    "descripcion": "Aplicación autónoma del gemelo digital para Windows: simulación, operación local y por red, con manuales y programa del PLC. Sin usuarios ni contraseñas.",
+    "subsistemas": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
   }
 }

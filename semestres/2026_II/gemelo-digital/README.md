@@ -10,6 +10,8 @@ PLC S7-200 (puerto 0, PPI) ⇄ cable USB-PPI (/dev/ttyUSB0) ⇄ app gemelo_brazo
 
 ## App de escritorio
 
+Lista para descargar (Linux y Windows, sin usuarios): [`descargas/`](descargas/).
+
 La carpeta `app/` es una aplicación autónoma: solo el gemelo del brazo, con ventana propia (GTK + WebKit),
 three.js incluido (funciona sin internet) y su copia del modelo y de la cinemática. Para llevarla a otra PC:
 
