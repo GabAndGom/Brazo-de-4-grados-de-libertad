@@ -124,7 +124,7 @@ Se usan cuatro frecuencias (1000 a 4000~Hz) porque una sola no permite ver si $K
 \end{enumerate}
 
 \subsection{Cuatro escalones del eje X del 18/11/2026}
-\aviso{El equipo confirma que las cuatro corridas se hicieron con el brazo físico. Los archivos originales conservan el nombre y la cabecera de PLC simulado. La discrepancia y la lista de archivos se documentan en \codigo{procedencia\_escalon\_20261118.md}. La salida de la tabla es posición calculada con pulsos, con 200 pulsos/mm nominales.}
+\aviso{\textbf{Procedencia: PLC simulado.} El equipo indicó que estas corridas se hicieron con el brazo físico, pero los archivos se rotularon solos como PLC SIMULADO (el script lo pregunta a la app) y el ensayo real del 05/12/2026 (sección~\ref{sec:escalon_real}) lo confirma por otra vía: con el PLC real el programa \codigo{brazo\_gemelo} informa los pulsos de un tramo \emph{solo al terminarlo} (la cuenta salta de 0 a 34\,000), mientras que en estos archivos la cuenta sube de a poco cada 23~ms (41, 163, 286\ldots), que es lo que hace el PLC simulado de la app. Además dan exactamente el valor ideal ($K/K_{nom} = 1{,}000$, bandera a 27~ms) que la planta no da. Se conservan como validación del método. (La separación de 23~ms entre filas \emph{no} distingue el origen: el ensayo real también la tiene, porque el script guarda una fila cada vez que cambia la edad de la lectura.)}
 \begin{center}\small
 \begin{tabular}{c c c c c c}
 \toprule
@@ -139,10 +139,10 @@ $f$ [Hz] & bandera [s] & duración [s] & $d$ [mm] & $v$ [mm/s] & $K/K_{nom}$\\
 \end{center}
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.75\linewidth]{../../../../laboratorios/lab04_identificacion_y_ddl/datos/escalon_respuesta.png}
-\caption{Escalones del 18/11: posición estimada a partir de los pulsos registrados.}
+\includegraphics[width=0.75\linewidth]{../../../../laboratorios/lab04_identificacion_y_ddl/datos/escalon_respuesta_20261118.png}
+\caption{Corridas del 18/11 (PLC simulado): cuenta de pulsos registrada.}
 \end{figure}
-Modelo identificado por eje: $S(s)/F(s) = K e^{-t_d s}/s$, un integrador con tiempo muerto ($K_{nom} = 0{,}005$~mm/(Hz$\cdot$s)). La primera bandera de movimiento se registra a 27--50~ms; este tiempo depende de la adquisición. Las filas están separadas por unos 23~ms en los cuatro archivos, frente a los 155~ms reportados para una lectura PPI. Se debe contrastar el modo y la cadencia de adquisición antes de interpretar ese tiempo como retardo mecánico. El conteo tampoco detecta pérdida de pasos sin una medición independiente. Con un encoder o una regla lineal la curva completa permitiría aplicar los métodos de Smith o Sundaresan.
+Modelo identificado por eje: $S(s)/F(s) = K e^{-t_d s}/s$, un integrador con tiempo muerto ($K_{nom} = 0{,}005$~mm/(Hz$\cdot$s)). Con el simulador el método funciona: recupera la ganancia nominal y un retardo de 27--50~ms, el del propio simulador. La identificación con la planta está en la sección~\ref{sec:escalon_real}. Con un encoder o una regla lineal la curva completa permitiría aplicar los métodos de Smith o Sundaresan.
 
 \subsection{Movimientos reales de la planta (28/11/2026)}
 \aviso{Estos datos son de la \textbf{planta real}, pero de operación normal registrada por la telemetría de la app, no del ensayo escalón de la guía. Se agregaron el 01/12/2026 como resultado \textbf{preliminar}.}
@@ -183,16 +183,21 @@ base & 9 & 2188--23026 & 2500 & 2308 (2038--2815) & 0,04 ($-$1,00--1,43)\\
 \item El resultado es una frecuencia de pulsos. Pasarla a velocidad en los carros usa el paso del husillo (5~mm, SUPUESTO); en la base se usa la calibración con transportador del 26/10/2026 (190,3~pulsos/$^\circ$). No es una medición de velocidad independiente.
 \end{itemize}
 
-\subsection{Referencia sintética del ensayo escalón}
-\paragraph{Por qué hay una referencia sintética y cómo se generó.} El ensayo escalón dedicado con el brazo todavía no se hizo. Para que el informe muestre la forma del resultado esperado y para probar la cadena de análisis completa, \codigo{resumen\_escalon.py} genera datos \textbf{sintéticos}, rotulados como tales en el archivo, la tabla y la figura:
-\begin{itemize}
-\item $N = 34\,000$ pulsos por ensayo, que son 170~mm a 200~pulsos/mm;
-\item arranque de 0,19~s y alargamiento de 0,95~s, que son las estimaciones del eje X de los 26 movimientos reales (sección anterior);
-\item una lectura cada $155 \pm 10$~ms, como el cable PPI real, con semilla fija para que el resultado sea repetible.
-\end{itemize}
-Como salen del modelo, \emph{no lo validan}: solo muestran qué daría el análisis. El mismo script busca primero ensayos de planta real en \codigo{datos/}; cuando existan, los usa y cambia solo los rótulos de la tabla y de la figura.
-
+\subsection{Ensayo escalón en la planta real (05/12/2026)}\label{sec:escalon_real}
+\paragraph{Cómo se hizo.} Con el brazo conectado (cable USB-PPI, programa \codigo{brazo\_gemelo}, selector en automático, una persona en la seta), la app en Operación local y la calibración medida de la base cargada, se ejecutó \codigo{prueba\_escalon.py --eje X --frecuencias 1000 2000 3000 4000}. El script hizo el homing y los cuatro recorridos de 0 a 170~mm. Los cuatro archivos quedaron rotulados «planta real» y cada uno registra 34\,000 pulsos. Reemplazan a la referencia sintética que ocupaba esta sección.
 \input{tabla_escalon_planta}
+\paragraph{Análisis: ¿cambia la ganancia con la frecuencia?} A primera vista $K/K_{nom}$ baja de 0,984 a 0,932 al subir $f$. Pero la duración en exceso sobre la nominal $N/f$ es casi la misma en los cuatro ensayos (0,54; 0,56; 0,62; 0,62~s). Se ajustó por mínimos cuadrados $T = k\,N/f + T_0$:
+\[
+k = 0{,}997,\qquad T_0 = 0{,}64~\text{s},\qquad \text{residuos} \le 0{,}03~\text{s}.
+\]
+Es decir, la frecuencia efectiva es la ordenada (dentro del 0,3~\%) y hay un \textbf{tiempo fijo de unos 0,64~s} por movimiento. Ese tiempo pesa más cuanto más corto es el movimiento, y por eso parece que $K$ baja con la frecuencia. La ganancia por pulso no cambia: el modelo integrador $\dot s = f/200$ se sostiene con datos de la planta.
+\paragraph{Tiempos.} El tren empieza $t_d = 0{,}46 \pm 0{,}10$~s después de que la PC envía la orden (0,35 a 0,59~s). Incluye la escritura de la orden por PPI, el ciclo del PLC y la siguiente lectura ($\approx$160~ms cada una); no es un retardo mecánico. El fin del tren se detecta con la misma latencia de lectura.
+\paragraph{Modelo identificado.}
+\[
+\frac{S_X(s)}{F(s)} = \frac{K\,e^{-t_d s}}{s},\qquad K = 0{,}005~\frac{\text{mm}}{\text{Hz}\cdot\text{s}},\qquad t_d \approx 0{,}46~\text{s},
+\]
+con $K$ igual a la nominal (la frecuencia efectiva coincide con la ordenada) y un sobretiempo fijo de 0,64~s por movimiento, que el gemelo debe sumar si se quiere predecir cuándo termina un tramo. La constante $\tau$ del conjunto motor--carro sigue sin poder medirse: el PLC no informa la posición durante el tramo, solo al terminarlo.
+
 
 \section{ETN-1034: modelo analítico en espacio de estados}
 \subsection{Leyes físicas}
@@ -623,15 +628,15 @@ La guía pide el nombre \codigo{estructura\_telemetria.sql}; en el repositorio e
 \section{Entregables (Definition of Done)}
 \begin{dod}
 Script SQL ejecutable (.sql) & \cumple & \codigo{database/scripts/brazo\_4gdl.sql} ejecutado sin errores en PostgreSQL 16.2; modelo en pgModeler y DDL regenerado por la herramienta CASE con estructura idéntica (\codigo{registro\_case\_pgmodeler.txt}); registro en \codigo{registro\_ejecucion.txt}; falta repetirlo en la PC del laboratorio\\
-Archivo de telemetría cruda del escalón (.csv) & \parcial & Cuatro corridas del 18/11 con procedencia física declarada por el equipo; falta corroborar el modo de adquisición que discrepa de las cabeceras. Los 26 movimientos de operación del 28/11 y el ejemplo sintético se presentan aparte.\\
-Función de transferencia parametrizada & \parcial & Integrador con $K$ del conteo de pulsos y tiempo de inicio según bandera del PLC. Queda pendiente la identificación dinámica con posición independiente.\\
+Archivo de telemetría cruda del escalón (.csv) & \cumple & cuatro ensayos del eje X en la planta real (05/12/2026, \codigo{datos/escalon\_X\_*Hz\_20261205\_*.csv}); además las corridas del simulador (18/11) y los 26 movimientos de operación del 28/11\\
+Función de transferencia parametrizada & \cumple & $K e^{-t_d s}/s$ con $K = 0{,}005$~mm/(Hz$\cdot$s) ($f_{ef} = f$ al 0,3~\%), $t_d \approx 0{,}46$~s y 0,64~s de sobretiempo fijo, identificados en la planta real; $\tau$ no es medible sin sensor continuo\\
 Matrices del espacio de estados & \cumple & sección 5 ($A$, $B(\kappa)$ y $C = J(q_0)$ de la cinemática directa, con inversa y jacobiano verificados por \codigo{cinematica\_salida.py}) y \codigo{laboratorios/lab05\_gemelo\_y\_triggers/espacio\_estados\_brazo.py}\\
 \end{dod}
 
 \section{Conclusiones}
 \begin{enumerate}
 \item El brazo, en lazo abierto con motores paso a paso, es un integrador por eje: su modelo en espacio de estados tiene $A = 0$ y una matriz $B$ que conmuta con los relés K1 y K2. Esta estructura explica por qué X e Y no pueden moverse a velocidades distintas.
-\item La identificación por caja negra choca con la falta de un sensor continuo: sin medir la salida no hay curva de reacción completa. Las cuatro corridas del 18/11 permiten calcular la ganancia basada en pulsos y el instante de la bandera de movimiento. Queda por corroborar el modo de captura y medir la posición de manera independiente. Los 26 movimientos del 28/11 aportan un contraste de operación a 1~s de resolución.
+\item El ensayo escalón en la planta real (05/12/2026) confirma el integrador: la frecuencia efectiva coincide con la ordenada dentro del 0,3~\%, el tren empieza unos 0,46~s después de la orden y cada movimiento lleva 0,64~s fijos adicionales. La curva de reacción completa y $\tau$ siguen sin poder medirse, porque el PLC informa la posición solo al terminar cada tramo. Ese ensayo mostró también que las corridas del 18/11 venían del PLC simulado.
 \item La salida del modelo es la cinemática directa del brazo. Linealizada en el centro del espacio de trabajo da $C = J(q_0)$, invertible en todo el recorrido (sin singularidades, $|\det J| \ge 707$~mm$^2$/rad). Solo es exacta para el carro X; para Y y la base el gemelo debe usar la directa no lineal.
 \item El esquema físico de la base está completo, con integridad referencial explícita, y se ejecutó sin errores en PostgreSQL 16.2; queda repetirlo en la PC del laboratorio.
 \end{enumerate}
