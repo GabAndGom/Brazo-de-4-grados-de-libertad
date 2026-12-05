@@ -48,7 +48,34 @@ Posición con el programa \codigo{brazo\_gemelo} cargado & exacta al pulso mient
 Con un recorrido de 170~mm, el error máximo de 1,35~mm equivale a un ajuste del $1 - 1{,}35/170 = 99{,}2\%$ en posición, por encima del 95\% que pide la guía. \textbf{Advertencia}: este índice compara el estimador con la cuenta de pulsos del PLC, no con una medición independiente de la garra. Falta medir con calibre la posición real en varios puntos (pendiente en el manual técnico) y presentar el índice de ajuste frente a esa medición.
 
 \subsection{Modelo de Simulink e índice de fidelidad}
-\paragraph{Simulink.} \codigo{crear\_gemelo\_simulink.m} construye por comandos el modelo \codigo{gemelo\_brazo.slx}: un bloque \emph{From Workspace} con las frecuencias del ensayo escalón (laboratorio 4), el bloque \emph{State-Space} continuo y el \emph{Discrete State-Space} con $G = I$, $H = T_sB$ y $T_s = 25$~ms, y los compara con la posición que informa el PLC. El modelo se genera al ejecutar el script en MATLAB; en la PC de desarrollo no hay MATLAB, así que el \codigo{.slx} no se pudo crear ni probar todavía.
+\paragraph{Simulink.} \codigo{crear\_gemelo\_simulink.m} construye por comandos el modelo \codigo{gemelo\_brazo.slx}: un bloque \emph{From Workspace} con las frecuencias del ensayo escalón (laboratorio 4), el bloque \emph{State-Space} continuo y el \emph{Discrete State-Space} con $G = I$, $H = T_sB$ y $T_s = 25$~ms, y los compara con la posición que informa el PLC. El modelo se genera al ejecutar el script en MATLAB; se ejecutó en MATLAB Online el 04/12/2026 (párrafo siguiente).
+
+\paragraph{Ejecución en MATLAB (04/12/2026).} El script se ejecutó en MATLAB Online R2026b con Simulink y generó \codigo{gemelo\_brazo.slx}, versionado en la carpeta del laboratorio. La primera ejecución mostró dos detalles del script, que se escribió sin MATLAB, y se corrigieron: el bloque \emph{From Workspace} ahora mantiene el último valor al terminar los datos (\emph{Holding final value}), y cada salida se compara con su propio eje de tiempo, porque la discreta se registra cada 25~ms.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{../../../../laboratorios/lab05_gemelo_y_triggers/matlab/gemelo_brazo_diagrama.png}
+\caption{Modelo \codigo{gemelo\_brazo.slx} generado por \codigo{crear\_gemelo\_simulink.m} (MATLAB R2026b).}
+\end{figure}
+Índice de ajuste NRMSE de Simulink con los cuatro ensayos (registro en \codigo{matlab/salida\_simulink\_MATLAB.txt}):
+\begin{center}\small
+\begin{tabular}{c c c}
+\toprule
+Ensayo & Gemelo continuo & Gemelo discreto (ZOH, $T_s$ = 25~ms)\\
+\midrule
+1000~Hz & 99,83~\% & 99,85~\%\\
+2000~Hz & 99,74~\% & 99,72~\%\\
+3000~Hz & 99,60~\% & 99,46~\%\\
+4000~Hz & 99,39~\% & 99,40~\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\linewidth]{../../../../laboratorios/lab05_gemelo_y_triggers/matlab/gemelo_vs_plc_4000Hz.png}
+\caption{Ensayo de 4000~Hz: cuenta de pulsos del PLC frente al gemelo continuo y discreto (Simulink).}
+\end{figure}
+\aviso{Los cuatro ensayos son del \textbf{PLC simulado} (laboratorio 4): el índice valida que el gemelo de Simulink reproduce el modelo y la discretización, no la fidelidad frente a la planta, que se obtiene con la medición con calibre.}
+En MATLAB también se ejecutó \codigo{espacio\_estados\_brazo.m} (Control System Toolbox): da los mismos rangos de controlabilidad y observabilidad que la sección siguiente, $G = I$, $H = T_sB$ y $G(z) = 0{,}000125/(z-1)$ para un carro (\codigo{matlab/salida\_espacio\_estados\_MATLAB.txt}).
 
 \paragraph{Equivalente en Python.} \codigo{indice\_fidelidad.py --ensayo} hace la misma simulación (continua y discreta ZOH) y calcula el índice de ajuste NRMSE $= 100\,(1 - \lVert y - \hat y\rVert / \lVert y - \bar y\rVert)$, como \codigo{compare} de MATLAB. Con los cuatro ensayos del PLC simulado da entre 99,5 y 99,9~\% (error máximo 0,5~mm, por la resolución de 25~ms). Igual que el 99,2~\% anterior, compara contra la cuenta de pulsos.
 
@@ -165,7 +192,7 @@ Con 18\,000 muestras sintéticas ya cargadas se repitió la inyección de un val
 
 \section{Entregables (Definition of Done)}
 \begin{dod}
-Archivos de simulación (.slx / .m) con el gemelo y el rango de matrices & \parcial & gemelo en la app, \codigo{espacio\_estados\_brazo.m}/\codigo{.py}, \codigo{crear\_gemelo\_simulink.m} (genera el \codigo{.slx}; sin ejecutar por falta de MATLAB) e \codigo{indice\_fidelidad.py}\\
+Archivos de simulación (.slx / .m) con el gemelo y el rango de matrices & \cumple & gemelo en la app, \codigo{espacio\_estados\_brazo.m}/\codigo{.py}, \codigo{crear\_gemelo\_simulink.m} y \codigo{gemelo\_brazo.slx} (ejecutados en MATLAB R2026b el 04/12/2026, ajuste de 99,4 a 99,9~\%) e \codigo{indice\_fidelidad.py}\\
 Índice de fidelidad frente a la planta (más de 95~\%) & \parcial & procedimiento y plantilla \codigo{medicion\_calibre.csv} listos; faltan las mediciones con calibre\\
 Script SQL de lógica de servidor (PL/pgSQL) & \cumple & \codigo{database/scripts/brazo\_4gdl.sql} y \codigo{prueba\_reglas.sql}, ejecutados en PostgreSQL 16.2 (\codigo{registro\_ejecucion.txt})\\
 Informe de cierre de fase 2 & \cumple & este informe, con el del laboratorio 4\\

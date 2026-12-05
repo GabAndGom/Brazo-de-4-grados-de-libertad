@@ -8,7 +8,7 @@ Guía: [`guia_laboratorio_5.pdf`](../../guias/guia_laboratorio_5.pdf) · entrega
 
 | Entregable | Archivo | Estado |
 |---|---|---|
-| Archivos de simulación (.slx / .m) y cálculo de rangos | [`espacio_estados_brazo.m`](espacio_estados_brazo.m) | parcial: el .slx lo genera crear_gemelo_simulink.m (sin ejecutar, falta MATLAB) |
+| Archivos de simulación (.slx / .m) y cálculo de rangos | [`gemelo_brazo.slx`](gemelo_brazo.slx), [`espacio_estados_brazo.m`](espacio_estados_brazo.m) | cumplido: ejecutados en MATLAB R2026b el 04/12/2026 (ajuste 99,4–99,9 % con los ensayos del PLC simulado); salidas en [`matlab/`](matlab/) |
 | Script SQL de lógica de servidor (funciones y triggers) | [`brazo_4gdl.sql`](../../database/scripts/brazo_4gdl.sql) | cumplido; pruebas en prueba_reglas.sql |
 | Informe de cierre de la fase 2 (fidelidad del gemelo y resiliencia del backend) | [`informe_lab05.pdf`](informe_lab05.pdf) | cumplido; falta la medición con calibre y la firma |
 
@@ -17,6 +17,7 @@ Guía: [`guia_laboratorio_5.pdf`](../../guias/guia_laboratorio_5.pdf) · entrega
 | Material | Archivo |
 |---|---|
 | Generador del modelo de Simulink | [`crear_gemelo_simulink.m`](crear_gemelo_simulink.m) |
+| Modelo de Simulink generado y resultados de MATLAB | [`gemelo_brazo.slx`](gemelo_brazo.slx), [`matlab/`](matlab/) |
 | Espacio de estados en Python y su salida | [`espacio_estados_brazo.py`](espacio_estados_brazo.py) |
 | Salida del cálculo | [`salida_espacio_estados.txt`](salida_espacio_estados.txt) |
 | Índice de fidelidad del gemelo | [`indice_fidelidad.py`](indice_fidelidad.py) |

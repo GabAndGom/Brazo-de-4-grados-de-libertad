@@ -9,8 +9,8 @@
 % bloque State-Space es lineal e invariante. Se crean dos versiones en el mismo modelo:
 %   continua   State-Space            (integradores)
 %   discreta   Discrete State-Space   G = I, H = Ts*B, Ts = 25 ms (retención de orden cero, laboratorio 5)
-% Requiere Simulink. Escrito sin poder ejecutarlo en la PC de desarrollo (no tiene MATLAB): si una versión
-% de MATLAB cambia el nombre de un bloque, el error lo indica en la línea de add_block correspondiente.
+% Requiere Simulink. Probado en MATLAB Online R2026b (04/12/2026): genera gemelo_brazo.slx y da un ajuste
+% de 99,4 a 99,9 % con los cuatro ensayos del PLC simulado.
 function crear_gemelo_simulink(csv)
 aqui = fileparts(mfilename('fullpath'));
 if nargin < 1
@@ -47,16 +47,17 @@ if bdIsLoaded(mdl), close_system(mdl, 0); end
 new_system(mdl);
 set_param(mdl, 'StopTime', num2str(t(end)), 'Solver', 'ode45', 'MaxStep', '0.01');
 add_block('simulink/Sources/From Workspace', [mdl '/Frecuencias'], 'VariableName', 'entrada', ...
-          'Interpolate', 'off', 'Position', [40 100 140 140]);
+          'Interpolate', 'off', 'OutputAfterFinalValue', 'Holding final value', ...
+          'Position', [40 100 140 140]);
 add_block('simulink/Continuous/State-Space', [mdl '/Brazo continuo'], 'A', mat2str(A), 'B', mat2str(B), ...
           'C', mat2str(C), 'D', mat2str(D), 'X0', mat2str(x0), 'Position', [220 40 330 100]);
 add_block('simulink/Discrete/Discrete State-Space', [mdl '/Brazo discreto (ZOH)'], 'A', mat2str(G), ...
           'B', mat2str(H), 'C', mat2str(C), 'D', mat2str(D), 'X0', mat2str(x0), 'SampleTime', num2str(Ts), ...
           'Position', [220 150 330 210]);
 add_block('simulink/Sinks/To Workspace', [mdl '/y continuo'], 'VariableName', 'y_continuo', ...
-          'SaveFormat', 'Array', 'Position', [400 55 480 85]);
+          'SaveFormat', 'StructureWithTime', 'Position', [400 55 480 85]);
 add_block('simulink/Sinks/To Workspace', [mdl '/y discreto'], 'VariableName', 'y_discreto', ...
-          'SaveFormat', 'Array', 'Position', [400 165 480 195]);
+          'SaveFormat', 'StructureWithTime', 'Position', [400 165 480 195]);
 add_block('simulink/Sinks/Scope', [mdl '/Posiciones'], 'NumInputPorts', '2', 'Position', [400 230 440 290]);
 add_line(mdl, 'Frecuencias/1', 'Brazo continuo/1', 'autorouting', 'on');
 add_line(mdl, 'Frecuencias/1', 'Brazo discreto (ZOH)/1', 'autorouting', 'on');
@@ -69,17 +70,17 @@ fprintf('Modelo guardado: %s\n', fullfile(aqui, [mdl '.slx']));
 
 % ------------------------------------------------------------ simulación y fidelidad
 sal = sim(mdl, 'ReturnWorkspaceOutputs', 'on');
-tout = sal.tout;
-yc = sal.y_continuo;  yd = sal.y_discreto;
+tc = sal.y_continuo.time;  td = sal.y_discreto.time;
+yc = sal.y_continuo.signals.values;  yd = sal.y_discreto.signals.values;
 k = 2 + (eje == 'Y');
-medido = interp1(t, T.pulsos / K_xy, tout, 'previous', 'extrap');
-ajuste = @(y) 100 * (1 - norm(medido - y) / norm(medido - mean(medido)));
+med = @(tt) interp1(t, T.pulsos / K_xy, max(tt, t(1)), 'previous', 'extrap');   % antes del primer dato: el primero
+ajuste = @(tt, y) 100 * (1 - norm(med(tt) - y) / norm(med(tt) - mean(med(tt))));
 fprintf('Ensayo: %s\n', csv);
-fprintf('Índice de ajuste (NRMSE) continuo: %.2f %%   discreto: %.2f %%\n', ajuste(yc(:, k)), ajuste(yd(:, k)));
+fprintf('Índice de ajuste (NRMSE) continuo: %.2f %%   discreto: %.2f %%\n', ajuste(tc, yc(:, k)), ajuste(td, yd(:, k)));
 fprintf('Atención: compara con la posición que informa el PLC (cuenta de pulsos). La fidelidad frente a la\n');
 fprintf('planta real se obtiene con indice_fidelidad.py y las mediciones con calibre (medicion_calibre.csv).\n');
 figure; stairs(t, T.pulsos / K_xy, 'k', 'LineWidth', 1); hold on;
-plot(tout, yc(:, k), 'LineWidth', 1.2); plot(tout, yd(:, k), '--', 'LineWidth', 1.2);
+plot(tc, yc(:, k), 'LineWidth', 1.2); stairs(td, yd(:, k), '--', 'LineWidth', 1.2);
 xlabel('t [s]'); ylabel(['s_' eje ' [mm]']); grid on;
 legend('PLC (cuenta de pulsos)', 'gemelo continuo', 'gemelo discreto (Ts = 25 ms)', 'Location', 'best');
 end

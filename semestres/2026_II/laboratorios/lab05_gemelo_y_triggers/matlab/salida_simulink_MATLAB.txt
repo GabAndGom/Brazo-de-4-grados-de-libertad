@@ -1,0 +1,26 @@
+% Ejecutado en MATLAB Online R2026b (04/12/2026)
+MATLAB 26.2.0.3468271 (R2026b) Update 2
+[> In crear_gemelo_simulink (line 47)] 
+Modelo guardado: /MATLAB Drive/brazo_fase2/lab05_gemelo_y_triggers/gemelo_brazo.slx
+Ensayo: /MATLAB Drive/brazo_fase2/lab04_identificacion_y_ddl/datos/escalon_X_1000Hz_SIMULADO_20261118_222823.csv
+Índice de ajuste (NRMSE) continuo: 99.83 %   discreto: 99.85 %
+Atención: compara con la posición que informa el PLC (cuenta de pulsos). La fidelidad frente a la
+planta real se obtiene con indice_fidelidad.py y las mediciones con calibre (medicion_calibre.csv).
+[> In crear_gemelo_simulink (line 47)] 
+Modelo guardado: /MATLAB Drive/brazo_fase2/lab05_gemelo_y_triggers/gemelo_brazo.slx
+Ensayo: /MATLAB Drive/brazo_fase2/lab04_identificacion_y_ddl/datos/escalon_X_2000Hz_SIMULADO_20261118_222849.csv
+Índice de ajuste (NRMSE) continuo: 99.74 %   discreto: 99.72 %
+Atención: compara con la posición que informa el PLC (cuenta de pulsos). La fidelidad frente a la
+planta real se obtiene con indice_fidelidad.py y las mediciones con calibre (medicion_calibre.csv).
+[> In crear_gemelo_simulink (line 47)] 
+Modelo guardado: /MATLAB Drive/brazo_fase2/lab05_gemelo_y_triggers/gemelo_brazo.slx
+Ensayo: /MATLAB Drive/brazo_fase2/lab04_identificacion_y_ddl/datos/escalon_X_3000Hz_SIMULADO_20261118_222910.csv
+Índice de ajuste (NRMSE) continuo: 99.60 %   discreto: 99.46 %
+Atención: compara con la posición que informa el PLC (cuenta de pulsos). La fidelidad frente a la
+planta real se obtiene con indice_fidelidad.py y las mediciones con calibre (medicion_calibre.csv).
+[> In crear_gemelo_simulink (line 47)] 
+Modelo guardado: /MATLAB Drive/brazo_fase2/lab05_gemelo_y_triggers/gemelo_brazo.slx
+Ensayo: /MATLAB Drive/brazo_fase2/lab04_identificacion_y_ddl/datos/escalon_X_4000Hz_SIMULADO_20261118_222928.csv
+Índice de ajuste (NRMSE) continuo: 99.39 %   discreto: 99.40 %
+Atención: compara con la posición que informa el PLC (cuenta de pulsos). La fidelidad frente a la
+planta real se obtiene con indice_fidelidad.py y las mediciones con calibre (medicion_calibre.csv).
