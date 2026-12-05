@@ -14,6 +14,8 @@ Una sola sesión en el laboratorio, de unos **60 minutos**, cierra lo que la Fas
 > golpe o motor que vibra sin avanzar: seta. Las frecuencias del ensayo están entre 1000 y 4000 Hz, dentro del rango
 > probado sin pérdida de pasos (500–5000 Hz); el script no acepta otras.
 
+![Partes del brazo](img_toma_datos/f1_partes_del_brazo.jpg)
+
 ---
 
 ## 0. Antes de ir (en casa)
@@ -35,6 +37,8 @@ Una sola sesión en el laboratorio, de unos **60 minutos**, cierra lo que la Fas
 3. Poner el **selector del panel en automático (I0.5)**: si no, el PLC rechaza las órdenes de la PC.
 4. Abrir la app en **Operación local**. En la pestaña **Conexión**, marcar **Habilitar el mando**.
 5. Hacer **homing** desde la app y esperar a que termine (los tres ejes en su final de carrera).
+
+![Botonera: seta QS y selector QA en Auto](img_toma_datos/f2_botonera.jpg)
 
 ## A. Ensayo escalón (≈ 10 min)
 
@@ -59,6 +63,14 @@ python3 prueba_escalon.py --eje X --frecuencias 1000 2000 3000 4000
 
 Es la medición **independiente** que pide la firma del docente: compara dónde está de verdad la garra con lo que
 calcula el gemelo.
+
+![TCP: centro entre las mordazas](img_toma_datos/f3_tcp_garra.jpg)
+
+![Qué medir: r y z](img_toma_datos/f4_que_medir_r_z.png)
+
+![Cómo se ve cada pose](img_toma_datos/f6_las_11_poses.png)
+
+![Poses con la base girada](img_toma_datos/f5_vista_superior.png)
 
 Para cada fila de `medicion_calibre.csv` (θ, s_X, s_Y):
 
