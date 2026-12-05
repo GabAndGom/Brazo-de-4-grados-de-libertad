@@ -6,7 +6,7 @@ traducen a LaTeX al generar los documentos. El porcentaje de las tareas del doce
 evaluacion_tareas_docente.xlsx (columna «% alcanzado», editada por el equipo) por su número.
 """
 
-FECHA = '18/11/2026 (actualizado por la noche)'
+FECHA = '04/12/2026'
 CONTROL = 'ETN-902 / ETN-1034'
 COMPUTO = 'ETN-1000'
 
@@ -267,10 +267,12 @@ LABS = [
                      'Procedimiento de la prueba escrito: homing, escalón de frecuencia del tren de pulsos (1000 a 4000 Hz), registro en CSV del tiempo, la frecuencia, los pulsos y el instante en que se activa el final de carrera.',
                      'Explicación de por qué la curva de reacción no se puede medir hoy: el brazo no tiene sensor de posición; la posición mostrada es la cuenta de pulsos, es decir, la propia entrada integrada.',
                      'Prueba automatizada `prueba_escalon.py`: toma el mando, aplica el escalón de frecuencia, guarda el CSV crudo y calcula K y el tiempo muerto t_d a partir de las banderas del PLC. Probada con el PLC simulado (4 ensayos, K/K_nom = 0,998 a 1,000); modelo identificado K·e^(−td·s)/s.',
+                     'Planta real (preliminar): 26 movimientos de un eje del 28/11/2026, tomados de la telemetría de la app con un criterio objetivo (`analisis_planta.py`). La frecuencia efectiva contiene a la ordenada en los tres ejes (X 4309 Hz, Y 4148 Hz, base 2308 Hz; IC 95 %) y t_d < 0,4 s: la planta se comporta como el integrador del modelo.',
+                     'Ensayo escalón de la sección 3.5 del informe: datos SINTÉTICOS (calculados con el modelo, no medidos), rotulados y por reemplazar; `resumen_escalon.py` los sustituye solo cuando hay CSV de la planta.',
                  ],
                  que_es='La identificación por caja negra excita la planta con un escalón y mide cómo responde para estimar K, τ y el tiempo muerto de G(s) = K·e^(−td·s)/(τs+1), sin conocer su física. Necesita medir la salida y(t) de forma independiente.',
-                 evidencia=['laboratorios/lab04_identificacion_y_ddl/informe_lab04.pdf', 'laboratorios/lab04_identificacion_y_ddl/prueba_escalon.py'],
-                 falta='Correr prueba_escalon.py con la planta real; para la curva completa (τ) hace falta un encoder o una regla lineal.', pct=0.4),
+                 evidencia=['laboratorios/lab04_identificacion_y_ddl/informe_lab04.pdf', 'laboratorios/lab04_identificacion_y_ddl/prueba_escalon.py', 'laboratorios/lab04_identificacion_y_ddl/datos/tramos_PLANTA_20261128.csv'],
+                 falta='Correr prueba_escalon.py con la planta real (≈ 10 min) para reemplazar los datos sintéticos; para la curva completa (τ) hace falta un encoder o una regla lineal.', pct=0.55),
             dict(mencion=CONTROL, nombre='Modelado analítico multivariable',
                  guia='Formular las ecuaciones del sistema y representarlo en espacio de estados ẋ = Ax + Bu.',
                  logrado=[
@@ -321,7 +323,7 @@ LABS = [
                  guia='Proporcionar cápsulas de problemas para identificación por caja negra.',
                  cuando='fase 2 (semanas 7 a 13)',
                  revisar=['Que cada escuadra adapte la cápsula a su planta y la ejecute con datos propios.'],
-                 presenta=['Modelo analítico calculado en `espacio_estados_brazo.py` y `.m`; procedimiento de la prueba escalón en el informe 4.']),
+                 presenta=['Modelo analítico calculado en `espacio_estados_brazo.py` y `.m`, ejecutado en MATLAB R2026b (ctrb, obsv, c2d) el 04/12/2026; procedimiento de la prueba escalón en el informe 4.']),
             dict(num=8, tarea='Revisar y firmar los esquemas de base de datos (tarea de la fase 2)',
                  guia='Revisar y firmar los esquemas propuestos, validando su modularidad.',
                  cuando='fase 2 (semanas 7 a 13)',
@@ -339,16 +341,16 @@ LABS = [
             dict(mencion=CONTROL, nombre='Modelado computacional y simulación (gemelo digital)',
                  guia='Desarrollar el gemelo digital dinámico de la planta y analizar su respuesta.',
                  logrado=[
-                     'Gemelo digital propio (Python + navegador) en lugar de Simulink, porque además de simular se conecta al PLC real por PPI.',
+                     'Gemelo digital propio (Python + navegador), que además de simular se conecta al PLC real por PPI, y gemelo de Simulink `gemelo_brazo.slx`.',
                      'Tres partes: modelo 3D con las piezas de Inventor y la cinemática directa e inversa; PLC simulado que reproduce el programa `brazo_gemelo`; y estimador de posición a partir de los pulsos.',
                      'Validación: estimador frente al PLC con 1,35 mm de error máximo en 170 mm de recorrido (99,2 %); la cinemática reproduce la pose del ensamble de Inventor a menos de 0,4 mm.',
-                     'Simulink: `crear_gemelo_simulink.m` genera `gemelo_brazo.slx` (State-Space continuo y discreto) alimentado con el CSV del ensayo escalón. Equivalente en Python `indice_fidelidad.py`: ajuste NRMSE de 99,5 a 99,9 % con los ensayos simulados.',
+                     'Simulink: `crear_gemelo_simulink.m` generó `gemelo_brazo.slx` (State-Space continuo y Discrete State-Space con ZOH, Ts = 25 ms) en MATLAB Online R2026b el 04/12/2026, alimentado con el CSV del ensayo escalón. Ajuste NRMSE de 99,39 a 99,85 % con los cuatro ensayos del PLC simulado; equivalente en Python `indice_fidelidad.py`.',
                      'Medición independiente preparada: `indice_fidelidad.py --calibre` y la plantilla `medicion_calibre.csv` con 11 poses y la predicción del gemelo.',
                  ],
                  que_es='Un gemelo digital es una copia en software que se comporta como la planta: permite probar órdenes, límites y secuencias sin arriesgar el hardware. La guía lo usa como filtro: nadie carga código en el PLC sin un gemelo con más de 95 % de fidelidad.',
-                 evidencia=['gemelo-digital/app/', 'https://brazo-4gdl.pages.dev', 'modelo-3d/informe/informe_cinematica_modelo_3d.pdf'],
-                 falta='Medir las 11 poses con calibre (índice frente a la planta) y ejecutar crear_gemelo_simulink.m en una PC con MATLAB.',
-                 pct=0.7),
+                 evidencia=['laboratorios/lab05_gemelo_y_triggers/gemelo_brazo.slx', 'laboratorios/lab05_gemelo_y_triggers/matlab/', 'gemelo-digital/app/', 'https://brazo-4gdl.pages.dev'],
+                 falta='Medir las 11 poses con calibre (índice frente a la planta real); los ensayos usados en Simulink son del PLC simulado.',
+                 pct=0.85),
             dict(mencion=CONTROL, nombre='Discretización matemática',
                  guia='Pasar el modelo continuo al plano Z y elegir Ts con Nyquist-Shannon y τ/10 ≤ Ts ≤ τ/4.',
                  logrado=[
@@ -391,9 +393,10 @@ LABS = [
                  revisar=['Índice de ajuste entre el gemelo y la planta real superior al 95 %, medido con datos independientes.',
                           'Que el gemelo reproduzca límites, homing y paradas antes de autorizar cargar código en el PLC.'],
                  presenta=['Gemelo 3D con PLC simulado; geometría tomada del modelo de Inventor y estimador con 1,35 mm de error máximo frente al PLC.',
+                           '`gemelo_brazo.slx` generado en MATLAB R2026b: ajuste de 99,4 a 99,9 % con los ensayos del PLC simulado.',
                            'Demostración en vivo de la app en modo simulado y con la planta.']),
         ],
-        hito='**Hito de la fase 2 (fin de la semana 13):** gemelos digitales validados en simulación al 95 % y bases locales creadas, vacías pero probadas con datos sintéticos. La base está cumplida (creada y probada con 18 000 muestras sintéticas). El gemelo existe y funciona, pero su 99,2 % compara contra la cuenta de pulsos y no contra una medición independiente; falta esa medición y la firma del docente.',
+        hito='**Hito de la fase 2 (fin de la semana 13):** gemelos digitales validados en simulación al 95 % y bases locales creadas, vacías pero probadas con datos sintéticos. La base está cumplida (creada y probada con 18 000 muestras sintéticas). El gemelo existe y funciona (app y Simulink, este último ejecutado en MATLAB R2026b con 99,4 a 99,9 % de ajuste), pero sus índices comparan contra la cuenta de pulsos o el PLC simulado y no contra una medición independiente; falta esa medición y la firma del docente.',
     ),
     # ------------------------------------------------------------------------------------------------ LAB 6
     dict(
