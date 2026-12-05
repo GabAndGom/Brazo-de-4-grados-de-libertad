@@ -201,11 +201,27 @@ Por eje hay dos estados ($\delta$, $\dot\delta$) además de la posición. Si $\o
 
 \section{ETN-1000: estructura física de la base de datos}
 \subsection{Script DDL}
-El script \codigo{database/scripts/brazo\_4gdl.sql} crea, en una sola transacción, las 15 tablas del modelo lógico del laboratorio 3, sus índices, el trigger de seguridad, dos vistas y los datos fijos de la planta. Uso:
+El script \codigo{database/scripts/brazo\_4gdl.sql} crea, en una sola transacción, las 15 tablas del modelo lógico del laboratorio 3, sus índices, el trigger de seguridad, cuatro vistas y los datos fijos de la planta. Uso:
 \begin{lstlisting}[language=bash]
 createdb brazo4gdl
 psql -d brazo4gdl -f database/scripts/brazo_4gdl.sql
 \end{lstlisting}
+
+\subsection{Herramienta CASE: pgModeler}
+La guía pide usar una herramienta CASE (pgModeler o MySQL Workbench) para generar el script. El primer \codigo{brazo\_4gdl.sql} (12/11/2026) se escribió a mano a partir del modelo lógico. El 05/12/2026 se llevó a \textbf{pgModeler 1.1.0} y se cerró el ciclo modelo $\leftrightarrow$ script:
+\begin{enumerate}
+\item \textbf{Ingeniería inversa}: se creó una base temporal con el script y pgModeler la importó como modelo físico (\codigo{database/modelo/pgmodeler/brazo\_4gdl.dbm}), con las tablas ordenadas por tema (configuración de la planta, usuarios y ciclos, telemetría y alarmas, vistas).
+\item \textbf{Generación del DDL desde el modelo}: pgModeler exportó el script \codigo{database/scripts/brazo\_4gdl\_pgmodeler.sql} para PostgreSQL 16, el diagrama físico (figura~\ref{fig:pgmodeler}) y el diccionario de datos en HTML.
+\item \textbf{Verificación}: una segunda base, creada \emph{solo} con el script generado por pgModeler, se ejecutó sin errores. Su estructura se comparó con la del script original en columnas, tipos, NOT NULL, valores por defecto, PK, FK con sus reglas ON DELETE / ON UPDATE, UNIQUE, CHECK, trigger e índices: 185 elementos en cada una, \textbf{cero diferencias}, las mismas 18 FK y las 4 vistas (\codigo{database/scripts/registro\_case\_pgmodeler.txt}).
+\end{enumerate}
+A partir de aquí el modelo \codigo{.dbm} es la fuente para cambios de estructura: se edita en pgModeler y se regenera el DDL. Los datos de catálogo (ejes, puntos de E/S, variables y alarmas) siguen en \codigo{brazo\_4gdl.sql}, porque pgModeler modela la estructura, no los datos.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{pgmodeler/diagrama_fisico_pgmodeler.png}
+\caption{Modelo físico de \codigo{brazo4gdl} en pgModeler (exportado con \codigo{pgmodeler-cli}). En amarillo, las vistas; las líneas son las 18 claves foráneas.}
+\label{fig:pgmodeler}
+\end{figure}
 
 \subsection{Tipos de datos}
 \begin{center}\small
@@ -261,7 +277,7 @@ La guía pide el nombre \codigo{estructura\_telemetria.sql}; en el repositorio e
 
 \section{Entregables (Definition of Done)}
 \begin{dod}
-Script SQL ejecutable (.sql) & \cumple & \codigo{database/scripts/brazo\_4gdl.sql} ejecutado sin errores en PostgreSQL 16.2; registro en \codigo{registro\_ejecucion.txt}; falta repetirlo en la PC del laboratorio\\
+Script SQL ejecutable (.sql) & \cumple & \codigo{database/scripts/brazo\_4gdl.sql} ejecutado sin errores en PostgreSQL 16.2; modelo en pgModeler y DDL regenerado por la herramienta CASE con estructura idéntica (\codigo{registro\_case\_pgmodeler.txt}); registro en \codigo{registro\_ejecucion.txt}; falta repetirlo en la PC del laboratorio\\
 Archivo de telemetría cruda del escalón (.csv) & \parcial & Cuatro corridas del 18/11 con procedencia física declarada por el equipo; falta corroborar el modo de adquisición que discrepa de las cabeceras. Los 26 movimientos de operación del 28/11 y el ejemplo sintético se presentan aparte.\\
 Función de transferencia parametrizada & \parcial & Integrador con $K$ del conteo de pulsos y tiempo de inicio según bandera del PLC. Queda pendiente la identificación dinámica con posición independiente.\\
 Matrices del espacio de estados & \cumple & sección 4 ($A$, $B(\kappa)$ y $C = J(q_0)$ de la cinemática directa, con inversa y jacobiano verificados por \codigo{cinematica\_salida.py}) y \codigo{laboratorios/lab05\_gemelo\_y\_triggers/espacio\_estados\_brazo.py}\\

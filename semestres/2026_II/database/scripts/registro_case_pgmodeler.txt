@@ -1,0 +1,36 @@
+REGISTRO · herramienta CASE pgModeler Version 1.1.0-beta1 · 2026-12-05 06:54 -0400
+Servidor: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+
+1. Base temporal case_origen_tmp creada con brazo_4gdl.sql.
+2. Ingeniería inversa: pgmodeler-cli --import-db -> modelo/pgmodeler/brazo_4gdl.dbm
+   (objetos ordenados por tema; rol y base marcados sin SQL para no crear roles ni contraseñas)
+3. Generación del DDL desde el modelo: pgmodeler-cli --export-to-file -v 16.0 -> scripts/brazo_4gdl_pgmodeler.sql
+   Diagrama: --export-to-png -> modelo/pgmodeler/diagrama_fisico_pgmodeler.png
+   Diccionario: --export-to-dict -> modelo/pgmodeler/diccionario_datos_pgmodeler.html
+4. Base temporal case_generada_tmp creada SOLO con el script generado por pgModeler (ON_ERROR_STOP=1): sin errores.
+5. Comparación de estructura (columnas, tipos, NOT NULL, defaults, PK/FK/UNIQUE/CHECK con reglas ON DELETE/ON UPDATE, triggers, índices):
+   elementos en brazo_4gdl.sql: 185 · en el script de pgModeler: 185 · diferencias: 0
+   claves foráneas: 18 · vistas: 4
+
+Detalle de las FK en la base generada por pgModeler (tabla | nombre | ON DELETE | ON UPDATE; a=no action r=restrict c=cascade):
+   ciclo_operacion | ciclo_operacion_programa_id_fkey | r | c
+   ciclo_operacion | ciclo_operacion_sistema_id_fkey | r | c
+   eje | eje_sistema_id_fkey | r | c
+   estado_io | estado_io_ciclo_id_fkey | r | c
+   estado_io | estado_io_punto_id_fkey | r | c
+   evento_alarma | evento_alarma_alarma_id_fkey | r | c
+   evento_alarma | evento_alarma_ciclo_id_fkey | r | c
+   muestra | muestra_ciclo_id_fkey | r | c
+   muestra | muestra_variable_id_fkey | r | c
+   orden | orden_ciclo_id_fkey | r | c
+   orden | orden_usuario_id_fkey | r | c
+   orden_parametro | orden_parametro_eje_id_fkey | r | c
+   orden_parametro | orden_parametro_orden_id_fkey | c | c
+   punto_io | punto_io_eje_id_fkey | r | c
+   punto_io | punto_io_sistema_id_fkey | r | c
+   sesion | sesion_usuario_id_fkey | r | c
+   usuario | usuario_rol_id_fkey | r | c
+   variable | variable_eje_id_fkey | r | c
+
+Los datos de catálogo (INSERT iniciales) siguen en brazo_4gdl.sql: pgModeler modela la estructura, no los datos.
+Bases temporales borradas al terminar; la base brazo4gdl no se tocó.

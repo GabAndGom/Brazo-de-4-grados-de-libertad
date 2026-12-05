@@ -20,6 +20,7 @@ Guía: [`guia_laboratorio_4.pdf`](../../guias/guia_laboratorio_4.pdf) · entrega
 | Prueba escalón automatizada y análisis | [`prueba_escalon.py`](prueba_escalon.py) |
 | Movimientos reales del 28/11/2026: extracción y análisis | [`analisis_planta.py`](analisis_planta.py) |
 | Generador de la tabla y figura de referencia (usa el ejemplo sintético si solo encuentra CSV con rótulo discrepante) | [`resumen_escalon.py`](resumen_escalon.py) |
+| Herramienta CASE (pgModeler): modelo físico, DDL regenerado, diagrama y diccionario | [`brazo_4gdl.dbm`](../../database/modelo/pgmodeler/brazo_4gdl.dbm) · [`brazo_4gdl_pgmodeler.sql`](../../database/scripts/brazo_4gdl_pgmodeler.sql) · [diagrama](../../database/modelo/pgmodeler/diagrama_fisico_pgmodeler.png) · [verificación](../../database/scripts/registro_case_pgmodeler.txt) |
 | Registro de ejecución del script SQL | [`registro_ejecucion.txt`](../../database/scripts/registro_ejecucion.txt) |
 | Ecuación de salida: cinemática directa e inversa, C = J(q0), singularidades y error de la linealización ([figura](datos/linealizacion_salida.png)) | [`cinematica_salida.py`](cinematica_salida.py) (usa `web/js/cinematica.js`) |
 | Cálculo de las matrices (Python) | [`espacio_estados_brazo.py`](../lab05_gemelo_y_triggers/espacio_estados_brazo.py) |

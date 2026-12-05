@@ -9,6 +9,9 @@ Trabajo de Bases de Datos (ETN-1000): modelo, scripts y la interfaz local del br
 | `scripts/prueba_reglas.sql` | Prueba de NOT NULL, CHECK, FK, UNIQUE y del trigger (no deja datos) |
 | `scripts/consultas_kpi.sql` | 14 consultas del dashboard, una por elemento de los mockups |
 | `scripts/datos_sinteticos.sql` | Datos de prueba (18 000 muestras, órdenes, sesiones y alarmas sintéticas; no son mediciones) |
+| `scripts/brazo_4gdl_pgmodeler.sql` | El mismo DDL generado por la herramienta CASE pgModeler desde `modelo/pgmodeler/brazo_4gdl.dbm` (estructura idéntica, sin datos) |
+| `scripts/registro_case_pgmodeler.txt` | Verificación: base creada solo con el script de pgModeler, 185 elementos y 0 diferencias frente a `brazo_4gdl.sql` |
+| `scripts/registro_ejecucion_guia5.txt` | Prueba 8 de 8 con las vistas `historico_telemetria` y `registro_alertas` (nombres de la guía 5) |
 | `scripts/registro_ejecucion.txt` | Salida de la ejecución en PostgreSQL 16.2: creación, pruebas, datos sintéticos, consultas e índice |
 | `modelo/` | Modelo E-R preliminar del equipo |
 | `mockups/` | Mockups de la interfaz y organigrama (Lab 2) |

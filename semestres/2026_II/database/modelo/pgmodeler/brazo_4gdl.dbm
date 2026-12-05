@@ -1,0 +1,942 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+CAUTION: Do not modify this file unless you know what you are doing.
+ Unexpected results may occur if the code is changed deliberately.
+-->
+<dbmodel pgmodeler-ver="1.1.0-beta1" use-changelog="false" last-position="0,0" last-zoom="1" max-obj-count="30"
+	 default-schema="public" default-owner="postgres"
+	 layers="Default layer"
+	 active-layers="0"
+	 layer-name-colors="#000000"
+	 layer-rect-colors="#b4b4b4"
+	 show-layer-names="false" show-layer-rects="false">
+<role name="gabs" sql-disabled="true"
+ superuser="true"
+ createdb="true"
+ createrole="true"
+ inherit="true"
+ login="true"
+>
+</role>
+
+<database name="brazo4gdl" sql-disabled="true" encoding="UTF8" lc-collate="en_US.UTF-8" lc-ctype="en_US.UTF-8" is-template="false" allow-conns="true">
+	<role name="gabs"/>
+	<tablespace name="pg_default"/>
+</database>
+
+<schema name="public" layers="0" rect-visible="true" fill-color="#e1e1e1" name-color="#000000" sql-disabled="true">
+</schema>
+
+<sequence name="sistema_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="32767" cache="1">
+	<schema name="public"/>
+	<role name="gabs"/>
+</sequence>
+
+<table name="sistema" layers="0" collapse-mode="2" max-obj-count="6" z-value="0">
+	<schema name="public"/>
+	<role name="gabs"/>
+	<position x="50" y="50"/>
+	<column name="id" not-null="true" sequence="public.sistema_id_seq">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="nombre" not-null="true">
+		<type name="character varying" length="60"/>
+	</column>
+	<column name="tipo" not-null="true">
+		<type name="character varying" length="40"/>
+	</column>
+	<column name="plc" not-null="true">
+		<type name="character varying" length="60"/>
+	</column>
+	<column name="en_operacion" not-null="true" default-value="true">
+		<type name="boolean" length="0"/>
+	</column>
+	<constraint name="sistema_pkey" type="pk-constr" table="public.sistema">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="sistema_nombre_key" type="uq-constr" table="public.sistema">
+		<columns names="nombre" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="eje_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="32767" cache="1">
+	<schema name="public"/>
+	<role name="gabs"/>
+</sequence>
+
+<table name="eje" layers="0" collapse-mode="2" max-obj-count="9" z-value="0">
+	<schema name="public"/>
+	<role name="gabs"/>
+	<position x="480" y="50"/>
+	<column name="id" not-null="true" sequence="public.eje_id_seq">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="sistema_id" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="codigo" not-null="true">
+		<type name="character" length="1"/>
+	</column>
+	<column name="nombre" not-null="true">
+		<type name="character varying" length="40"/>
+	</column>
+	<column name="tipo_mov" not-null="true">
+		<type name="character varying" length="12"/>
+	</column>
+	<column name="unidad" not-null="true">
+		<type name="character varying" length="8"/>
+	</column>
+	<column name="pulsos_unidad">
+		<type name="numeric" length="10" precision="4"/>
+	</column>
+	<column name="lazo_isa" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<constraint name="eje_tipo_mov_check" type="ck-constr" table="public.eje">
+			<expression> <![CDATA[((tipo_mov)::text = ANY ((ARRAY['rotacional'::character varying, 'lineal'::character varying, 'binario'::character varying])::text[]))]]> </expression>
+	</constraint>
+	<constraint name="eje_pkey" type="pk-constr" table="public.eje">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="eje_sistema_id_codigo_key" type="uq-constr" table="public.eje">
+		<columns names="sistema_id,codigo" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="punto_io_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="32767" cache="1">
+	<schema name="public"/>
+	<role name="gabs"/>
+</sequence>
+
+<table name="punto_io" layers="0" collapse-mode="2" max-obj-count="8" z-value="0">
+	<schema name="public"/>
+	<role name="gabs"/>
+	<position x="910" y="50"/>
+	<column name="id" not-null="true" sequence="public.punto_io_id_seq">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="sistema_id" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="eje_id">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="direccion" not-null="true">
+		<type name="character varying" length="8"/>
+	</column>
+	<column name="tag_isa" not-null="true">
+		<type name="character varying" length="16"/>
+	</column>
+	<column name="tipo_senal" not-null="true">
+		<type name="character varying" length="4"/>
+	</column>
+	<column name="descripcion" not-null="true">
+		<type name="character varying" length="120"/>
+	</column>
+	<constraint name="punto_io_tipo_senal_check" type="ck-constr" table="public.punto_io">
+			<expression> <![CDATA[((tipo_senal)::text = ANY ((ARRAY['DI'::character varying, 'DO'::character varying, 'PTO'::character varying])::text[]))]]> </expression>
+	</constraint>
+	<constraint name="punto_io_pkey" type="pk-constr" table="public.punto_io">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="punto_io_tag_isa_key" type="uq-constr" table="public.punto_io">
+		<columns names="tag_isa" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="punto_io_sistema_id_direccion_key" type="uq-constr" table="public.punto_io">
+		<columns names="sistema_id,direccion" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="variable_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="32767" cache="1">
+	<schema name="public"/>
+	<role name="gabs"/>
+</sequence>
+
+<table name="variable" layers="0" collapse-mode="2" max-obj-count="9" z-value="0">
+	<schema name="public"/>
+	<role name="gabs"/>
+	<position x="1340" y="50"/>
+	<column name="id" not-null="true" sequence="public.variable_id_seq">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="eje_id" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="tag_isa" not-null="true">
+		<type name="character varying" length="16"/>
+	</column>
+	<column name="clase" not-null="true">
+		<type name="character" length="2"/>
+	</column>
+	<column name="nombre" not-null="true">
+		<type name="character varying" length="80"/>
+	</column>
+	<column name="unidad" not-null="true">
+		<type name="character varying" length="8"/>
+	</column>
+	<column name="rango_min" not-null="true">
+		<type name="double precision" length="0"/>
+	</column>
+	<column name="rango_max" not-null="true">
+		<type name="double precision" length="0"/>
+	</column>
+	<constraint name="variable_clase_check" type="ck-constr" table="public.variable">
+			<expression> <![CDATA[(clase = ANY (ARRAY['PV'::bpchar, 'MV'::bpchar, 'DV'::bpchar]))]]> </expression>
+	</constraint>
+	<constraint name="variable_check" type="ck-constr" table="public.variable">
+			<expression> <![CDATA[(rango_min < rango_max)]]> </expression>
+	</constraint>
+	<constraint name="variable_pkey" type="pk-constr" table="public.variable">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="variable_tag_isa_key" type="uq-constr" table="public.variable">
+		<columns names="tag_isa" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="programa_plc_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="32767" cache="1">
+	<schema name="public"/>
+	<role name="gabs"/>
+</sequence>
+
+<table name="programa_plc" layers="0" collapse-mode="2" max-obj-count="6" z-value="0">
+	<schema name="public"/>
+	<role name="gabs"/>
+	<position x="1770" y="50"/>
+	<column name="id" not-null="true" sequence="public.programa_plc_id_seq">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="nombre" not-null="true">
+		<type name="character varying" length="40"/>
+	</column>
+	<column name="perfil_app" not-null="true">
+		<type name="character varying" length="12"/>
+	</column>
+	<column name="firma">
+		<type name="character varying" length="40"/>
+	</column>
+	<column name="descripcion">
+		<type name="character varying" length="160"/>
+	</column>
+	<constraint name="programa_plc_pkey" type="pk-constr" table="public.programa_plc">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="programa_plc_nombre_key" type="uq-constr" table="public.programa_plc">
+		<columns names="nombre" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="programa_plc_perfil_app_key" type="uq-constr" table="public.programa_plc">
+		<columns names="perfil_app" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="alarma_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="32767" cache="1">
+	<schema name="public"/>
+	<role name="gabs"/>
+</sequence>
+
+<table name="alarma" layers="0" collapse-mode="2" max-obj-count="4" z-value="0">
+	<schema name="public"/>
+	<role name="gabs"/>
+	<position x="50" y="594"/>
+	<column name="id" not-null="true" sequence="public.alarma_id_seq">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="codigo" not-null="true">
+		<type name="character varying" length="24"/>
+	</column>
+	<column name="severidad" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="descripcion" not-null="true">
+		<type name="character varying" length="160"/>
+	</column>
+	<constraint name="alarma_severidad_check" type="ck-constr" table="public.alarma">
+			<expression> <![CDATA[((severidad >= 1) AND (severidad <= 3))]]> </expression>
+	</constraint>
+	<constraint name="alarma_pkey" type="pk-constr" table="public.alarma">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="alarma_codigo_key" type="uq-constr" table="public.alarma">
+		<columns names="codigo" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="rol_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="32767" cache="1">
+	<schema name="public"/>
+	<role name="gabs"/>
+</sequence>
+
+<table name="rol" layers="0" collapse-mode="2" max-obj-count="2" z-value="0">
+	<schema name="public"/>
+	<role name="gabs"/>
+	<position x="480" y="594"/>
+	<column name="id" not-null="true" sequence="public.rol_id_seq">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="nombre" not-null="true">
+		<type name="character varying" length="16"/>
+	</column>
+	<constraint name="rol_pkey" type="pk-constr" table="public.rol">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="rol_nombre_key" type="uq-constr" table="public.rol">
+		<columns names="nombre" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="usuario_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="gabs"/>
+</sequence>
+
+<table name="usuario" layers="0" collapse-mode="2" max-obj-count="6" z-value="0">
+	<schema name="public"/>
+	<role name="gabs"/>
+	<position x="910" y="594"/>
+	<column name="id" not-null="true" sequence="public.usuario_id_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="nombre" not-null="true">
+		<type name="character varying" length="32"/>
+	</column>
+	<column name="rol_id" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="clave_hash" not-null="true">
+		<type name="character varying" length="200"/>
+	</column>
+	<column name="creado_en" not-null="true" default-value="now()">
+		<type name="timestamp with time zone" length="0" with-timezone="true"/>
+	</column>
+	<constraint name="usuario_pkey" type="pk-constr" table="public.usuario">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="usuario_nombre_key" type="uq-constr" table="public.usuario">
+		<columns names="nombre" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="sesion_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="9223372036854775807" cache="1">
+	<schema name="public"/>
+	<role name="gabs"/>
+</sequence>
+
+<table name="sesion" layers="0" collapse-mode="2" max-obj-count="8" z-value="0">
+	<schema name="public"/>
+	<role name="gabs"/>
+	<position x="1340" y="594"/>
+	<column name="id" not-null="true" sequence="public.sesion_id_seq">
+		<type name="bigint" length="0"/>
+	</column>
+	<column name="usuario_id">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="nombre_usado" not-null="true">
+		<type name="character varying" length="32"/>
+	</column>
+	<column name="ip" not-null="true">
+		<type name="inet" length="0"/>
+	</column>
+	<column name="instante" not-null="true" default-value="now()">
+		<type name="timestamp with time zone" length="0" with-timezone="true"/>
+	</column>
+	<column name="exito" not-null="true">
+		<type name="boolean" length="0"/>
+	</column>
+	<column name="fin">
+		<type name="timestamp with time zone" length="0" with-timezone="true"/>
+	</column>
+	<constraint name="sesion_pkey" type="pk-constr" table="public.sesion">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="ciclo_operacion_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="9223372036854775807" cache="1">
+	<schema name="public"/>
+	<role name="gabs"/>
+</sequence>
+
+<table name="ciclo_operacion" layers="0" collapse-mode="2" max-obj-count="7" z-value="0">
+	<schema name="public"/>
+	<role name="gabs"/>
+	<position x="1770" y="594"/>
+	<column name="id" not-null="true" sequence="public.ciclo_operacion_id_seq">
+		<type name="bigint" length="0"/>
+	</column>
+	<column name="sistema_id" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="programa_id">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="modo" not-null="true">
+		<type name="character varying" length="12"/>
+	</column>
+	<column name="inicio" not-null="true" default-value="now()">
+		<type name="timestamp with time zone" length="0" with-timezone="true"/>
+	</column>
+	<column name="fin">
+		<type name="timestamp with time zone" length="0" with-timezone="true"/>
+	</column>
+	<constraint name="ciclo_operacion_modo_check" type="ck-constr" table="public.ciclo_operacion">
+			<expression> <![CDATA[((modo)::text = ANY ((ARRAY['simulacion'::character varying, 'local'::character varying, 'red'::character varying])::text[]))]]> </expression>
+	</constraint>
+	<constraint name="ciclo_operacion_check" type="ck-constr" table="public.ciclo_operacion">
+			<expression> <![CDATA[((fin IS NULL) OR (fin >= inicio))]]> </expression>
+	</constraint>
+	<constraint name="ciclo_operacion_pkey" type="pk-constr" table="public.ciclo_operacion">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="muestra_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="9223372036854775807" cache="1">
+	<schema name="public"/>
+	<role name="gabs"/>
+</sequence>
+
+<table name="muestra" layers="0" collapse-mode="2" max-obj-count="6" z-value="0">
+	<schema name="public"/>
+	<role name="gabs"/>
+	<position x="50" y="1034"/>
+	<column name="id" not-null="true" sequence="public.muestra_id_seq">
+		<type name="bigint" length="0"/>
+	</column>
+	<column name="ciclo_id" not-null="true">
+		<type name="bigint" length="0"/>
+	</column>
+	<column name="variable_id" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="instante" not-null="true">
+		<type name="timestamp with time zone" length="0" with-timezone="true"/>
+	</column>
+	<column name="valor" not-null="true">
+		<type name="double precision" length="0"/>
+	</column>
+	<constraint name="muestra_pkey" type="pk-constr" table="public.muestra">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<index name="muestra_variable_instante" table="public.muestra"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="variable_id"/>
+		</idxelement>
+		<idxelement use-sorting="false">
+			<column name="instante"/>
+		</idxelement>
+</index>
+
+<sequence name="estado_io_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="9223372036854775807" cache="1">
+	<schema name="public"/>
+	<role name="gabs"/>
+</sequence>
+
+<table name="estado_io" layers="0" collapse-mode="2" max-obj-count="6" z-value="0">
+	<schema name="public"/>
+	<role name="gabs"/>
+	<position x="480" y="1034"/>
+	<column name="id" not-null="true" sequence="public.estado_io_id_seq">
+		<type name="bigint" length="0"/>
+	</column>
+	<column name="ciclo_id" not-null="true">
+		<type name="bigint" length="0"/>
+	</column>
+	<column name="punto_id" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="instante" not-null="true">
+		<type name="timestamp with time zone" length="0" with-timezone="true"/>
+	</column>
+	<column name="valor" not-null="true">
+		<type name="boolean" length="0"/>
+	</column>
+	<constraint name="estado_io_pkey" type="pk-constr" table="public.estado_io">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<index name="estado_io_punto_instante" table="public.estado_io"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="punto_id"/>
+		</idxelement>
+		<idxelement use-sorting="false">
+			<column name="instante"/>
+		</idxelement>
+</index>
+
+<sequence name="orden_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="9223372036854775807" cache="1">
+	<schema name="public"/>
+	<role name="gabs"/>
+</sequence>
+
+<table name="orden" layers="0" collapse-mode="2" max-obj-count="8" z-value="0">
+	<schema name="public"/>
+	<role name="gabs"/>
+	<position x="910" y="1034"/>
+	<column name="id" not-null="true" sequence="public.orden_id_seq">
+		<type name="bigint" length="0"/>
+	</column>
+	<column name="ciclo_id" not-null="true">
+		<type name="bigint" length="0"/>
+	</column>
+	<column name="usuario_id">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="instante" not-null="true" default-value="now()">
+		<type name="timestamp with time zone" length="0" with-timezone="true"/>
+	</column>
+	<column name="tipo" not-null="true">
+		<type name="character varying" length="16"/>
+	</column>
+	<column name="aceptada" not-null="true">
+		<type name="boolean" length="0"/>
+	</column>
+	<column name="motivo">
+		<type name="character varying" length="200"/>
+	</column>
+	<constraint name="orden_tipo_check" type="ck-constr" table="public.orden">
+			<expression> <![CDATA[((tipo)::text = ANY ((ARRAY['homing'::character varying, 'mover'::character varying, 'garra'::character varying, 'detener'::character varying, 'velocidad'::character varying, 'iniciar'::character varying, 'emergencia'::character varying, 'rearmar'::character varying, 'mando'::character varying])::text[]))]]> </expression>
+	</constraint>
+	<constraint name="orden_pkey" type="pk-constr" table="public.orden">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="orden_parametro" layers="0" collapse-mode="2" max-obj-count="3" z-value="0">
+	<schema name="public"/>
+	<role name="gabs"/>
+	<position x="1340" y="1034"/>
+	<column name="orden_id" not-null="true">
+		<type name="bigint" length="0"/>
+	</column>
+	<column name="eje_id" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="valor" not-null="true">
+		<type name="double precision" length="0"/>
+	</column>
+	<constraint name="orden_parametro_pkey" type="pk-constr" table="public.orden_parametro">
+		<columns names="orden_id,eje_id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="evento_alarma_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="9223372036854775807" cache="1">
+	<schema name="public"/>
+	<role name="gabs"/>
+</sequence>
+
+<table name="evento_alarma" layers="0" collapse-mode="2" max-obj-count="7" z-value="0">
+	<schema name="public"/>
+	<role name="gabs"/>
+	<position x="1770" y="1034"/>
+	<column name="id" not-null="true" sequence="public.evento_alarma_id_seq">
+		<type name="bigint" length="0"/>
+	</column>
+	<column name="alarma_id" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="ciclo_id" not-null="true">
+		<type name="bigint" length="0"/>
+	</column>
+	<column name="instante" not-null="true" default-value="now()">
+		<type name="timestamp with time zone" length="0" with-timezone="true"/>
+	</column>
+	<column name="activa" not-null="true">
+		<type name="boolean" length="0"/>
+	</column>
+	<column name="detalle">
+		<type name="character varying" length="200"/>
+	</column>
+	<constraint name="evento_alarma_pkey" type="pk-constr" table="public.evento_alarma">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<function name="verificar_limites_variables"
+		window-func="false"
+		returns-setof="false"
+		behavior-type="CALLED ON NULL INPUT"
+		function-type="VOLATILE"
+		security-type="SECURITY INVOKER"
+		parallel-type="PARALLEL UNSAFE"
+		execution-cost="100"
+		row-amount="0">
+	<schema name="public"/>
+	<role name="gabs"/>
+	<language name="plpgsql"/>
+	<return-type>
+	<type name="trigger" length="0"/>
+	</return-type>
+	<definition> <![CDATA[DECLARE
+    r variable%ROWTYPE;
+BEGIN
+    SELECT * INTO r FROM variable WHERE id = NEW.variable_id;
+    IF NEW.valor < r.rango_min OR NEW.valor > r.rango_max THEN
+        INSERT INTO evento_alarma (alarma_id, ciclo_id, instante, activa, detalle)
+        SELECT a.id, NEW.ciclo_id, clock_timestamp(), true,
+               format('%s = %s %s fuera de [%s, %s]', r.tag_isa, NEW.valor, r.unidad, r.rango_min, r.rango_max)
+        FROM alarma a WHERE a.codigo = 'limite_variable';
+        UPDATE sistema SET en_operacion = false
+        WHERE id = (SELECT sistema_id FROM ciclo_operacion WHERE id = NEW.ciclo_id);
+        RAISE WARNING 'muestra descartada: % = % % fuera de [%, %]',
+            r.tag_isa, NEW.valor, r.unidad, r.rango_min, r.rango_max;
+        RETURN NULL;
+    END IF;
+    RETURN NEW;
+END;]]> </definition>
+</function>
+
+<trigger name="muestra_en_rango" firing-type="BEFORE" per-line="true" constraint="false"
+	 ins-event="true" del-event="false" upd-event="true" trunc-event="false"
+	 table="public.muestra">
+		<function signature="public.verificar_limites_variables()"/>
+</trigger>
+
+<view name="historico_telemetria" layers="0" collapse-mode="2" max-obj-count="1" z-value="0">
+	<schema name="public"/>
+	<role name="gabs"/>
+	<position x="50" y="1474"/>
+	<reference object="public.muestra" type="table" ref-name="muestra" use-signature="true"/>
+	<simplecol name="id" type="bigint"/>
+	<simplecol name="ciclo_id" type="bigint"/>
+	<simplecol name="variable_id" type="smallint"/>
+	<simplecol name="instante" type="timestamp with time zone"/>
+	<simplecol name="valor" type="double precision"/>
+	<definition> <![CDATA[ SELECT id,
+    ciclo_id,
+    variable_id,
+    instante,
+    valor
+   FROM muestra;]]> </definition>
+</view>
+
+<relationship name="rel_historico_telemetria_muestra" type="reltv" layers="0"
+	 custom-color="#22d703"
+	 src-table="public.historico_telemetria"
+	 dst-table="public.muestra"
+	 src-required="false" dst-required="false"/>
+
+<view name="registro_alertas" layers="0" collapse-mode="2" max-obj-count="2" z-value="0">
+	<schema name="public"/>
+	<role name="gabs"/>
+	<position x="480" y="1474"/>
+	<reference object="public.alarma" type="table" ref-name="alarma" use-signature="true"/>
+	<reference object="public.evento_alarma" type="table" ref-name="evento_alarma" use-signature="true"/>
+	<simplecol name="id" type="bigint"/>
+	<simplecol name="alarma" type="character varying(24)"/>
+	<simplecol name="ciclo_id" type="bigint"/>
+	<simplecol name="instante_utc" type="timestamp"/>
+	<simplecol name="activa" type="boolean"/>
+	<simplecol name="detalle" type="character varying(200)"/>
+	<definition> <![CDATA[ SELECT e.id,
+    a.codigo AS alarma,
+    e.ciclo_id,
+    (e.instante AT TIME ZONE 'UTC'::text) AS instante_utc,
+    e.activa,
+    e.detalle
+   FROM (evento_alarma e
+     JOIN alarma a ON ((a.id = e.alarma_id)));]]> </definition>
+</view>
+
+<relationship name="rel_registro_alertas_alarma" type="reltv" layers="0"
+	 custom-color="#129be1"
+	 src-table="public.registro_alertas"
+	 dst-table="public.alarma"
+	 src-required="false" dst-required="false"/>
+
+<relationship name="rel_registro_alertas_evento_alarma" type="reltv" layers="0"
+	 custom-color="#30808e"
+	 src-table="public.registro_alertas"
+	 dst-table="public.evento_alarma"
+	 src-required="false" dst-required="false"/>
+
+<view name="v_ciclo" layers="0" collapse-mode="2" max-obj-count="2" z-value="0">
+	<schema name="public"/>
+	<role name="gabs"/>
+	<position x="910" y="1474"/>
+	<reference object="public.programa_plc" type="table" ref-name="programa_plc" use-signature="true"/>
+	<reference object="public.ciclo_operacion" type="table" ref-name="ciclo_operacion" use-signature="true"/>
+	<simplecol name="id" type="bigint"/>
+	<simplecol name="modo" type="character varying(12)"/>
+	<simplecol name="programa" type="character varying(40)"/>
+	<simplecol name="inicio" type="timestamp with time zone"/>
+	<simplecol name="fin" type="timestamp with time zone"/>
+	<simplecol name="duracion" type="interval"/>
+	<definition> <![CDATA[ SELECT c.id,
+    c.modo,
+    p.nombre AS programa,
+    c.inicio,
+    c.fin,
+    (COALESCE(c.fin, now()) - c.inicio) AS duracion
+   FROM (ciclo_operacion c
+     LEFT JOIN programa_plc p ON ((p.id = c.programa_id)));]]> </definition>
+</view>
+
+<relationship name="rel_v_ciclo_programa_plc" type="reltv" layers="0"
+	 custom-color="#54e4f8"
+	 src-table="public.v_ciclo"
+	 dst-table="public.programa_plc"
+	 src-required="false" dst-required="false"/>
+
+<relationship name="rel_v_ciclo_ciclo_operacion" type="reltv" layers="0"
+	 custom-color="#3c2238"
+	 src-table="public.v_ciclo"
+	 dst-table="public.ciclo_operacion"
+	 src-required="false" dst-required="false"/>
+
+<view name="v_ultima_posicion" layers="0" collapse-mode="2" max-obj-count="2" z-value="0">
+	<schema name="public"/>
+	<role name="gabs"/>
+	<position x="1340" y="1474"/>
+	<reference object="public.variable" type="table" ref-name="variable" use-signature="true"/>
+	<reference object="public.muestra" type="table" ref-name="muestra" use-signature="true"/>
+	<simplecol name="tag_isa" type="character varying(16)"/>
+	<simplecol name="nombre" type="character varying(80)"/>
+	<simplecol name="unidad" type="character varying(8)"/>
+	<simplecol name="valor" type="double precision"/>
+	<simplecol name="instante" type="timestamp with time zone"/>
+	<definition> <![CDATA[ SELECT DISTINCT ON (m.variable_id) v.tag_isa,
+    v.nombre,
+    v.unidad,
+    m.valor,
+    m.instante
+   FROM (muestra m
+     JOIN variable v ON ((v.id = m.variable_id)))
+  WHERE (v.clase = 'PV'::bpchar)
+  ORDER BY m.variable_id, m.instante DESC;]]> </definition>
+</view>
+
+<relationship name="rel_v_ultima_posicion_variable" type="reltv" layers="0"
+	 custom-color="#86436d"
+	 src-table="public.v_ultima_posicion"
+	 dst-table="public.variable"
+	 src-required="false" dst-required="false"/>
+
+<relationship name="rel_v_ultima_posicion_muestra" type="reltv" layers="0"
+	 custom-color="#643bb1"
+	 src-table="public.v_ultima_posicion"
+	 dst-table="public.muestra"
+	 src-required="false" dst-required="false"/>
+
+<constraint name="eje_sistema_id_fkey" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="CASCADE" del-action="RESTRICT" ref-table="public.sistema" table="public.eje">
+	<columns names="sistema_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="punto_io_sistema_id_fkey" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="CASCADE" del-action="RESTRICT" ref-table="public.sistema" table="public.punto_io">
+	<columns names="sistema_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="punto_io_eje_id_fkey" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="CASCADE" del-action="RESTRICT" ref-table="public.eje" table="public.punto_io">
+	<columns names="eje_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="variable_eje_id_fkey" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="CASCADE" del-action="RESTRICT" ref-table="public.eje" table="public.variable">
+	<columns names="eje_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="usuario_rol_id_fkey" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="CASCADE" del-action="RESTRICT" ref-table="public.rol" table="public.usuario">
+	<columns names="rol_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="sesion_usuario_id_fkey" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="CASCADE" del-action="RESTRICT" ref-table="public.usuario" table="public.sesion">
+	<columns names="usuario_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="ciclo_operacion_sistema_id_fkey" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="CASCADE" del-action="RESTRICT" ref-table="public.sistema" table="public.ciclo_operacion">
+	<columns names="sistema_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="ciclo_operacion_programa_id_fkey" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="CASCADE" del-action="RESTRICT" ref-table="public.programa_plc" table="public.ciclo_operacion">
+	<columns names="programa_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="muestra_ciclo_id_fkey" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="CASCADE" del-action="RESTRICT" ref-table="public.ciclo_operacion" table="public.muestra">
+	<columns names="ciclo_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="muestra_variable_id_fkey" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="CASCADE" del-action="RESTRICT" ref-table="public.variable" table="public.muestra">
+	<columns names="variable_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="estado_io_ciclo_id_fkey" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="CASCADE" del-action="RESTRICT" ref-table="public.ciclo_operacion" table="public.estado_io">
+	<columns names="ciclo_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="estado_io_punto_id_fkey" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="CASCADE" del-action="RESTRICT" ref-table="public.punto_io" table="public.estado_io">
+	<columns names="punto_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="orden_ciclo_id_fkey" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="CASCADE" del-action="RESTRICT" ref-table="public.ciclo_operacion" table="public.orden">
+	<columns names="ciclo_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="orden_usuario_id_fkey" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="CASCADE" del-action="RESTRICT" ref-table="public.usuario" table="public.orden">
+	<columns names="usuario_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="orden_parametro_orden_id_fkey" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="CASCADE" del-action="CASCADE" ref-table="public.orden" table="public.orden_parametro">
+	<columns names="orden_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="orden_parametro_eje_id_fkey" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="CASCADE" del-action="RESTRICT" ref-table="public.eje" table="public.orden_parametro">
+	<columns names="eje_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="evento_alarma_alarma_id_fkey" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="CASCADE" del-action="RESTRICT" ref-table="public.alarma" table="public.evento_alarma">
+	<columns names="alarma_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="evento_alarma_ciclo_id_fkey" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="CASCADE" del-action="RESTRICT" ref-table="public.ciclo_operacion" table="public.evento_alarma">
+	<columns names="ciclo_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<relationship name="rel_eje_sistema" type="relfk" layers="0"
+	 custom-color="#250b0f"
+	 src-table="public.eje"
+	 dst-table="public.sistema" reference-fk="eje_sistema_id_fkey"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_punto_io_sistema" type="relfk" layers="0"
+	 custom-color="#ba6201"
+	 src-table="public.punto_io"
+	 dst-table="public.sistema" reference-fk="punto_io_sistema_id_fkey"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_punto_io_eje" type="relfk" layers="0"
+	 custom-color="#c71d0c"
+	 src-table="public.punto_io"
+	 dst-table="public.eje" reference-fk="punto_io_eje_id_fkey"
+	 src-required="false" dst-required="false"/>
+
+<relationship name="rel_variable_eje" type="relfk" layers="0"
+	 custom-color="#d45152"
+	 src-table="public.variable"
+	 dst-table="public.eje" reference-fk="variable_eje_id_fkey"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_usuario_rol" type="relfk" layers="0"
+	 custom-color="#3f27d4"
+	 src-table="public.usuario"
+	 dst-table="public.rol" reference-fk="usuario_rol_id_fkey"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_sesion_usuario" type="relfk" layers="0"
+	 custom-color="#5b0ee8"
+	 src-table="public.sesion"
+	 dst-table="public.usuario" reference-fk="sesion_usuario_id_fkey"
+	 src-required="false" dst-required="false"/>
+
+<relationship name="rel_ciclo_operacion_sistema" type="relfk" layers="0"
+	 custom-color="#fba2ca"
+	 src-table="public.ciclo_operacion"
+	 dst-table="public.sistema" reference-fk="ciclo_operacion_sistema_id_fkey"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_ciclo_operacion_programa_plc" type="relfk" layers="0"
+	 custom-color="#7f1206"
+	 src-table="public.ciclo_operacion"
+	 dst-table="public.programa_plc" reference-fk="ciclo_operacion_programa_id_fkey"
+	 src-required="false" dst-required="false"/>
+
+<relationship name="rel_muestra_ciclo_operacion" type="relfk" layers="0"
+	 custom-color="#f91fed"
+	 src-table="public.muestra"
+	 dst-table="public.ciclo_operacion" reference-fk="muestra_ciclo_id_fkey"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_muestra_variable" type="relfk" layers="0"
+	 custom-color="#a0bfac"
+	 src-table="public.muestra"
+	 dst-table="public.variable" reference-fk="muestra_variable_id_fkey"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_estado_io_ciclo_operacion" type="relfk" layers="0"
+	 custom-color="#326a9d"
+	 src-table="public.estado_io"
+	 dst-table="public.ciclo_operacion" reference-fk="estado_io_ciclo_id_fkey"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_estado_io_punto_io" type="relfk" layers="0"
+	 custom-color="#bd8158"
+	 src-table="public.estado_io"
+	 dst-table="public.punto_io" reference-fk="estado_io_punto_id_fkey"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_orden_ciclo_operacion" type="relfk" layers="0"
+	 custom-color="#a04978"
+	 src-table="public.orden"
+	 dst-table="public.ciclo_operacion" reference-fk="orden_ciclo_id_fkey"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_orden_usuario" type="relfk" layers="0"
+	 custom-color="#631824"
+	 src-table="public.orden"
+	 dst-table="public.usuario" reference-fk="orden_usuario_id_fkey"
+	 src-required="false" dst-required="false"/>
+
+<relationship name="rel_orden_parametro_orden" type="relfk" layers="0"
+	 custom-color="#7278ae"
+	 src-table="public.orden_parametro"
+	 dst-table="public.orden" reference-fk="orden_parametro_orden_id_fkey"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_orden_parametro_eje" type="relfk" layers="0"
+	 custom-color="#88b44f"
+	 src-table="public.orden_parametro"
+	 dst-table="public.eje" reference-fk="orden_parametro_eje_id_fkey"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_evento_alarma_alarma" type="relfk" layers="0"
+	 custom-color="#aef65d"
+	 src-table="public.evento_alarma"
+	 dst-table="public.alarma" reference-fk="evento_alarma_alarma_id_fkey"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_evento_alarma_ciclo_operacion" type="relfk" layers="0"
+	 custom-color="#1b9ab7"
+	 src-table="public.evento_alarma"
+	 dst-table="public.ciclo_operacion" reference-fk="evento_alarma_ciclo_id_fkey"
+	 src-required="false" dst-required="true"/>
+
+</dbmodel>
