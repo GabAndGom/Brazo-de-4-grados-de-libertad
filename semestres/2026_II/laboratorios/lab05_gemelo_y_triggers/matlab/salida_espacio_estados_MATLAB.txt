@@ -1,0 +1,62 @@
+% Ejecutado en MATLAB Online R2026b (04/12/2026)
+MATLAB 26.2.0.3468271 (R2026b) Update 2
+K1 (X)     rango(ctrb) = 2
+K2 (Y)     rango(ctrb) = 2
+K1 y K2    rango(ctrb) = 2
+ninguno    rango(ctrb) = 1
+conmutando: rango([B(K1) B(K2)]) = 3
+rango(obsv) con C = J(centro): 3
+
+sysd = 
+
+  A = 
+       x1  x2  x3
+   x1   1   0   0
+   x2   0   1   0
+   x3   0   0   1
+ 
+  B = 
+              u1         u2
+   x1  2.293e-06          0
+   x2          0   0.000125
+   x3          0   0.000125
+ 
+  C = 
+           x1      x2      x3
+   y1       0       1  -0.412
+   y2   578.8       0       0
+   y3       0       0    2.76
+ 
+  D = 
+       u1  u2
+   y1   0   0
+   y2   0   0
+   y3   0   0
+ 
+Sample time: 0.025 seconds
+Discrete-time state-space model.
+
+G_base = 
+
+  9.171e-05
+  ---------
+      s
+ 
+Continuous-time transfer function.
+
+G_carro = 
+
+  0.005
+  -----
+    s
+ 
+Continuous-time transfer function.
+
+Gz_carro = 
+
+  0.000125
+  --------
+   z - 1
+ 
+Sample time: 0.025 seconds
+Discrete-time transfer function.
