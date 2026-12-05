@@ -1,0 +1,23 @@
+% Generado por laboratorios/lab04_identificacion_y_ddl/cinematica_salida.py (no editar a mano)
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}rrr|rrrr|r@{}}\toprule
+$\theta$ [°] & $s_X$ [mm] & $s_Y$ [mm] & $X$ [mm] & $Y$ [mm] & $Z$ [mm] & $\varphi$ [°] & error inversa\\\midrule
+0 & 0 & 0 & 411{,}7 & 0{,}0 & 60{,}9 & $-$44{,}5 & $2\cdot10^{-13}$\\
+0 & 85 & 85 & 578{,}8 & 0{,}0 & 328{,}7 & 8{,}6 & $4\cdot10^{-14}$\\
+0 & 170 & 170 & 569{,}3 & 0{,}0 & 518{,}0 & 47{,}0 & $6\cdot10^{-14}$\\
+30 & 100 & 20 & 483{,}2 & 279{,}0 & 125{,}3 & $-$29{,}9 & $7\cdot10^{-14}$\\
+$-$90 & 40 & 150 & 0{,}0 & $-$470{,}5 & 480{,}8 & 38{,}4 & $1\cdot10^{-13}$\\
+120 & 170 & 0 & $-$290{,}9 & 503{,}8 & 60{,}9 & $-$44{,}5 & $2\cdot10^{-13}$\\
+\bottomrule\end{tabular}
+\caption{Cinemática directa en puntos de prueba y error de ida y vuelta directa $\rightarrow$ inversa (máximo de $|\Delta\theta|$ [°], $|\Delta s_X|$, $|\Delta s_Y|$ [mm]). Calculado con \codigo{web/js/cinematica.js}.}
+\label{tab:fk_ik}\end{table}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lccc@{}}\toprule
+Variable que se aleja de $q_0$ & error máximo en todo el recorrido & error $<1$ mm & error $<5$ mm\\\midrule
+Base $\theta$ ($-60$° a 60°) & 307{,}8 mm & $-$2 a 2 ° & $-$7 a 7 °\\
+Carro X $s_X$ (0 a 170 mm) & 0{,}000 mm & 0 a 170 mm & 0 a 170 mm\\
+Carro Y $s_Y$ (0 a 170 mm) & 121{,}7 mm & 78 a 92 mm & 68 a 105 mm\\
+\bottomrule\end{tabular}
+\caption{Error de la ecuación de salida linealizada frente a la cinemática directa, moviendo una variable de estado por vez desde $q_0 = (0°, 85, 85)$.}
+\label{tab:error_lineal}\end{table}

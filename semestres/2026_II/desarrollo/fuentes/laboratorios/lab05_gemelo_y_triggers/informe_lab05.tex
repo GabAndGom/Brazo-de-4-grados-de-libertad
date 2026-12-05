@@ -32,6 +32,25 @@ El gemelo se construyó como una aplicación propia (Python + navegador) en luga
 \caption{Modelo 3D del brazo (izquierda) y el gemelo en modo simulación dentro de la aplicación (derecha).}
 \end{figure}
 
+\subsection{Cinemática directa e inversa dentro del gemelo}
+El modelo de estado del Laboratorio 4 se integra en los pulsos ($\mathbf{x}(k+1) = \mathbf{x}(k) + T_sB\mathbf{u}(k)$), pero el gemelo muestra y recibe órdenes en coordenadas de la garra. La cinemática del Laboratorio 4 (directa, inversa y jacobiano) está implementada una sola vez, en \codigo{web/js/cinematica.js}, y la usan la página, la aplicación y los scripts de Python y MATLAB (estos últimos a través de \codigo{parametros.json}). Cada función cumple un papel concreto:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{3.6cm} >{\raggedright}p{4.2cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Función} & \textbf{Entrada $\rightarrow$ salida} & \textbf{Uso en el gemelo}\\
+\midrule
+\codigo{dePulsos} y \codigo{directa} & pulsos del PLC $\rightarrow$ $(\theta, s_X, s_Y)$ $\rightarrow$ $(X, Y, Z)$, $\varphi$, $\gamma$ & ecuación de salida: pone cada pieza del modelo 3D y la telemetría en mm a partir del estado estimado\\
+\codigo{inversa} & $(X, Y, Z)$ $\rightarrow$ $(\theta, s_X, s_Y)$ o el motivo por el que es inalcanzable & el operador escribe un objetivo de la garra; también interpola trayectorias rectas en el espacio cartesiano\\
+\codigo{aPulsos} & $(\theta, s_X, s_Y)$ $\rightarrow$ pulsos absolutos & arma las órdenes y el CSV de secuencias, separando el tramo común de Q0.1 (K1 y K2) del tramo de un solo relé\\
+\codigo{jacobiano} & $(\theta, s_X, s_Y)$ $\rightarrow$ $J$, $\det J$, ángulo de transmisión & tarjeta de telemetría: indica en cada instante cuán lejos está el brazo de una singularidad\\
+\codigo{colision} y límites & postura $\rightarrow$ válida o no & rechaza objetivos que chocan con la mesa o salen de 0--170~mm antes de enviarlos al PLC\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Con esto el lazo del gemelo queda así: pulsos leídos o simulados $\rightarrow$ estado $\mathbf{x}$ $\rightarrow$ \codigo{directa} $\rightarrow$ garra en 3D; y en sentido inverso, objetivo de la garra $\rightarrow$ \codigo{inversa} $\rightarrow$ \codigo{aPulsos} $\rightarrow$ orden al PLC. Las pruebas automáticas (\codigo{modelo-3d/cinematica/pruebas\_cinematica.js}) dan, sobre 2205 puntos de la grilla, un error de ida y vuelta directa $\rightarrow$ inversa $\rightarrow$ directa de $3\cdot10^{-13}$, un jacobiano que coincide con diferencias finitas independientes con error de $9\cdot10^{-7}$, $|\det J| \ge 707$~mm$^2$/rad (sin singularidades) y ningún punto con choque con la mesa.
+
 \subsection{Validación frente a la planta}
 \begin{center}\small
 \begin{tabularx}{\linewidth}{>{\raggedright}p{6cm} >{\raggedright\arraybackslash}X}
@@ -202,6 +221,7 @@ Firma del escudo de seguridad del docente & \falta & pendiente de la revisión d
 \section{Conclusiones}
 \begin{enumerate}
 \item El gemelo digital reproduce la geometría con menos de 5~mm de error y el estimador sigue al PLC con un error máximo de 1,35~mm; falta contrastarlo con una medición independiente.
+\item La cinemática directa e inversa del Laboratorio 4 es el puente entre el estado del modelo (pulsos y carreras) y lo que ve y ordena el operador (posición de la garra); está en un solo archivo compartido por la página, la aplicación y los scripts, y sus pruebas automáticas no muestran error de ida y vuelta ni singularidades.
 \item La discretización con ZOH de un integrador da $\mathbf{x}(k+1) = \mathbf{x}(k) + T_sB\mathbf{u}(k)$, la misma ecuación que ya ejecuta el estimador.
 \item El análisis estructural muestra el límite de la planta: con un solo tren de pulsos para X e Y y sin sensores continuos, el sistema no es controlable en ningún modo fijo ni observable. El control por realimentación de estados de la fase 3 requiere cambios de hardware.
 \item El trigger de seguridad cumple la lógica que pide la guía (desviar, alertar y detener) y se comprobó en PostgreSQL 16.2 con inyecciones de datos erróneos.
