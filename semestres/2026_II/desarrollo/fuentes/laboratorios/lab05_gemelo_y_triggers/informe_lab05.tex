@@ -119,6 +119,14 @@ La regla $\tau/10 \le T_s \le \tau/4$ supone un polo con constante de tiempo $\t
 \end{itemize}
 Por eso se propone $T_s = 25$~ms para un control ejecutado en el PLC (interrupción temporizada, laboratorio 6) y $T_s \approx 155$~ms como periodo de supervisión desde la PC. Cuando se mida $\tau$ con un sensor continuo, se debe verificar que $25~\text{ms} \le \tau/4$.
 
+\paragraph{Criterio de Nyquist--Shannon.} El teorema exige $f_s > 2 f_{max}$, con $f_{max}$ la frecuencia más alta de interés de la señal muestreada. Aquí hay que separar tres señales:
+\begin{itemize}
+\item \textbf{El tren de pulsos} (hasta 20~kHz) \emph{no se muestrea}: el PLC lo genera y lo cuenta por hardware. La posición es la cuenta acumulada, un valor exacto, así que no hay aliasing en la medida de posición.
+\item \textbf{La posición durante el movimiento} es una rampa que empieza y termina. En los 26 movimientos reales del 28/11 (Laboratorio 4) el más corto duró 0,88~s y el más largo 9,2~s. Tomando la duración mínima como medio periodo de la componente más rápida, $f_{max} \approx 1/(2\cdot0{,}88) \approx 0{,}57$~Hz. Con $T_s = 155$~ms ($f_s = 6{,}5$~Hz, frecuencia de Nyquist 3,2~Hz) la supervisión desde la PC cumple el teorema con un margen de 5,6 veces. La telemetría guardada a 1~muestra/s (frecuencia de Nyquist 0,5~Hz) queda en el límite para los movimientos más cortos: sirve como registro, no para identificar.
+\item \textbf{El lazo de control.} Para control no basta $f_s > 2 f_{max}$: la práctica habitual pide $f_s$ entre 10 y 30 veces el ancho de banda de lazo cerrado $f_{bw}$. Como la planta es un integrador, la constante de tiempo de lazo cerrado $\tau_{cl}$ la elige el diseñador. Aplicando la regla de la guía a $\tau_{cl}$, $T_s = 25$~ms exige $100~\text{ms} \le \tau_{cl} \le 250~\text{ms}$, es decir, $f_{bw} = 1/(2\pi\tau_{cl})$ entre 0,64 y 1,6~Hz. Con $f_s = 40$~Hz la relación $f_s/f_{bw}$ queda entre 25 y 63, dentro del criterio, y la frecuencia de Nyquist (20~Hz) está muy por encima de $f_{bw}$.
+\end{itemize}
+En resumen, $T_s = 25$~ms cumple Nyquist--Shannon y la regla $\tau/10 \le T_s \le \tau/4$ aplicada a la dinámica de lazo cerrado que se diseñe ($\tau_{cl}$ = 0,1 a 0,25~s). $T_s = 155$~ms es suficiente para supervisar, pero no para cerrar el lazo desde la PC con esa dinámica.
+
 \section{ETN-1034: propiedades estructurales}
 El script \codigo{espacio\_estados\_brazo.py} (y su equivalente \codigo{espacio\_estados\_brazo.m} para MATLAB) calcula las matrices de controlabilidad $M_C = [B\;AB\;A^2B]$ y observabilidad $M_O = [C;\,CA;\,CA^2]$. Resultados (salida completa en \codigo{salida\_espacio\_estados.txt}):
 
@@ -145,7 +153,9 @@ sensores reales (finales, inductivo) & -- & salidas binarias: no observable en c
 
 \section{ETN-1000: lógica del servidor (PL/pgSQL)}
 \subsection{Trigger de seguridad}
-La función \codigo{verificar\_limites\_variables()} se ejecuta antes de cada \codigo{INSERT} o \codigo{UPDATE} en la tabla de telemetría (\codigo{muestra}). Si el valor sale del rango de su variable:
+\paragraph{Nombres de la guía.} La guía llama \codigo{historico\_telemetria} a la tabla de telemetría y \codigo{registro\_alertas} a la de alertas. En el modelo ER aprobado en la Fase 1 esas tablas son \codigo{muestra} y \codigo{evento\_alarma}, y las usan la app y el dashboard. Para no romper ese modelo, el script crea dos vistas con los nombres de la guía: \codigo{historico\_telemetria}, una vista simple y actualizable sobre \codigo{muestra}, de modo que un \codigo{INSERT} sobre ella dispara el mismo \codigo{BEFORE INSERT}; y \codigo{registro\_alertas}, de solo lectura, que muestra cada alerta con su estampa en UTC. La prueba 8 inyecta el error directamente sobre \codigo{historico\_telemetria}.
+
+La función \codigo{verificar\_limites\_variables()} se ejecuta antes de cada \codigo{INSERT} o \codigo{UPDATE} en la tabla de telemetría (\codigo{muestra}, expuesta también como \codigo{historico\_telemetria}). Si el valor sale del rango de su variable:
 \begin{enumerate}
 \item registra la alerta \codigo{limite\_variable} en la tabla de alertas (\codigo{evento\_alarma}) con \codigo{clock\_timestamp()}, la hora UTC real con microsegundos;
 \item cambia el estado lógico de la planta a falso (\codigo{sistema.en\_operacion = false});
@@ -206,7 +216,10 @@ NOTICE:  prueba 4 correcta: new row for relation "ciclo_operacion" violates chec
 NOTICE:  prueba 5 correcta: insert or update on table "muestra" violates foreign key constraint "muestra_variable_id_fkey"
 NOTICE:  prueba 6 correcta: duplicate key value violates unique constraint "punto_io_tag_isa_key"
 NOTICE:  prueba 7 correcta: update or delete on table "variable" violates foreign key constraint "muestra_variable_id_fkey"
+NOTICE:  prueba 8 correcta: historico_telemetria no guardó el dato; registro_alertas:
+         2026-12-05 10:50:20.881145 UTC · ZI-101 = 400 deg fuera de [-263, 263]
 \end{lstlisting}
+La prueba 8 se agregó el 05/12/2026 y se corrió con las otras siete en una base creada desde cero y borrada al terminar (\codigo{database/scripts/registro\_ejecucion\_guia5.txt}).
 Con 18\,000 muestras sintéticas ya cargadas se repitió la inyección de un valor extremo (base a 400°): el \codigo{INSERT} devolvió \codigo{INSERT 0 0} (dato desviado), quedó la alerta «ZI-101 = 400 deg fuera de [-263, 263]» y \codigo{sistema.en\_operacion} pasó a falso. La primera corrida detectó un error en el propio script de pruebas (la prueba 5 fallaba por el ciclo y no por la variable, porque una inserción rechazada consume la secuencia); se corrigió y se repitió.
 
 \section{Entregables (Definition of Done)}

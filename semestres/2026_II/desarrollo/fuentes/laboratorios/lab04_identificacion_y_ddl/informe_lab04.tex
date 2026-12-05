@@ -173,7 +173,31 @@ Cada eje es un integrador puro:
 \]
 No tiene la forma $Ke^{-t_ds}/(\tau s + 1)$ de la guía porque no hay polo estable: la dinámica de primer orden del conjunto motor--carro (si existe, de milisegundos) solo se podría ver con un sensor continuo.
 
-\nota{\textbf{Modelo dinámico completo.} Si se quiere incluir la mecánica, cada eje agrega dos estados (ángulo y velocidad del rotor): $J_m\ddot\phi = T_m(\phi, \phi_{ref}) - b\dot\phi - T_{carga}$, con el par del motor paso a paso dependiente del error entre el ángulo ordenado y el real. Las inercias, la fricción y la carga no se han medido; por eso este informe se queda en el modelo cinemático, que es el que usa el gemelo digital y está validado con los finales de carrera.}
+\subsection{Ecuaciones de torque e inercia de las articulaciones}
+La guía pone como ejemplo las ecuaciones de torque e inercia de las articulaciones. Para el brazo quedan así, con parámetros simbólicos (no se midieron).
+
+\paragraph{Motor paso a paso.} Con $\phi$ el ángulo del rotor, $\phi_{ref}$ el ángulo que ordena el tren de pulsos ($\dot\phi_{ref} = 2\pi f / N_{rev}$, $N_{rev} = 1000$ pulsos/vuelta) y $N_r = 50$ dientes del rotor (motor de 1,8°), el par electromagnético es aproximadamente
+\[
+T_m = -k_T\, I \,\sin\!\big(N_r(\phi - \phi_{ref})\big) .
+\]
+
+\paragraph{Carros X e Y (husillo de paso $p$).} Con la masa del carro reflejada al eje del motor,
+\[
+J_{eq}\,\ddot\phi = T_m - b\,\dot\phi - T_c,\qquad J_{eq} = J_m + J_h + m\Big(\frac{p}{2\pi}\Big)^2,\qquad s = \frac{p}{2\pi}\,\phi ,
+\]
+donde $J_m$ y $J_h$ son las inercias del rotor y del husillo, $m$ la masa que mueve el carro, $b$ la fricción viscosa y $T_c$ el par de carga. Para el carro Y, $T_c$ incluye el peso del brazo llevado por la biela, que depende de la postura a través de la cinemática: $T_c = \frac{p}{2\pi}\, F_{biela}(s_Y)$.
+
+\paragraph{Base (reducción $i_\theta$).}
+\[
+J_\theta\,\ddot\phi = T_m - b_\theta\dot\phi,\qquad J_\theta = J_m + \frac{J_{base} + J_{brazo}(s_X, s_Y)}{i_\theta^2},\qquad \theta = \phi / i_\theta ,
+\]
+con $J_{brazo}$ la inercia del brazo respecto del eje vertical, que crece con el alcance $r$.
+
+\paragraph{Linealización y relación con el modelo cinemático.} Mientras el motor no pierde pasos, el error $\delta = \phi - \phi_{ref}$ es pequeño y $\sin(N_r\delta) \approx N_r\delta$. Cada eje queda como un oscilador de segundo orden que sigue a la referencia:
+\[
+J\,\ddot\delta + b\,\dot\delta + K_s\,\delta = -J\,\ddot\phi_{ref} - b\,\dot\phi_{ref} - T_c,\qquad K_s = k_T I N_r,\qquad \omega_n = \sqrt{K_s/J} .
+\]
+Por eje hay dos estados ($\delta$, $\dot\delta$) además de la posición. Si $\omega_n$ es mucho mayor que la velocidad a la que cambia la orden, $\delta \to 0$ y $\phi = \phi_{ref}$: se recupera el integrador $\dot s = f/k_{XY}$ de la sección anterior. Esa es la justificación física del modelo de tres estados. Los parámetros $k_T$, $J_m$ y la corriente $I$ se pueden tomar de la hoja de datos del motor y del ajuste de los drivers. En cambio, $m$, $J_{base}$, $J_{brazo}$, $b$ y $F_{biela}$ requieren medirse (balanza, ensayo de deceleración), y la dinámica resultante, de milisegundos, solo se observa con un sensor continuo. Por eso el modelo que usan el gemelo y el análisis de los laboratorios 4 y 5 es el de tres estados, validado con los finales de carrera.
 
 \section{ETN-1000: estructura física de la base de datos}
 \subsection{Script DDL}

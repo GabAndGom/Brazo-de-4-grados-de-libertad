@@ -1,0 +1,47 @@
+REGISTRO DE EJECUCIÓN · nombres de la guía 5 · 2026-12-05 06:50 -0400
+Servidor: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+Base temporal prueba_guia5_tmp creada desde cero con brazo_4gdl.sql y borrada al final.
+
+=== 1. brazo_4gdl.sql (ON_ERROR_STOP=1) ===
+      1 BEGIN
+      1 COMMIT
+      1 CREATE FUNCTION
+      2 CREATE INDEX
+     15 CREATE TABLE
+      1 CREATE TRIGGER
+      4 CREATE VIEW
+
+=== 2. Vistas con los nombres de la guía ===
+      table_name      | table_type | is_insertable_into 
+----------------------+------------+--------------------
+ historico_telemetria | VIEW       | YES
+ registro_alertas     | VIEW       | NO
+(2 rows)
+
+=== 3. prueba_reglas.sql (se deshace al final) ===
+BEGIN
+INSERT 0 1
+SELECT 1
+INSERT 0 1
+                  resultado                   
+----------------------------------------------
+ prueba 1 correcta: muestra en rango aceptada
+(1 row)
+
+psql:prueba_reglas.sql:38: WARNING:  muestra descartada: ZI-102 = 250 mm fuera de [0, 170]
+psql:prueba_reglas.sql:38: NOTICE:  prueba 2 correcta: 250 mm descartado, alerta registrada y planta fuera de operación
+DO
+psql:prueba_reglas.sql:48: NOTICE:  prueba 3 correcta: null value in column "valor" of relation "muestra" violates not-null constraint
+DO
+psql:prueba_reglas.sql:57: NOTICE:  prueba 4 correcta: new row for relation "ciclo_operacion" violates check constraint "ciclo_operacion_modo_check"
+DO
+psql:prueba_reglas.sql:67: NOTICE:  prueba 5 correcta: insert or update on table "muestra" violates foreign key constraint "muestra_variable_id_fkey"
+DO
+psql:prueba_reglas.sql:77: NOTICE:  prueba 6 correcta: duplicate key value violates unique constraint "punto_io_tag_isa_key"
+DO
+psql:prueba_reglas.sql:86: NOTICE:  prueba 7 correcta: update or delete on table "variable" violates foreign key constraint "muestra_variable_id_fkey" on table "muestra"
+DO
+psql:prueba_reglas.sql:104: WARNING:  muestra descartada: ZI-101 = 400 deg fuera de [-263, 263]
+psql:prueba_reglas.sql:104: NOTICE:  prueba 8 correcta: historico_telemetria no guardó el dato; registro_alertas: 2026-12-05 10:50:37.160884 UTC · ZI-101 = 400 deg fuera de [-263, 263]
+DO
+ROLLBACK
