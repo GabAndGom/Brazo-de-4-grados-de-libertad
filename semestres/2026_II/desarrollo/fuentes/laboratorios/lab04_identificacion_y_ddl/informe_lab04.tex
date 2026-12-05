@@ -16,12 +16,67 @@
 \item \textbf{ETN-1000}: llevar el modelo lógico a PostgreSQL con un script DDL, tipos de datos, PK, FK, NOT NULL e integridad referencial.
 \end{itemize}
 
+\section{La planta y el plan del laboratorio}
+\paragraph{Qué es la planta.} El brazo XK-JS1-1 tiene tres ejes movidos por motores paso a paso y una garra neumática de dos posiciones. Lo gobierna un PLC Siemens S7-200 (CPU 224) que genera los trenes de pulsos de los motores. Lo que importa para este laboratorio es cómo llega la orden al motor, porque define qué es la «entrada» del modelo y qué se puede medir:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{3.6cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Elemento} & \textbf{Papel en el modelo}\\
+\midrule
+PTO0 (salida Q0.0) & tren de pulsos de la base: su frecuencia $f_0$ es la entrada $u_1$\\
+PTO1 (salida Q0.1) & tren de pulsos \emph{compartido} por los carros X e Y: su frecuencia $f_1$ es la entrada $u_2$\\
+Relés K1 (Q0.5) y K2 (Q0.6) & llevan el tren de Q0.1 al driver X, al Y o a los dos: son $\kappa_1$ y $\kappa_2$\\
+Q0.2, Q0.3, Q0.4 & dirección de cada eje: el signo de la frecuencia\\
+Drivers JMC 2M542 & 1000 pulsos por vuelta del motor (micropasos leídos en los DIP)\\
+I0.0 a I0.4 & sensor inductivo de la base y cuatro finales de carrera: las únicas mediciones de posición, y son binarias\\
+Cable USB-PPI & la PC lee y escribe la memoria del PLC (unos 155~ms por lectura)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Cómo se conectan las tres materias.} El laboratorio sigue una cadena: el ensayo (ETN-902) produce un CSV de telemetría; ese registro valida el modelo analítico (ETN-1034), que dice qué variables tiene sentido guardar; y la base de datos (ETN-1000) define dónde y con qué reglas se guardan esas variables cuando la planta opera. Por eso las variables de la base (\codigo{ZI-101} a \codigo{ZI-103}, \codigo{SY-100} y \codigo{SY-101}) son exactamente el estado $\mathbf{x}$ y la entrada $\mathbf{u}$ del modelo.
+
+\paragraph{Plan de trabajo.}
+\begin{enumerate}
+\item Definir qué señal se puede aplicar sin riesgo y qué se puede medir (secciones 3 y 4.1).
+\item Automatizar el ensayo para que sea repetible y quede registrado en CSV (sección 4.2).
+\item Plantear las leyes físicas, llevarlas a la forma matricial y obtener la salida con la cinemática (sección 5).
+\item Verificar los cálculos a mano, en Python y en MATLAB (sección 5).
+\item Llevar el modelo lógico de la Fase 1 a PostgreSQL con un script, generarlo con la herramienta CASE y probar sus reglas (sección 6).
+\end{enumerate}
+
 \section{Alcance y seguridad}
-La guía prohíbe excitar los actuadores con señales desproporcionadas. En el brazo, la «señal escalón» es un cambio de frecuencia del tren de pulsos dentro del rango probado sin pérdida de pasos: 500 a 5000~Hz en los carros y 2,5~kHz en la base (manual técnico, capítulo 4). Los datos deben exportarse en texto (CSV).
+\paragraph{Qué es un «escalón» en este brazo.} En una planta térmica o hidráulica el escalón es un cambio brusco de voltaje o de apertura de válvula. En el brazo la variable manipulada es la \textbf{frecuencia del tren de pulsos}: cada pulso avanza el motor un micropaso, así que la frecuencia fija la velocidad del eje. El escalón es pasar de 0 a una frecuencia $f$ fija y mantenerla hasta que el eje llega a su destino.
+
+\paragraph{Por qué esos límites.} La guía prohíbe excitar los actuadores con señales desproporcionadas. En un motor paso a paso el riesgo no es la corriente (la fija el driver) sino \emph{perder pasos}: si la frecuencia es demasiado alta para la carga, el rotor no alcanza a seguir y la posición contada deja de ser la real. Por eso el ensayo usa solo el rango ya probado sin pérdida de pasos: 500 a 5000~Hz en los carros y 2,5~kHz en la base (manual técnico, capítulo 4). El script de la prueba rechaza cualquier frecuencia fuera de 500--5000~Hz antes de mover nada.
+
+\paragraph{Lazo abierto controlado.} El ensayo no cierra ningún lazo: la PC ordena un recorrido y el PLC envía la cantidad exacta de pulsos. Las protecciones son las de la planta y las del programa del PLC:
+\begin{itemize}
+\item homing antes de cualquier movimiento, para que el PLC conozca la posición;
+\item destinos limitados al recorrido útil (0 a 170~mm) por la app y por el PLC;
+\item finales de carrera que detienen el eje aunque falle todo lo demás;
+\item \emph{watchdog}: si la PC deja de dar señales de vida durante el movimiento, el PLC se detiene;
+\item dos personas en la planta, una junto a la seta de emergencia.
+\end{itemize}
+
+\paragraph{Formato de los datos.} La guía pide texto: cada ensayo se guarda en un CSV con una línea de cabecera que dice de dónde vienen los datos («planta real» o «PLC SIMULADO»), los nombres de las columnas y una fila por lectura del PLC.
 
 \section{ETN-902: identificación por caja negra}
 \subsection{Qué se puede medir en esta planta}
-La identificación por curva de reacción necesita medir la salida $y(t)$. En el brazo no hay transmisor de posición: la posición que muestra el gemelo se \emph{calcula} contando los pulsos enviados, así que comparar esa posición con la entrada no identifica nada (es la entrada integrada). Las únicas mediciones independientes son los instantes en que se activan los finales de carrera (I0.1--I0.4) y el sensor inductivo (I0.0).
+La identificación por curva de reacción necesita medir la salida $y(t)$ de forma independiente de la entrada. Esto es lo que la PC puede leer del PLC en cada ciclo de comunicación:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{4.2cm} >{\raggedright}p{2.4cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Dato} & \textbf{Origen} & \textbf{¿Mide la posición?}\\
+\midrule
+pulsos acumulados por eje & contador del programa del PLC & no: es la entrada integrada; dice cuánto se \emph{ordenó}, no cuánto se movió\\
+bandera de tren ocupado & registros del PTO & no: dice cuándo empieza y termina el tren\\
+finales de carrera I0.1--I0.4 & sensores & sí, pero solo en dos puntos por eje (0 y 170~mm) y como 0/1\\
+sensor inductivo I0.0 & sensor & sí, solo en $\theta = 0$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+La posición que muestra el gemelo se \emph{calcula} sumando pulsos. Compararla con la entrada no identifica nada, porque es la entrada integrada: daría siempre la ganancia nominal aunque el motor perdiera pasos. Además, el programa \codigo{brazo\_gemelo} suma los pulsos de un tramo recién cuando lo termina; mientras dura, la app interpola con la frecuencia ordenada. Por eso el análisis se apoya solo en lo que el PLC informa de verdad: cuándo empieza el tren, cuándo termina y cuántos pulsos envió.
 
 \subsection{Prueba automatizada: \codigo{prueba\_escalon.py}}
 La prueba se automatizó sobre la app del gemelo (actualización del 18/11/2026). El script toma el mando, hace homing si falta, lleva el eje a 0~mm y aplica un escalón de frecuencia de 0 a $f$ hacia el otro extremo (170~mm), registrando cada lectura del PLC en un CSV hasta que el eje se detiene:
@@ -29,7 +84,34 @@ La prueba se automatizó sobre la app del gemelo (actualización del 18/11/2026)
 python3 prueba_escalon.py --eje X --frecuencias 1000 2000 3000 4000   # con la app abierta
 python3 prueba_escalon.py --analizar "datos/escalon_X_*.csv"
 \end{lstlisting}
-Columnas del CSV: tiempo desde la orden, frecuencia ordenada, posición y pulsos informados por el PLC, bandera de movimiento, finales de carrera, error del PLC y edad de la lectura.
+\paragraph{Cómo funciona.} El script no habla con el PLC directamente: usa la API local de la app del gemelo (\codigo{http://localhost:8050}), que ya maneja el protocolo PPI, el watchdog y las verificaciones de seguridad. Así el ensayo usa el mismo camino que la operación normal. La secuencia y el porqué de cada paso:
+\begin{enumerate}
+\item \codigo{GET /api/estado}: comprueba que la app está conectada al PLC. Sin conexión no hay ensayo.
+\item \codigo{POST /api/mando}: toma el mando desde la PC; sin él la app rechaza órdenes.
+\item Si el brazo no está referenciado, \codigo{homing} y espera al reposo: sin referencia el PLC no acepta destinos.
+\item Para cada frecuencia: lleva el eje a 0~mm a 4000~Hz y espera, para que todos los ensayos empiecen del mismo punto y recorran los 170~mm completos (cuanto más largo el tramo, menor el error relativo de medir su duración).
+\item Fija la frecuencia del ensayo (\codigo{velocidad}) y ordena el destino de 170~mm (\codigo{mover}): ese es el escalón.
+\item Lee el estado cada 20~ms y guarda una fila \emph{solo cuando el PLC informa algo nuevo} (cambian los pulsos, la bandera o la edad de la lectura), para no duplicar lecturas. Termina cuando el eje lleva 0,6~s quieto después de haberse movido, o a los 120~s.
+\item Pregunta a la app si el PLC es el simulado (\codigo{/api/info}) y lo escribe en el nombre del archivo y en la cabecera. El rótulo no lo pone una persona: lo decide el propio programa.
+\item Al final deja la frecuencia en 4000~Hz y analiza todos los archivos (párrafo siguiente).
+\end{enumerate}
+Se usan cuatro frecuencias (1000 a 4000~Hz) porque una sola no permite ver si $K$ depende de $f$; si la planta es el integrador del modelo, $K$ sale igual en las cuatro.
+\begin{center}\small
+\begin{tabular}{l l}
+\toprule
+\textbf{Columna del CSV} & \textbf{Contenido}\\
+\midrule
+\codigo{t\_s} & tiempo desde la orden [s]\\
+\codigo{f\_ordenada\_hz} & frecuencia ordenada: la entrada $u(t)$ [Hz]\\
+\codigo{posicion\_mm} & posición que muestra la app (interpolada durante el tramo) [mm]\\
+\codigo{pulsos} & pulsos acumulados informados por el PLC\\
+\codigo{en\_movimiento} & bandera de tren ocupado (0/1)\\
+\codigo{final\_atras}, \codigo{final\_adelante} & finales de carrera del eje (0/1)\\
+\codigo{error\_plc} & código de error del programa del PLC\\
+\codigo{edad\_lectura\_s} & antigüedad de la última lectura PPI [s]\\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \paragraph{Qué se mide de verdad.} El PLC suma los pulsos del tramo al terminarlo: la posición intermedia que muestra la app es una interpolación con la frecuencia ordenada, no una medición. Por eso el análisis usa solo lo que informa el PLC: el instante en que empieza a moverse ($t_d$, tiempo muerto: latencia PPI más el ciclo del PLC) y el instante en que termina (velocidad media y ganancia $K = v/f$). La constante $\tau$ del conjunto motor--carro no se puede medir sin un sensor continuo.
 
@@ -102,6 +184,14 @@ base & 9 & 2188--23026 & 2500 & 2308 (2038--2815) & 0,04 ($-$1,00--1,43)\\
 \end{itemize}
 
 \subsection{Referencia sintética del ensayo escalón}
+\paragraph{Por qué hay una referencia sintética y cómo se generó.} El ensayo escalón dedicado con el brazo todavía no se hizo. Para que el informe muestre la forma del resultado esperado y para probar la cadena de análisis completa, \codigo{resumen\_escalon.py} genera datos \textbf{sintéticos}, rotulados como tales en el archivo, la tabla y la figura:
+\begin{itemize}
+\item $N = 34\,000$ pulsos por ensayo, que son 170~mm a 200~pulsos/mm;
+\item arranque de 0,19~s y alargamiento de 0,95~s, que son las estimaciones del eje X de los 26 movimientos reales (sección anterior);
+\item una lectura cada $155 \pm 10$~ms, como el cable PPI real, con semilla fija para que el resultado sea repetible.
+\end{itemize}
+Como salen del modelo, \emph{no lo validan}: solo muestran qué daría el análisis. El mismo script busca primero ensayos de planta real en \codigo{datos/}; cuando existan, los usa y cambia solo los rótulos de la tabla y de la figura.
+
 \input{tabla_escalon_planta}
 
 \section{ETN-1034: modelo analítico en espacio de estados}
@@ -390,11 +480,43 @@ Por eje hay dos estados ($\delta$, $\dot\delta$) además de la posición. Si $\o
 
 \section{ETN-1000: estructura física de la base de datos}
 \subsection{Script DDL}
-El script \codigo{database/scripts/brazo\_4gdl.sql} crea, en una sola transacción, las 15 tablas del modelo lógico del laboratorio 3, sus índices, el trigger de seguridad, cuatro vistas y los datos fijos de la planta. Uso:
+El script \codigo{database/scripts/brazo\_4gdl.sql} lleva a PostgreSQL el modelo lógico aprobado en el Laboratorio 3. Se usa así:
 \begin{lstlisting}[language=bash]
 createdb brazo4gdl
-psql -d brazo4gdl -f database/scripts/brazo_4gdl.sql
+psql -v ON_ERROR_STOP=1 -d brazo4gdl -f database/scripts/brazo_4gdl.sql
 \end{lstlisting}
+
+\paragraph{Decisiones de diseño.}
+\begin{itemize}
+\item \textbf{Una sola transacción} (\codigo{BEGIN} \ldots\ \codigo{COMMIT}). Con \codigo{ON\_ERROR\_STOP} el primer error detiene \codigo{psql}, y la transacción se deshace entera: la base queda completa o vacía, nunca a medias.
+\item \textbf{Orden de creación.} Primero los catálogos (\codigo{sistema}, \codigo{eje}, \codigo{punto\_io}, \codigo{variable}, \codigo{programa\_plc}, \codigo{alarma}), después usuarios y sesiones, y al final la operación y la telemetría. Una clave foránea solo se puede declarar hacia una tabla que ya existe.
+\item \textbf{Tercera forma normal.} No hay grupos repetidos: los destinos de una orden van en \codigo{orden\_parametro}, una fila por eje (1FN). Cada atributo depende de la clave completa (2FN). Lo que se puede calcular no se guarda: la duración de un ciclo se calcula en la vista \codigo{v\_ciclo}; la unidad y el rango de una medida viven en \codigo{variable}, no en cada muestra (3FN).
+\item \textbf{Tags ISA-5.1.} Cada señal y variable lleva el tag de los planos v2.0 (lazos 100 a 104), así la base, los planos y el gemelo usan los mismos nombres.
+\item \textbf{Datos fijos de la planta.} El script carga también lo que no cambia: el sistema, 4 ejes, 22 puntos de E/S (14 entradas, 2 trenes de pulsos y 6 salidas), 5 variables con sus rangos, 3 programas de PLC, 9 tipos de alarma y 2 roles. Sin esos catálogos la telemetría no tendría a qué referirse.
+\end{itemize}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{2.2cm} >{\ttfamily\raggedright}p{3.2cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Bloque} & \textrm{\textbf{Tabla}} & \textbf{Qué guarda y por qué existe}\\
+\midrule
+Catálogo & sistema & la planta y su estado \codigo{en\_operacion}, que el trigger del Laboratorio 5 pone en falso\\
+ & eje & base, X, Y y garra, con su resolución en pulsos por unidad\\
+ & punto\_io & cada entrada y salida del PLC con su dirección, tag y tipo (DI, DO, PTO)\\
+ & variable & magnitudes continuas con unidad y rango seguro: posiciones (PV) y frecuencias (MV)\\
+ & programa\_plc & programas reconocidos por la app y su firma en memoria\\
+ & alarma & tipos de alarma con su severidad (1 aviso, 2 falla, 3 crítica)\\
+Usuarios & rol, usuario & quién puede ver u operar por red; la contraseña se guarda como hash\\
+ & sesion & cada intento de ingreso, con IP y resultado\\
+Operación & ciclo\_operacion & cada vez que se elige un modo en la app: agrupa todo lo que pasa en esa sesión de trabajo\\
+ & orden, orden\_parametro & cada orden enviada al PLC, si se aceptó o por qué no, y sus destinos por eje\\
+Telemetría & muestra & una muestra por segundo de cada variable continua\\
+ & estado\_io & solo los \emph{cambios} de cada señal digital, no cada lectura (ahorra filas)\\
+ & evento\_alarma & cada vez que una alarma se activa o se despeja\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\paragraph{Índices y vistas.} Las dos tablas que crecen sin límite son \codigo{muestra} y \codigo{estado\_io}. El dashboard siempre las consulta por variable o señal y por rango de tiempo, así que llevan índices compuestos \codigo{(variable\_id, instante)} y \codigo{(punto\_id, instante)}; el plan de ejecución del registro confirma que PostgreSQL los usa. Las vistas \codigo{v\_ciclo} (duración de cada ciclo) y \codigo{v\_ultima\_posicion} (último valor de cada variable) evitan guardar datos calculados; \codigo{historico\_telemetria} y \codigo{registro\_alertas} dan los nombres que pide la guía 5.
 
 \subsection{Herramienta CASE: pgModeler}
 La guía pide usar una herramienta CASE (pgModeler o MySQL Workbench) para generar el script. El primer \codigo{brazo\_4gdl.sql} (12/11/2026) se escribió a mano a partir del modelo lógico. El 05/12/2026 se llevó a \textbf{pgModeler 1.1.0} y se cerró el ciclo modelo $\leftrightarrow$ script:
@@ -413,21 +535,32 @@ A partir de aquí el modelo \codigo{.dbm} es la fuente para cambios de estructur
 \end{figure}
 
 \subsection{Tipos de datos}
+Cada tipo se eligió por el uso del dato, no por costumbre. La guía menciona FLOAT, INTEGER, VARCHAR y TIMESTAMP; la tabla dice qué se usó en su lugar y por qué.
 \begin{center}\small
-\begin{tabularx}{\linewidth}{>{\ttfamily}p{3.4cm} >{\raggedright\arraybackslash}X}
+\begin{tabularx}{\linewidth}{>{\ttfamily}p{3.0cm} >{\raggedright}p{4.0cm} >{\raggedright\arraybackslash}X}
 \toprule
-\textrm{\textbf{Tipo}} & \textbf{Uso}\\
+\textrm{\textbf{Tipo}} & \textbf{Dónde} & \textbf{Por qué}\\
 \midrule
-SMALLSERIAL / BIGSERIAL & claves sustitutas: pocas filas en catálogos, muchas en telemetría\\
-DOUBLE PRECISION & valores medidos (equivale al FLOAT de la guía)\\
-NUMERIC(10,4) & constantes de calibración (pulsos por unidad), exactas\\
-VARCHAR(n) & tags, direcciones, nombres y descripciones\\
-TIMESTAMPTZ & marcas de tiempo con zona horaria (TIMESTAMP de la guía)\\
-BOOLEAN & estados digitales, éxito de una sesión, planta en operación\\
-INET & dirección IP de cada sesión\\
+SMALLSERIAL & claves de catálogos & pocas filas (4 ejes, 22 puntos): 2 bytes alcanzan\\
+BIGSERIAL & claves de muestra, estado\_io, orden, evento\_alarma & 5 variables a 1 muestra/s son 18\,000 filas por hora y unas 430\,000 por día de operación: un entero de 4 bytes se agotaría en años de uso; uno de 8 no\\
+DOUBLE PRECISION & valores medidos y rangos (FLOAT de la guía) & resolución de 15 cifras, de sobra para 0,005~mm o 0,005°\\
+NUMERIC(10,4) & pulsos por unidad & es una constante de calibración: se guarda exacta (190,3 debe quedar 190,3, no 190,29999)\\
+VARCHAR(n) & tags, direcciones, nombres & el largo máximo documenta el formato (un tag ISA cabe en 16 caracteres)\\
+CHAR(1), CHAR(2) & código de eje, clase de variable & valores de largo fijo (Z/X/Y/G; PV/MV/DV)\\
+TIMESTAMPTZ & todos los instantes (TIMESTAMP de la guía) & guarda el instante en UTC y lo muestra en la hora local ($-04$): no hay ambigüedad si la PC cambia de zona horaria; tiene resolución de microsegundos, la que pide la guía 5 para las alertas\\
+BOOLEAN & estados digitales, aceptada, éxito & una señal binaria no debe poder valer 2\\
+INET & IP de cada sesión & PostgreSQL valida que sea una dirección\\
 \bottomrule
 \end{tabularx}
 \end{center}
+
+\subsection{Restricciones de dominio}
+Además de las claves, la base rechaza por sí misma los valores imposibles, para no depender de que el programa que inserta lo haga bien:
+\begin{itemize}
+\item \textbf{NOT NULL} en todo dato obligatorio: una muestra sin valor o sin instante no sirve.
+\item \textbf{CHECK} de dominios: \codigo{modo IN ('simulacion','local','red')}, tipo de orden, tipo de señal, clase de variable, severidad entre 1 y 3, \codigo{rango\_min < rango\_max}, y \codigo{fin >= inicio} en los ciclos.
+\item \textbf{UNIQUE}: tag ISA de cada punto y variable; dirección del PLC por sistema (no puede haber dos señales en I0.1); código de eje por sistema; nombres de usuario, rol, programa y alarma.
+\end{itemize}
 
 \subsection{Integridad referencial}
 Todas las claves foráneas declaran las reglas que pide la guía:
@@ -440,14 +573,37 @@ CREATE TABLE muestra (
     valor       DOUBLE PRECISION NOT NULL
 );
 \end{lstlisting}
-\begin{itemize}
-\item \codigo{ON DELETE RESTRICT}: no se puede borrar una variable, un eje o un usuario que ya tiene historial.
-\item \codigo{ON UPDATE CASCADE}: si cambia una clave, el cambio se propaga a las tablas que la usan.
-\item Excepción: \codigo{orden\_parametro} se borra junto con su orden (\codigo{ON DELETE CASCADE}), porque no tiene sentido sin ella.
-\end{itemize}
-Son 17 claves foráneas con \codigo{RESTRICT/CASCADE} y una con \codigo{CASCADE/CASCADE}.
+\paragraph{Por qué esas reglas.} La telemetría es un registro histórico: su valor está en que no se pierda. Por eso la regla general es \codigo{ON DELETE RESTRICT}: no se puede borrar un ciclo, una variable o un usuario que tiene datos asociados; hay que decidir explícitamente qué hacer con ese historial. \codigo{ON UPDATE CASCADE} cubre el caso contrario: si se renumera una clave (por ejemplo, al migrar la base), las referencias se corrigen solas en vez de quedar huérfanas. La única excepción son los parámetros de una orden, que no tienen significado sin la orden: si se borra la orden, se borran con ella (\codigo{ON DELETE CASCADE}).
+\begin{center}\small
+\begin{tabular}{l l l c}
+\toprule
+\textbf{Tabla} & \textbf{Referencia a} & \textbf{Significado} & \textbf{Reglas}\\
+\midrule
+eje, punto\_io, ciclo\_operacion & sistema & a qué planta pertenece & R / C\\
+punto\_io, variable, orden\_parametro & eje & a qué eje se refiere & R / C\\
+usuario & rol & qué puede hacer & R / C\\
+sesion, orden & usuario & quién entró u ordenó & R / C\\
+ciclo\_operacion & programa\_plc & con qué programa se trabajó & R / C\\
+muestra, estado\_io, orden, evento\_alarma & ciclo\_operacion & en qué sesión de trabajo ocurrió & R / C\\
+muestra & variable & qué magnitud es & R / C\\
+estado\_io & punto\_io & qué señal cambió & R / C\\
+evento\_alarma & alarma & qué tipo de alarma & R / C\\
+orden\_parametro & orden & destino de qué orden & \textbf{C} / C\\
+\bottomrule
+\end{tabular}
+\end{center}
+R = \codigo{RESTRICT}, C = \codigo{CASCADE} (al borrar / al actualizar). En total, 18 claves foráneas: 17 \codigo{RESTRICT/CASCADE} y una \codigo{CASCADE/CASCADE}.
 
 \subsection{Ejecución}
+\paragraph{Cómo se ejecutó y se verificó.} El 12/11/2026, en la PC de desarrollo del equipo:
+\begin{enumerate}
+\item \codigo{createdb brazo4gdl} y el script con \codigo{ON\_ERROR\_STOP}: código de salida 0.
+\item Verificación de que la base quedó como dice el script, consultando el catálogo de PostgreSQL y no el archivo: las 15 tablas, las 18 claves foráneas con su regla (\codigo{pg\_constraint}), el trigger y las vistas.
+\item \codigo{prueba\_reglas.sql}: inyecciones de datos inválidos que deben ser rechazados (detalladas en el informe 5).
+\item Prueba de \codigo{ON UPDATE CASCADE}: dentro de una transacción que se deshace, se cambió la clave de la variable ZI-102 y se contaron sus 3600 muestras con la clave nueva.
+\item Carga de 18\,000 muestras sintéticas (\codigo{datos\_sinteticos.sql}) y ejecución de las 14 consultas del dashboard, con el plan de ejecución (\codigo{EXPLAIN}) para comprobar que se usan los índices.
+\end{enumerate}
+
 \nota{Se ejecutó en PostgreSQL 16.2 el 12/11/2026, en la PC de desarrollo del equipo: la base se crea sin errores, las 7 pruebas de \codigo{prueba\_reglas.sql} dan «correcta», se cargaron 18\,000 muestras sintéticas (\codigo{datos\_sinteticos.sql}) y las 14 consultas del dashboard responden; el plan de ejecución confirma que el índice por marca de tiempo se usa. Todo queda en \codigo{database/scripts/registro\_ejecucion.txt}. Falta repetirlo en la PC del laboratorio.}
 \begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
 $ psql -d brazo4gdl -v ON_ERROR_STOP=1 -f brazo_4gdl.sql
@@ -469,7 +625,7 @@ La guía pide el nombre \codigo{estructura\_telemetria.sql}; en el repositorio e
 Script SQL ejecutable (.sql) & \cumple & \codigo{database/scripts/brazo\_4gdl.sql} ejecutado sin errores en PostgreSQL 16.2; modelo en pgModeler y DDL regenerado por la herramienta CASE con estructura idéntica (\codigo{registro\_case\_pgmodeler.txt}); registro en \codigo{registro\_ejecucion.txt}; falta repetirlo en la PC del laboratorio\\
 Archivo de telemetría cruda del escalón (.csv) & \parcial & Cuatro corridas del 18/11 con procedencia física declarada por el equipo; falta corroborar el modo de adquisición que discrepa de las cabeceras. Los 26 movimientos de operación del 28/11 y el ejemplo sintético se presentan aparte.\\
 Función de transferencia parametrizada & \parcial & Integrador con $K$ del conteo de pulsos y tiempo de inicio según bandera del PLC. Queda pendiente la identificación dinámica con posición independiente.\\
-Matrices del espacio de estados & \cumple & sección 4 ($A$, $B(\kappa)$ y $C = J(q_0)$ de la cinemática directa, con inversa y jacobiano verificados por \codigo{cinematica\_salida.py}) y \codigo{laboratorios/lab05\_gemelo\_y\_triggers/espacio\_estados\_brazo.py}\\
+Matrices del espacio de estados & \cumple & sección 5 ($A$, $B(\kappa)$ y $C = J(q_0)$ de la cinemática directa, con inversa y jacobiano verificados por \codigo{cinematica\_salida.py}) y \codigo{laboratorios/lab05\_gemelo\_y\_triggers/espacio\_estados\_brazo.py}\\
 \end{dod}
 
 \section{Conclusiones}
@@ -482,7 +638,7 @@ Matrices del espacio de estados & \cumple & sección 4 ($A$, $B(\kappa)$ y $C = 
 
 \appendix
 \section{Código fuente}\label{anx:codigo}
-Todo el código está en el repositorio del equipo; aquí se reproduce sin cambios lo que produce los resultados de este informe. Las rutas son relativas a \codigo{semestres/2026\_II/} salvo \codigo{web/js/}, que está en la raíz del repositorio.
+Todo el código está en el repositorio del equipo; aquí se reproduce sin cambios lo que produce los resultados de este informe. Los scripts del laboratorio 4 están en \codigo{semestres/2026\_II/laboratorios/lab04\_identificacion\_y\_ddl/}, los de las matrices en \codigo{\ldots/lab05\_gemelo\_y\_triggers/} y la cinemática en \codigo{web/js/}, en la raíz del repositorio.
 
 \subsection{Cinemática del gemelo: \codigo{web/js/cinematica.js} (líneas 124 a 290)}
 Derivados, cierres de los lazos, directa, límites, colisión, inversa y jacobiano. Las líneas 1 a 123 son la tabla de parámetros (tabla~\ref{tab:parametros_l4}) y las siguientes a la 290, la conversión a pulsos y el espacio de trabajo.
@@ -491,22 +647,22 @@ Derivados, cierres de los lazos, directa, límites, colisión, inversa y jacobia
 \subsection{Pruebas de la cinemática: \codigo{modelo-3d/cinematica/pruebas\_cinematica.js}}
 \lstinputlisting[style=js]{../../../../modelo-3d/cinematica/pruebas_cinematica.js}
 
-\subsection{Desarrollo numérico paso a paso: \codigo{laboratorios/lab04\_identificacion\_y\_ddl/desarrollo\_cinematica.py}}
+\subsection{Desarrollo numérico paso a paso: \codigo{desarrollo\_cinematica.py}}
 \lstinputlisting[style=py]{../../../../laboratorios/lab04_identificacion_y_ddl/desarrollo_cinematica.py}
 
-\subsection{Ecuación de salida y linealización: \codigo{laboratorios/lab04\_identificacion\_y\_ddl/cinematica\_salida.py}}
+\subsection{Ecuación de salida y linealización: \codigo{cinematica\_salida.py}}
 \lstinputlisting[style=py]{../../../../laboratorios/lab04_identificacion_y_ddl/cinematica_salida.py}
 
-\subsection{Matrices del espacio de estados (Python): \codigo{laboratorios/lab05\_gemelo\_y\_triggers/espacio\_estados\_brazo.py}}
+\subsection{Matrices del espacio de estados (Python): \codigo{espacio\_estados\_brazo.py}}
 \lstinputlisting[style=py]{../../../../laboratorios/lab05_gemelo_y_triggers/espacio_estados_brazo.py}
 
-\subsection{Matrices del espacio de estados (MATLAB): \codigo{laboratorios/lab05\_gemelo\_y\_triggers/espacio\_estados\_brazo.m}}
+\subsection{Matrices del espacio de estados (MATLAB): \codigo{espacio\_estados\_brazo.m}}
 \lstinputlisting[style=mat]{../../../../laboratorios/lab05_gemelo_y_triggers/espacio_estados_brazo.m}
 
 \subsection{Análisis del ensayo escalón: \codigo{prueba\_escalon.py} (funciones \codigo{leer} y \codigo{analizar})}
 \lstinputlisting[style=py, firstline=118, lastline=166, firstnumber=118]{../../../../laboratorios/lab04_identificacion_y_ddl/prueba_escalon.py}
 
-\subsection{Movimientos reales del 28/11: \codigo{laboratorios/lab04\_identificacion\_y\_ddl/analisis\_planta.py}}
+\subsection{Movimientos reales del 28/11: \codigo{analisis\_planta.py}}
 \lstinputlisting[style=py]{../../../../laboratorios/lab04_identificacion_y_ddl/analisis_planta.py}
 
 \end{document}
