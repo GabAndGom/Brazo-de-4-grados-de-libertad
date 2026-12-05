@@ -33,6 +33,19 @@ El laboratorio 3 cierra la fase 1. Lleva el trabajo de la escuadra al entorno in
 \section{Alcance}
 El laboratorio se ejecutó en el laboratorio de cómputo, sin conexiones eléctricas ni neumáticas en caliente sobre la planta. Las computadoras se usaron para el control de versiones y la emulación local de la base de datos. Los integrantes trabajan en Windows, por eso el flujo se estandarizó sobre Git Bash.
 
+\section{Punto de partida y plan del laboratorio}
+\paragraph{El problema que resuelve este laboratorio.} Al terminar el laboratorio 2 la escuadra tenía planos, mockups, fichas técnicas, programas del PLC y un modelo de datos preliminar repartidos entre las computadoras de varios integrantes. La guía describe el riesgo con precisión: \emph{pérdida o duplicación de datos de ingeniería entre semestres}. Los activos históricos recibidos en el laboratorio 1 son un ejemplo: un plano sin historial no dice qué se corrigió, cuándo ni por qué, y por eso hubo que auditarlo cable por cable. Este laboratorio pone en marcha las dos herramientas que evitan que eso se repita: el repositorio con historial (para los documentos y el código) y el modelo relacional normalizado (para los datos que producirá la planta).
+
+\paragraph{Plan de trabajo.}
+\begin{enumerate}
+\item Crear el repositorio y su estructura de carpetas según la jerarquía de la guía; configurar Git en cada computadora (sección~\ref{sec:repo}).
+\item Definir qué no se versiona (\codigo{.gitignore}) antes de subir nada, para no cargar archivos pesados o temporales.
+\item Registrar cada corrección de planos y programas con un commit descriptivo; trabajar cada componente en su rama e integrarlo por Pull Request revisado (sección~\ref{sec:ramas}).
+\item Formalizar el E-R preliminar: requerimientos, entidades, cardinalidades, modelo lógico con tipos y claves (sección~\ref{sec:er3}).
+\item Normalizar paso a paso hasta 3FN y verificar que cada tag ISA del P\&ID tenga su fila en la base.
+\item Redactar el informe de cierre de la fase 1.
+\end{enumerate}
+
 \section{Marco teórico}
 \subsection{Control de versiones con Git}
 Un sistema de control de versiones registra los cambios de un conjunto de archivos a lo largo del tiempo: permite recuperar versiones, comparar diferencias y coordinar a varios colaboradores. Git es distribuido: cada colaborador tiene el historial completo. Sus conceptos básicos son:
@@ -59,7 +72,7 @@ La normalización organiza los atributos para reducir la redundancia y evitar an
 \item \textbf{3FN}: cumple 2FN y ningún atributo no clave depende de otro atributo no clave (no hay dependencias transitivas).
 \end{itemize}
 
-\section{ETN-902: estructura del repositorio y control de versiones}
+\section{ETN-902: estructura del repositorio y control de versiones}\label{sec:repo}
 \subsection{Repositorio de la escuadra}
 Repositorio público: \url{https://github.com/GabAndGom/Brazo-de-4-grados-de-libertad}. El primer commit creó la estructura modular del repositorio (\codigo{01\_Documentacion\_de\_la\_Planta/}, \codigo{02\_Modelado\_de\_la\_Planta/}), el \codigo{.gitignore}, el README y la guía. El material se organiza por gestión: la carpeta de la gestión II/2026 sigue la jerarquía que pide la guía (\codigo{documentacion/planos\_isa/}, \codigo{documentacion/manuales\_inversa/}, \codigo{database/scripts/}) y agrega una carpeta por laboratorio con su informe. Los entregables quedan a la vista y las fuentes de trabajo (LaTeX, generadores) en \codigo{desarrollo/}:
 
@@ -81,6 +94,24 @@ semestres/2026_II/
 \end{lstlisting}
 La gestión anterior (\codigo{semestres/2026\_I/}) se conserva sin modificar: es el activo histórico.
 
+\paragraph{Correspondencia con la jerarquía de la guía.} La guía fija tres carpetas obligatorias. La tabla muestra dónde está cada una y qué se agregó, y por qué:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\ttfamily\raggedright}p{4.4cm} >{\raggedright}p{3.4cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textrm{\textbf{Carpeta}} & \textbf{Origen} & \textbf{Qué guarda y por qué está separada}\\
+\midrule
+documentacion/planos\_isa/ & pedida por la guía & DWG, DXF y PDF del P\&ID y del eléctrico, históricos y v2.0: los planos se buscan siempre en el mismo lugar\\
+documentacion/manuales\_inversa/ & pedida por la guía & fichas técnicas e informe de auditoría del laboratorio 1\\
+database/scripts/ & pedida por la guía & el modelo exportado como script SQL (DDL), pruebas y consultas\\
+database/modelo/, mockups/, interfaz/ & agregada & diagramas E-R, mockups del laboratorio 2 y capturas: el diseño de la base separado de su implementación\\
+laboratorios/labNN\_\ldots/ & agregada & un informe y un índice de entregables por guía: el docente encuentra cada entrega sin recorrer todo el repositorio\\
+gemelo-digital/, programas-plc/ & agregada & código del middleware y programas del PLC (fases 2 y 3)\\
+desarrollo/ & agregada & fuentes LaTeX y generadores: lo que produce los entregables, pero no es un entregable\\
+\bottomrule
+\end{tabularx}
+\end{center}
+El criterio general es que cada carpeta tenga un solo tipo de contenido y un solo responsable natural: el equipo de control trabaja en \codigo{documentacion/} y \codigo{programas-plc/}, el de cómputo en \codigo{database/}, y los dos en \codigo{gemelo-digital/}. Así dos personas rara vez modifican el mismo archivo y los conflictos de fusión son menos probables.
+
 \subsection{Entorno de trabajo en Windows}
 Cada integrante acepta la invitación de colaborador del repositorio (sin ella, GitHub rechaza el \codigo{push} con el error 403) y configura Git Bash una sola vez:
 \begin{lstlisting}[language=bash]
@@ -91,6 +122,13 @@ git config --global credential.helper manager   # credenciales en el gestor de W
 \end{lstlisting}
 Con el gestor de credenciales, el primer \codigo{push} abre el inicio de sesión en el navegador y el token queda guardado en el sistema.
 
+\paragraph{Por qué cada línea.}
+\begin{itemize}
+\item \codigo{user.name} y \codigo{user.email}: cada commit lleva el nombre y el correo de su autor. Si el correo no coincide con el de la cuenta de GitHub, el commit aparece sin dueño y no cuenta como actividad del integrante, que es uno de los criterios del docente.
+\item \codigo{core.autocrlf true}: Windows termina las líneas con dos caracteres (CR+LF) y Linux con uno (LF). Sin esta opción, abrir y guardar un archivo en Windows cambia \emph{todas} sus líneas y Git muestra el archivo entero como modificado, ocultando el cambio real. Con ella, Git guarda LF en el repositorio y entrega CR+LF en la copia de trabajo de Windows.
+\item \codigo{credential.helper manager}: GitHub ya no acepta la contraseña de la cuenta para \codigo{push}; pide un token. El gestor de credenciales de Windows lo obtiene por el navegador y lo guarda cifrado, así nadie tiene que copiar el token en un archivo de texto.
+\end{itemize}
+
 \subsection{Archivos pesados y .gitignore}
 En la sincronización inicial, un video de reconocimiento de la planta de 239~MB hizo que GitHub rechazara el \codigo{push} por superar el límite de 100~MB. Se deshizo el commit conservando los archivos, se crearon las exclusiones y se volvió a indexar:
 \begin{lstlisting}[language=bash]
@@ -98,6 +136,13 @@ git reset --soft HEAD~1        # deshace el commit, conserva los archivos
 git rm -r --cached .           # saca todo del índice
 git add . && git commit -m "Estructura del repositorio con .gitignore"
 \end{lstlisting}
+\paragraph{Qué hace cada comando.}
+\begin{enumerate}
+\item \codigo{git reset --soft HEAD\~{}1} mueve la rama un commit atrás, pero deja los archivos y el índice tal como estaban. El commit con el video desaparece del historial local; nada se pierde del disco. Esto funciona porque el commit todavía no había llegado a GitHub (el \codigo{push} fue rechazado): deshacer un commit ya publicado obligaría a reescribir el historial de todos.
+\item \codigo{git rm -r --cached .} saca todos los archivos del índice (la lista de lo que irá en el próximo commit) \emph{sin borrarlos del disco}. Hace falta porque \codigo{.gitignore} solo afecta a archivos que Git todavía no sigue: el video ya estaba en el índice y seguiría incluido.
+\item \codigo{git add .} vuelve a agregar todo, pero ahora respetando el \codigo{.gitignore}: el video queda fuera. El commit nuevo ya no supera el límite y el \codigo{push} pasa.
+\end{enumerate}
+
 El \codigo{.gitignore} excluye los videos (se publican en YouTube y se enlazan), los auxiliares de LaTeX, los temporales y bloqueos de AutoCAD y Office, y los entornos de Python y Node:
 \begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
 *.mp4  *.mkv  *.avi  *.mov  *.wmv  *.flv        # videos
@@ -105,6 +150,14 @@ El \codigo{.gitignore} excluye los videos (se publican en YouTube y se enlazan),
 *.bak  *.dwl  *.dwl2  *.tmp  ~$*                # AutoCAD / Office
 __pycache__/  *.py[cod]  .env  venv/  node_modules/
 \end{lstlisting}
+\paragraph{Criterio de exclusión.} Se versiona lo que una persona escribe y no se puede regenerar; se excluye lo que se regenera o lo que no debe compartirse:
+\begin{itemize}
+\item \textbf{Videos}: pesados y binarios; Git guardaría una copia completa por cada versión. Se publican aparte y el repositorio guarda el enlace.
+\item \textbf{Auxiliares de LaTeX} (\codigo{.aux}, \codigo{.log}, \codigo{.toc}\ldots): se regeneran al compilar y cambian en cada compilación, lo que llenaría el historial de cambios sin significado.
+\item \textbf{Temporales y bloqueos de AutoCAD y Office} (\codigo{.bak}, \codigo{.dwl}, \codigo{\textasciitilde\$*}): los crea el programa mientras un archivo está abierto; si se suben, otro integrante ve el plano como «bloqueado».
+\item \textbf{Entornos de Python y Node} (\codigo{venv/}, \codigo{node\_modules/}, \codigo{\_\_pycache\_\_/}): se reconstruyen con un comando y dependen del sistema operativo de cada uno.
+\item \textbf{\codigo{.env}}: puede contener contraseñas de la base de datos. Un secreto subido a un repositorio público queda en el historial aunque después se borre.
+\end{itemize}
 
 \subsection{Comandos usados}
 \begin{lstlisting}[language=bash]
@@ -125,7 +178,24 @@ Base de datos: documento completo (E-R, modelo lógico, normalización, DFD, dic
 \end{lstlisting}
 Así el historial sirve como bitácora Kaizen: muestra qué se corrigió, cuándo y por qué, y permite volver a cualquier versión anterior de un plano o programa.
 
-\section{ETN-1034: ramas y flujo de revisión}
+\paragraph{Qué hace útil un mensaje de commit.} El docente evalúa la «frecuencia, claridad y pertinencia técnica» de los commits. El mismo historial muestra la diferencia entre un mensaje útil y uno que no lo es:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\ttfamily\raggedright}p{6.6cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textrm{\textbf{Mensaje (del \codigo{git\_log.txt})}} & \textbf{Lectura}\\
+\midrule
+Add files via upload & no dice qué archivos ni para qué: dentro de un año nadie sabrá qué cambió sin abrir el commit\\
+Create .gitkeep & técnico, pero sin contexto de ingeniería\\
+Planos v2.0 (laboratorio 2): P\&ID ISA-5.1 y esquema eléctrico IEC 60617 con las correcciones Kaizen & dice qué documento, qué versión, qué norma y por qué cambió\\
+Garra con solenoide directo en Q0.7 e informes 1 a 3 completos & nombra la corrección física concreta (discrepancia 2 del laboratorio 1)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+La convención adoptada es: \emph{qué} cambió en la primera parte (documento o componente) y \emph{por qué} o \emph{con qué criterio} en la segunda. Los mensajes del primer tipo son los de las subidas hechas desde la interfaz web de GitHub, que propone un texto genérico; se recomienda reemplazarlo siempre.
+
+\section{ETN-1034: ramas y flujo de revisión}\label{sec:ramas}
+\paragraph{Por qué ramas.} Si todos trabajan sobre \codigo{main}, un plano a medio corregir o un programa que no compila quedan a la vista de todos y pueden mezclarse con un cambio terminado. Una rama aísla el trabajo en curso: \codigo{main} solo recibe cambios revisados, y en cualquier momento contiene una versión de la planta que se puede entregar.
+
 Se crearon ramas operativas por componente, como pide la guía:
 \begin{center}\small
 \begin{tabular}{>{\ttfamily}l l}
@@ -164,11 +234,65 @@ git push -u origin feature/planos-v2-kaizen
 gh pr create --base main --title "Eléctrico v2.0" --body "Revisar normas ISA 5.1 / IEC"
 \end{lstlisting}
 
+\paragraph{Qué revisa el revisor.} La guía pide que el \emph{code reviewer} audite el cumplimiento de ISA-5.1 e IEC antes de fusionar. Para que la revisión no dependa de la memoria de quien revisa, la lista de verificación del Pull Request se detalla por tipo de cambio:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{2.8cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Tipo de cambio} & \textbf{Qué se verifica antes de aprobar}\\
+\midrule
+P\&ID & cada instrumento con tag ISA válido y número de lazo; símbolo según su ubicación (campo, panel, PLC); señal de 0,25~mm discontinua y acople de 1,0~mm; cajetín con revisión y fecha; la tabla de revisión nombra la discrepancia corregida\\
+eléctrico & potencia y mando en hojas separadas; designación IEC de cada componente; todos los bornes del PLC dibujados; números de cable; referencias cruzadas bobina--contacto\\
+base de datos & el script se ejecuta sin errores en una base vacía; los tags de \codigo{punto\_io} y \codigo{variable} coinciden con el P\&ID vigente\\
+programa del PLC & compila en STEP 7-Micro/WIN; las direcciones de E/S coinciden con la tabla del plano eléctrico\\
+cualquiera & el mensaje del commit dice qué y por qué; no se suben archivos excluidos por \codigo{.gitignore}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Estado de las ramas en GitHub.} Además de \codigo{main}, el repositorio publica estas ramas: \codigo{feature/planos-v2-kaizen}, \codigo{feature/ladder-s7200-homing}, \codigo{feature/db-y-supervision}, \codigo{feature/cinematica-fase2} y \codigo{feature/telemetria-erp-control}. Las tres primeras son las de la fase 1; las dos últimas se abrieron en la fase 2 con el mismo flujo.
+
 \paragraph{Conflictos de fusión.} La fusión registrada (\codigo{ac8ab17}) se resolvió sin conflictos. Si dos integrantes modifican el mismo archivo, Git marca el conflicto con \codigo{<<<<<<<}, \codigo{=======} y \codigo{>>>>>>>}; se edita el archivo, se hace \codigo{git add} y \codigo{git commit}. En archivos binarios como los \codigo{.dwg} no se puede mezclar línea a línea: por eso los planos v2.0 se generan desde un script de texto (\codigo{generar\_planos\_v2.py}), que sí se puede fusionar.
 
-\section{ETN-1000: modelo entidad-relación y lógico}
+\paragraph{Procedimiento de resolución.} Ejemplo ilustrativo: dos integrantes cambian en ramas distintas la descripción del mismo borne en el generador de planos. Al fusionar, Git no puede decidir cuál vale y deja las dos versiones marcadas en el archivo:
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+<<<<<<< HEAD
+    ('I0.3', 'ZSL-103', '-S13', 'final de carrera Y abajo (origen)'),
+=======
+    ('I0.3', 'ZSL-103', '-S13', 'final de carrera Y abajo'),
+>>>>>>> feature/planos-v2-kaizen
+\end{lstlisting}
+Los pasos son:
+\begin{enumerate}
+\item \codigo{git status} lista los archivos en conflicto;
+\item se abre cada archivo, se decide con criterio técnico cuál línea es la correcta (o se combinan) y se borran las tres marcas;
+\item \codigo{git add} del archivo resuelto, para indicar que el conflicto está cerrado;
+\item \codigo{git commit} completa la fusión; el mensaje dice qué se decidió;
+\item se regenera el plano y se revisa el PDF, porque un conflicto bien resuelto en el texto puede dar un plano mal dibujado.
+\end{enumerate}
+La decisión del paso 2 es técnica, no informática: si las dos versiones dicen cosas distintas de la planta, se resuelve mirando la planta, no eligiendo la versión más reciente.
+
+\section{ETN-1000: modelo entidad-relación y lógico}\label{sec:er3}
 \subsection{Requerimientos y enfoque}
 La base guarda lo que pide la guía: la telemetría histórica de las variables (PV y MV), los estados de las alarmas críticas y el registro de inicio de sesión de los operadores, además del catálogo de la planta y las órdenes de control.
+
+\paragraph{De dónde sale cada entidad.} Ninguna entidad se inventó en este laboratorio: cada una responde a un requerimiento de la guía o a un dato que ya aparecía en los laboratorios 1 y 2.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\ttfamily\raggedright}p{3.6cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textrm{\textbf{Entidad}} & \textbf{Origen}\\
+\midrule
+sistema, eje & la planta y sus 4 grados de libertad (ficha técnica, laboratorio 1)\\
+punto\_io & las 14 entradas y 8 salidas usadas, con su tag ISA (tabla de bornes del plano eléctrico v2.0)\\
+variable & las PV y MV continuas de la clasificación del laboratorio 1: posición de cada eje (ZI-101 a ZI-103) y frecuencia de los trenes (SY-100, SY-101)\\
+muestra, estado\_io & telemetría histórica (guía 3): continuas por muestreo, digitales por cambio de estado\\
+ciclo\_operacion & tiempos de operación de la planta (guía 1); agrupa todo lo que ocurre en una sesión de trabajo\\
+orden, orden\_parametro & botones de movimiento, pinza y paro de los mockups (cuadro de campos del laboratorio 2)\\
+alarma, evento\_alarma & estados de las alarmas críticas (guía 3) y tabla de alarmas del dashboard\\
+rol, usuario, sesion & registro de inicio de sesión (guía 3) e historial de sesiones del dashboard\\
+programa\_plc & la app debe saber qué programa tiene cargado el PLC para interpretar su memoria\\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 El modelo separa tres grupos de información, para que la telemetría guarde solo el valor, el instante y la referencia, sin repetir la descripción de la planta:
 \begin{itemize}
@@ -192,19 +316,92 @@ La clasificación PV, MV o DV de cada variable vive en el catálogo, no en la ta
 \caption{Modelo lógico con llaves primarias (subrayadas), foráneas (cursiva), tipos de datos y cardinalidades.}
 \end{figure}
 
+\subsection{Cardinalidades y su justificación}
+Cada cardinalidad sale de una regla de la planta, no de una preferencia de diseño:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{5.4cm} c >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Relación} & \textbf{Tipo} & \textbf{Regla de la planta}\\
+\midrule
+sistema \emph{tiene} eje & 1:N & el brazo tiene 4 grados de libertad: base, X, Y y garra\\
+eje \emph{agrupa} punto\_io & 1:N, opcional & el selector, el paro y el tren compartido Q0.1 no son de un solo eje (\codigo{eje\_id} nulo)\\
+eje \emph{mide} variable & 1:N & cada eje tiene su posición (PV) y su frecuencia (MV)\\
+variable \emph{se mide en} muestra & 1:N & muchas mediciones de la misma variable\\
+punto\_io \emph{cambia} estado\_io & 1:N & cada flanco de la señal es una fila\\
+ciclo \emph{registra} muestra, estado\_io, orden, evento & 1:N & todo lo que ocurre pertenece a un ciclo de trabajo\\
+usuario \emph{emite} orden & 1:N, opcional & una orden puede venir de la PC local sin usuario de red\\
+orden \emph{destino} eje & \textbf{M:N} & una orden «mover» lleva destinos en varios ejes y un eje recibe muchas órdenes\\
+rol \emph{asigna} usuario & 1:N & observador u operador\\
+usuario \emph{abre} sesion & 1:N, opcional & un intento con un nombre inexistente queda registrado sin usuario\\
+\bottomrule
+\end{tabularx}
+\end{center}
+La única relación M:N, \emph{orden--eje}, no puede ir como clave foránea en ninguna de las dos tablas: se resuelve con la tabla intermedia \codigo{orden\_parametro}, cuya clave primaria es la pareja (\codigo{orden\_id}, \codigo{eje\_id}) y cuyo único atributo es el destino.
+
 \subsection{Normalización}
+\paragraph{Paso a paso con un ejemplo.} Para ver qué corrige cada forma normal se parte de la tabla plana que resultaría de guardar en una sola planilla todo lo que muestra la interfaz. \textbf{Los valores son ilustrativos}, no mediciones.
+\begin{center}\scriptsize
+\begin{tabular}{>{\ttfamily}l >{\ttfamily}l >{\ttfamily}l >{\ttfamily}l >{\ttfamily}l >{\ttfamily}l >{\ttfamily}l}
+\toprule
+instante & usuario & rol & modo & posicion ($\theta$, X, Y) & unidades & orden\\
+\midrule
+10:00:01 & ana & operador & red & 0, 20, 30 & °, mm, mm & mover $\theta$=45 X=80\\
+10:00:02 & ana & operador & red & 12, 35, 30 & °, mm, mm & --\\
+10:00:03 & luis & observador & red & 25, 51, 30 & °, mm, mm & mover (rechazada: rol)\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}
+\item \textbf{1FN.} \emph{posicion} y \emph{unidades} guardan tres valores en una celda y \emph{orden} mezcla tipo, destinos y resultado. Se pasa a una fila por variable medida (clave: \emph{instante}, \emph{tag}) y a una fila por eje de destino de cada orden.
+\item \textbf{2FN.} Con clave (\emph{instante}, \emph{tag}), la \emph{unidad} depende solo del \emph{tag} y el \emph{modo} solo del ciclo en curso: son dependencias parciales. Si alguien escribe mal «mm» en una fila, la base queda contradictoria. Se separan \codigo{variable} (unidad, rango, clase) y \codigo{ciclo\_operacion} (modo, inicio, fin); la muestra queda con su ciclo, su variable, su instante y su valor.
+\item \textbf{3FN.} Quedan dependencias transitivas: en una orden, el \emph{rol} depende del \emph{usuario} y no de la orden; la \emph{duración} de un ciclo depende de su inicio y fin; la \emph{severidad} depende del tipo de alarma, no de cada evento. Se crean \codigo{rol} y \codigo{alarma} como catálogos, y la duración se calcula en la vista \codigo{v\_ciclo} en lugar de guardarse.
+\end{enumerate}
+
+\paragraph{Resumen por forma normal.}
 \begin{itemize}
 \item \textbf{1FN}: la posición $(\theta, X, Y)$ no va en una celda: cada variable es una fila de \codigo{variable} y cada medición una fila de \codigo{muestra}. Los destinos de una orden van en \codigo{orden\_parametro}, uno por eje.
 \item \textbf{2FN}: la unidad y el rango dependen solo de la variable; el modo depende solo del ciclo: se separaron de la muestra. La única clave compuesta (\codigo{orden\_id}, \codigo{eje\_id}) determina su único atributo.
 \item \textbf{3FN}: el rol depende del usuario (tabla \codigo{rol}), la severidad del tipo de alarma (catálogo \codigo{alarma}) y la duración del ciclo de su inicio y fin (se calcula en la vista \codigo{v\_ciclo}).
 \end{itemize}
-El paso a paso con tablas de ejemplo, las dependencias funcionales y el diccionario de datos completo están en \codigo{database/documentacion/base\_datos\_brazo.pdf}.
+\paragraph{Comprobación: dependencias funcionales.} Un modelo está en 3FN si en cada tabla todo atributo no clave depende de la clave, de toda la clave y de nada más que la clave. Se verificó tabla por tabla listando qué determina a qué:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\ttfamily\raggedright}p{4.6cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textrm{\textbf{Determinante}} & \textbf{Determina}\\
+\midrule
+variable.id & tag\_isa, clase, nombre, unidad, rango\_min, rango\_max, eje\_id\\
+variable.tag\_isa & lo mismo (clave candidata: es UNIQUE)\\
+punto\_io.id & direccion, tag\_isa, tipo\_senal, descripcion, eje\_id\\
+(punto\_io.sistema\_id, direccion) & lo mismo (clave candidata: UNIQUE)\\
+muestra.id & ciclo\_id, variable\_id, instante, valor\\
+ciclo\_operacion.id & sistema\_id, programa\_id, modo, inicio, fin\\
+orden.id & ciclo\_id, usuario\_id, instante, tipo, aceptada, motivo\\
+(orden\_id, eje\_id) & valor\\
+usuario.id & nombre, rol\_id, clave\_hash, creado\_en\\
+alarma.id & codigo, severidad, descripcion\\
+\bottomrule
+\end{tabularx}
+\end{center}
+En cada tabla todo determinante es una clave (primaria o candidata): el modelo cumple 3FN y también la forma normal de Boyce--Codd (FNBC).
+
+\paragraph{Desnormalizaciones que se evaluaron y no se hicieron.} \codigo{muestra} podría repetir el \codigo{eje\_id} para ahorrarse una unión al consultar por eje, y \codigo{estado\_io} podría repetir el tag de la señal. No se hizo: el costo es una unión con tablas de catálogo de pocas filas, que el gestor mantiene en memoria, y el beneficio de no repetir es que un tag o un eje se corrigen en un solo lugar.
+
+\paragraph{Tipos de datos.} Las decisiones se justifican por el uso del dato: \codigo{SMALLSERIAL} en catálogos de pocas filas y \codigo{BIGSERIAL} en las tablas que crecen (a 1 muestra/s y 5 variables, \codigo{muestra} suma unas 18\,000 filas por hora de uso); \codigo{TIMESTAMPTZ} en todas las marcas de tiempo, porque el servidor y el dashboard pueden estar en equipos distintos; \codigo{DOUBLE PRECISION} en los valores medidos; \codigo{NUMERIC(10,4)} en la resolución de cada eje, que es una constante de calibración y debe guardarse exacta; \codigo{BOOLEAN} en las señales digitales, que solo pueden valer 0 o 1; e \codigo{INET} en la IP de cada sesión, que PostgreSQL valida.
+
+El paso a paso con más tablas de ejemplo, el diagrama de flujo de datos y el diccionario de datos completo están en \codigo{database/documentacion/base\_datos\_brazo.pdf}.
 
 \subsection{Fidelidad con los tags ISA-5.1 (filtro de la fase 1)}
 Cada tag del P\&ID v2.0 es una fila de la base: los 22 tags de señales (ZS-101, ZSL/ZSH-102/103, HS-100\dots XY-104) están en \codigo{punto\_io.tag\_isa} y los de variables continuas (ZI-101 a ZI-103, SY-100, SY-101) en \codigo{variable.tag\_isa}, ambos con restricción UNIQUE. El número de lazo (101 a 104) está en \codigo{eje.lazo\_isa}. Así el código de la base habla el mismo lenguaje normado que los planos.
 
 \subsection{Herramienta CASE}
 El modelo físico se escribió en SQL (\codigo{database/scripts/brazo\_4gdl.sql}) y los diagramas conceptual y lógico se dibujaron a partir de ese script, de modo que diagrama y base no se contradicen. El mismo esquema se abre en pgModeler o MySQL Workbench importando la base creada (\emph{Import $\to$ Database}); la base se creó y probó en PostgreSQL 16 (laboratorio 4).
+
+\section{Limitaciones}
+\begin{itemize}
+\item Los diagramas conceptual y lógico se dibujaron a partir del script SQL, no en la herramienta CASE. El modelo se llevó a pgModeler recién en el laboratorio 4 (05/12/2026), donde se comprobó que el DDL generado por la herramienta es idéntico en estructura al escrito a mano.
+\item La clase DV existe en el modelo, pero no tiene ninguna variable cargada: la planta no tiene sensores de perturbación y no se cargaron rangos inventados.
+\item Los conflictos de fusión se documentan con el procedimiento y un ejemplo ilustrativo; la fusión registrada en el historial se resolvió sin conflictos.
+\end{itemize}
 
 \section{Informe de cierre de la fase 1}
 El informe de cierre que pide la guía, con la recopilación de los logros técnicos de los laboratorios 1, 2 y 3, el cumplimiento del hito de la fase y la hoja de firmas del equipo, se entrega como documento aparte: \codigo{informe\_cierre\_fase1.pdf}, en esta misma carpeta.

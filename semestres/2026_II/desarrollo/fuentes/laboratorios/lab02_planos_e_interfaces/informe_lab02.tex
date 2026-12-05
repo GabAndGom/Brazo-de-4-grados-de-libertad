@@ -49,6 +49,25 @@ El laboratorio 2 pasa de la auditoría física (laboratorio 1) a la digitalizaci
 \caption{Lugar del laboratorio 2 en el ciclo de vida del proyecto.}
 \end{figure}
 
+\section{Punto de partida y plan del laboratorio}
+\paragraph{Qué dejó el laboratorio 1.} Cuatro insumos que este laboratorio transforma en documentos formales:
+\begin{itemize}
+\item la \textbf{ficha técnica}, que dice qué componentes dibujar y con qué datos;
+\item el \textbf{reporte de discrepancias Kaizen}, que es la lista de cambios obligatorios de la versión 2.0;
+\item la \textbf{clasificación PV/MV/DV}, que dice qué instrumentos tienen lazo y qué se mide de verdad;
+\item el \textbf{modelo E-R preliminar}, que dice qué datos tiene que capturar cada pantalla.
+\end{itemize}
+
+\paragraph{Plan de trabajo.}
+\begin{enumerate}
+\item Fijar la nomenclatura: número de lazo y tag ISA de cada instrumento, y designación IEC de cada componente eléctrico (secciones~\ref{sec:pid} y~\ref{sec:electrico}).
+\item Dibujar el P\&ID con los símbolos y calibres de ISA-5.1 (sección~\ref{sec:pid}).
+\item Dibujar el esquema eléctrico en dos hojas, potencia y mando, con bornes, números de cable y referencias cruzadas (sección~\ref{sec:electrico}).
+\item Comprobar cada plano contra la planta y cerrar las discrepancias en la tabla de revisión del cajetín.
+\item En paralelo, el equipo de cómputo diseña los mockups, el organigrama y el cuadro de campos usando los mismos tags (sección~\ref{sec:ui}).
+\end{enumerate}
+El orden importa: la nomenclatura se fija \emph{antes} de dibujar, porque un mismo tag aparece en el P\&ID, en el esquema eléctrico, en la tabla de E/S, en los mockups y en la base de datos. Cambiarlo después obliga a corregir cinco documentos.
+
 %======================================================================
 \section{Marco teórico}
 %======================================================================
@@ -155,9 +174,19 @@ El SDLC (ISO/IEC/IEEE 12207) organiza el trabajo en requisitos, diseño, impleme
 Una HMI industrial prioriza la legibilidad a distancia, la respuesta inmediata ante alarmas y la tolerancia a la iluminación variable (ISA-101). Se usan dos artefactos: el \textbf{wireframe}, de baja fidelidad, que fija la disposición de los elementos; y el \textbf{mockup}, de alta fidelidad, con la paleta, la tipografía y el estilo definitivos. Los colores se reservan con significado fijo (verde para normal, rojo para paro o falla, ámbar para advertencia) y la tipografía es sans-serif de alto contraste.
 
 %======================================================================
-\section{ETN-902: diagrama P\&ID versión 2.0}
+\section{ETN-902: diagrama P\&ID versión 2.0}\label{sec:pid}
 %======================================================================
 El P\&ID (plano P\&ID-B4G-01) representa el brazo como proceso mecánico: cuatro grados de libertad (base, carro X, carro Y y garra) movidos por motores paso a paso, con supervisión discreta mediante finales de carrera y un sensor inductivo. Todos los controladores son funciones compartidas del PLC: no hay controladores de campo independientes.
+
+\paragraph{Cómo se construyó el plano.} El P\&ID y el esquema eléctrico no se dibujaron a mano en el CAD: los genera un script de Python, \codigo{generar\_planos\_v2.py} (655 líneas, en \codigo{desarrollo/fuentes/documentacion/planos\_isa/}), que escribe un DXF R12 con cada línea, círculo, texto y capa del plano. El proceso es:
+\begin{enumerate}
+\item El script define las \textbf{capas} con su color y tipo de línea (por ejemplo, \codigo{SENAL} discontinua y \codigo{PROCESO} continua) y las \textbf{funciones de símbolo}: \codigo{globo} dibuja un instrumento según su ubicación (campo, panel, función de PLC o pantalla compartida), \codigo{senal} traza una línea de señal, \codigo{enlace\_datos} la línea de comunicación con círculos, y \codigo{contacto\_na}, \codigo{bobina}, \codigo{pulsador} y \codigo{final\_carrera} los símbolos IEC del esquema.
+\item La función \codigo{marco} dibuja el marco A3, el \textbf{cajetín} y la \textbf{tabla de revisiones}. El cajetín lleva los campos de ISO 7200: institución, título, número de plano (P\&ID-B4G-01, E-B4G-01), revisión (2.0, Kaizen), fecha, hoja, quién dibujó, quién revisa (el docente), norma aplicada y escala.
+\item Las funciones \codigo{pid} y la del esquema eléctrico colocan cada instrumento y cada componente con sus coordenadas y escriben su tag.
+\item El DXF se convierte a DWG de AutoCAD 2018 con ODA File Converter, y a PDF para el informe. El DWG se abre y se edita en AutoCAD Electrical, que es la herramienta que pide la guía.
+\end{enumerate}
+
+\paragraph{Por qué un script y no un dibujo manual.} Tres razones: (1) el plano es \emph{reproducible}: cualquiera lo regenera igual desde el repositorio; (2) un cambio en un tag o en un borne se hace en una línea de texto y Git muestra exactamente qué cambió, cosa imposible con un DWG binario (laboratorio 3); (3) los mismos datos (tags, bornes, lazos) se escriben una sola vez y no pueden quedar distintos entre el P\&ID y el esquema eléctrico. El costo es que el plano no aprovecha las herramientas automáticas de AutoCAD Electrical (rotulación y referencias cruzadas automáticas); por eso la numeración de cables y las referencias cruzadas se programaron en el script con la misma convención que usaría el CAD.
 
 \plano{brazo_pid_v2.pdf}{P\&ID versión 2.0 (\codigo{documentacion/planos\_isa/pid/brazo\_pid\_v2.dwg}, también en DXF y PDF).}
 
@@ -178,6 +207,25 @@ El P\&ID (plano P\&ID-B4G-01) representa el brazo como proceso mecánico: cuatro
 
 \paragraph{Criterio de etiquetado.} La letra \textbf{Z} (posición) es la variable de los lazos 101 a 103. Como la posición no la mide un transmisor sino que la estima el PLC contando pulsos, el controlador se etiqueta ZIC (controlador indicador) y no hay ningún ZT (transmisor). La garra es un actuador todo o nada sin sensor de estado: usa la letra \textbf{X} (sin clasificar), con XY-104 para la salida del PLC y XV-104 para el solenoide.
 
+\paragraph{Decisión por decisión.} Cada tag se construyó leyendo la tabla de letras de la norma; la tabla explica por qué cada instrumento lleva sus letras y no otras.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\ttfamily}p{2.4cm} >{\raggedright}p{3.4cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textrm{\textbf{Tag}} & \textbf{Lectura} & \textbf{Por qué esas letras}\\
+\midrule
+ZS-101 & posición, interruptor & el inductivo solo dice «estoy en $\theta = 0$» o «no estoy»: es un interruptor de posición, no un transmisor\\
+ZSL / ZSH-102 & posición, interruptor, bajo / alto & dos finales por carro: el modificador L o H dice en qué extremo del recorrido está cada uno\\
+HS-1xx & manual, interruptor & pulsadores y selector: la variable es la acción del operador (H, \emph{hand})\\
+ZIC-10x & posición, indicación, control & la función del PLC que decide el movimiento y muestra la posición estimada; sin T porque no hay transmisor\\
+ZY-100, ZY-10x & posición, relé/conversión & la salida de pulsos \emph{convierte} una orden de posición en un tren; la Y de función cubre relés y convertidores\\
+ZY-10xD, ZY-10xK & ídem, con sufijo & mismo lazo; el sufijo distingue la salida de dirección (D) de la bobina del relé (K)\\
+ZI-10x & posición, indicación & la posición que muestra el gemelo digital en la PC (pantalla compartida)\\
+XY-104, XV-104 & sin clasificar, relé / válvula & la garra no tiene variable medible; V se usa para el elemento final (el solenoide)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Una alternativa que se descartó fue etiquetar la posición estimada como ZT («transmisor de posición»). Habría sido incorrecto: un transmisor mide la variable y la envía; aquí nadie la mide. El P\&ID tiene que dejar ver, solo por los tags, que los lazos de posición no tienen medición continua.
+
 \subsection{Ejemplo de lectura: lazo 102 (carro X)}
 \begin{enumerate}
 \item El operador pulsa HS-102A (jog adelante, I1.2).
@@ -186,10 +234,22 @@ El P\&ID (plano P\&ID-B4G-01) representa el brazo como proceso mecánico: cuatro
 \item El final de carrera ZSH-102 (I0.2) avisa al PLC cuando el carro llega al extremo y el PLC corta los pulsos.
 \end{enumerate}
 
+\subsection{Lectura de los otros lazos}
+\begin{itemize}
+\item \textbf{Lazo 101 (base).} HS-101A/B (I1.0/I1.1) piden el giro; ZIC-101 fija la dirección ZY-101D (Q0.2) y envía el tren ZY-101 (Q0.0) al driver de la base, que mueve M-101. La base es el único eje con un generador de pulsos propio, así que no necesita relé. Su referencia es ZS-101 (I0.0), el inductivo, que marca $\theta = 0$.
+\item \textbf{Lazo 103 (carro Y).} Igual que el 102, pero con K2 (ZY-103K, Q0.6) y dirección ZY-103D (Q0.4). Comparte el tren ZY-100 con el carro X: el plano lo dibuja como una sola línea de señal que sale de Q0.1 y se bifurca hacia los contactos de K1 y K2. Esa bifurcación es la representación gráfica de la discrepancia 6 del laboratorio 1.
+\item \textbf{Lazo 104 (garra).} HS-104 (I0.7) es la orden; XC-104 es la lógica del PLC que decide abrir o cerrar; XY-104 (Q0.7) es la salida, y XV-104 el solenoide. Es el único lazo sin ninguna señal de vuelta: el PLC no sabe si la garra efectivamente cerró.
+\item \textbf{Lazo 100 (general).} Agrupa lo que no es de un solo eje: el selector manual/automático, el paro, el tren compartido y la pantalla del gemelo ZI-100, unida al PLC por el enlace de datos PPI.
+\end{itemize}
+
 %======================================================================
-\section{ETN-1034: esquema eléctrico industrial versión 2.0}
+\section{ETN-1034: esquema eléctrico industrial versión 2.0}\label{sec:electrico}
 %======================================================================
 El esquema eléctrico (plano E-B4G-01) separa la potencia del mando en dos hojas, como exige la guía.
+
+\paragraph{Qué va en cada hoja y por qué.} La frontera entre potencia y mando se trazó en la salida de la fuente -G1. Todo lo que está \emph{antes} (red de 220~V, disyuntor diferencial, fuente) y todo lo que transporta la energía de los motores (alimentación VDC de los drivers y fases A$\pm$, B$\pm$ de los motores) es potencia: hoja 1. Todo lo que transporta información a 24~V o 5~V (bornes del PLC, sensores, botonera, bobinas de K1 y K2, entradas PUL, DIR y ENA de los drivers, solenoide) es mando: hoja 2. Los drivers aparecen en las dos hojas, porque son justamente el puente entre ambas: reciben señales de mando y entregan potencia a los motores. Las referencias cruzadas unen sus dos apariciones.
+
+\paragraph{Qué cambia respecto de la guía.} La guía menciona variadores, motores asíncronos, relés de estado sólido y lazos de 4--20~mA, que son de otras plantas del laboratorio. En el brazo no existen: los motores son paso a paso de continua, los relés son electromecánicos de 24~V y no hay señales analógicas. Por eso el esquema no tiene etapa trifásica ni lazos de corriente, y la etapa de potencia es monofásica de 220~V hasta la fuente.
 
 \plano[1]{brazo_electrico_v2.pdf}{Hoja 1, potencia: alimentación de 220~V, disyuntor -Q1, fuente -G1, fusibles -F1 y -F2, barras de 24~V y 5~V, drivers -A1 a -A3 y motores -M1 a -M3.}
 
@@ -273,11 +333,42 @@ MARCO, CAJETIN, TEXTO, NOTAS, REVISION & marco, cajetín, textos, notas y tabla 
 
 \paragraph{Herramienta.} Los planos se generan con un script (\codigo{generar\_planos\_v2.py}) que escribe DXF con capas, tipos de línea y textos, y se convierten a DWG de AutoCAD 2018 con ODA File Converter. El DWG se abre y edita en AutoCAD Electrical, y como la fuente es texto, cada cambio del plano queda versionado en Git (laboratorio 3).
 
+\subsection{Notas de cableado que el plano deja explícitas}
+El plano histórico no decía cómo se polarizan las entradas ni cómo se conectan los drivers. La versión 2.0 lo declara en sus notas, porque es lo primero que necesita quien reemplaza un componente:
+\begin{itemize}
+\item \textbf{Comunes de entrada 1M y 2M a +24~V.} Con esa conexión una entrada se activa cuando su terminal se lleva a 0~V. Así funciona el sensor NPN de la base, que cierra a 0~V al detectar metal, y así se cablean los contactos de los finales y de la botonera.
+\item \textbf{PUL+ y DIR+ desde las salidas del PLC; PUL$-$ y DIR$-$ a 0~V.} Las entradas de los drivers son optoacopladas: la salida a transistor del PLC enciende el LED interno del optoacoplador.
+\item \textbf{Relés MY2N-J}: bobina en los bornes 13--14 y contacto usado 9--5. Esa numeración es la del zócalo y es la que aparece en las referencias cruzadas.
+\item \textbf{Equivalencia de nombres}: los finales LS1--LS4 del plano histórico son -S11 a -S14 en la versión 2.0, para que quien tenga el plano viejo pueda ubicarlos.
+\end{itemize}
+
+\subsection{Reglas de operación que impone el reparto del tren de pulsos}
+El plano muestra que Q0.1 llega al driver X solo con K1 cerrado y al driver Y solo con K2 cerrado. Eso impone al programa del PLC reglas que el plano debe hacer evidentes:
+\begin{itemize}
+\item X e Y pueden moverse a la vez, pero con exactamente los mismos pulsos y a la misma frecuencia. Un movimiento con recorridos distintos se divide en un tramo común (K1 y K2 cerrados) y un resto (solo el relé del eje más largo).
+\item Un relé tarda unos milisegundos en cerrar su contacto: entre cerrar el relé y empezar los pulsos hay que esperar, o los primeros pulsos se pierden. Los programas analizados esperan entre 30 y 300~ms.
+\item Abrir un relé con el tren en marcha cortaría el tren a mitad de un tramo: los relés solo se conmutan con el generador de pulsos detenido.
+\end{itemize}
+Por eso el hallazgo O-04 (sección~\ref{sec:hallazgos}) propone un enclavamiento eléctrico entre K1 y K2: hoy solo el programa impide combinaciones peligrosas.
+
+\aviso{\textbf{Procedencia de los planos.} La auditoría del laboratorio 1 dejó dudas sobre la asignación de algunos sensores, que no se podían resolver con el multímetro. Se resolvieron el 26/10/2026, accionando cada sensor con un monitor PPI conectado al PLC (manual técnico, capítulo 2). Los archivos v2.0 del repositorio se emitieron después de esa verificación (fecha del cajetín: 10/11/2026), por lo que ya incluyen las asignaciones confirmadas. La tabla de revisión de cada hoja registra cada corrección.}
+
 %======================================================================
-\section{ETN-1000: mockups, organigrama y cuadro de campos}
+\section{ETN-1000: mockups, organigrama y cuadro de campos}\label{sec:ui}
 %======================================================================
 \subsection{Adaptación del enunciado}
 La guía pide una pantalla HMI de planta en un PanelView de 5,7'' y un dashboard web. La planta no tiene panel HMI físico: el PLC se comunica con un programa en Python en la PC conectada por PPI. Por eso la ``pantalla local de planta'' se implementa como interfaz de escritorio en esa PC. Se mantienen los dos entornos que pide la guía; solo cambia el medio físico del primero.
+
+\paragraph{Qué se conserva del PanelView.} La adaptación no es una excusa para cambiar el propósito de la pantalla. De la HMI de 5,7'' se conservan las restricciones que la hacen útil en planta: pocos elementos, botones grandes, la parada de emergencia siempre visible y ningún gráfico que exija leer con detenimiento. Todo lo analítico se deja para el dashboard.
+
+\subsection{Proceso de diseño}
+\begin{enumerate}
+\item \textbf{Lista de lo que hay que mostrar.} Se partió de la clasificación de variables del laboratorio 1 y de la botonera física: cada pulsador y cada sensor de la planta tiene un elemento en pantalla, y nada aparece en pantalla sin una señal física detrás.
+\item \textbf{Wireframe.} Los elementos se ubican en bloques según su urgencia y su frecuencia de uso, todavía sin colores: así la distribución se puede revisar con el equipo de control antes de invertir tiempo en el estilo.
+\item \textbf{Mockup.} Con la distribución acordada se aplicaron la paleta, la tipografía y los estados (normal, falla, advertencia) a cada elemento.
+\item \textbf{Organigrama y cuadro de campos.} Con las pantallas cerradas se dibujó la navegación entre ellas y se recorrió cada elemento para decidir qué dato guarda.
+\end{enumerate}
+El documento de mockups (\codigo{database/mockups/lab2\_mockups\_y\_organigrama.pdf}, 7 láminas) contiene la aclaración del enunciado, las dos pantallas, el organigrama y el cuadro preliminar de campos.
 
 \subsection{Entorno 1: interfaz local de planta}
 Se pensó en lo que el operador necesita ver y tocar frente a la máquina, en tres bloques:
@@ -316,6 +407,21 @@ Para autoridades y científicos que revisan datos desde otro lugar: primero el r
 \bottomrule
 \end{tabularx}\end{center}
 
+\paragraph{Verificación del contraste.} Que un color «se vea bien» en el monitor de quien diseña no garantiza que se lea en la planta. Se calculó la relación de contraste de WCAG 2.2 entre cada color y el fondo, y entre cada color y un texto blanco encima. La relación es $(L_1 + 0{,}05)/(L_2 + 0{,}05)$, con $L$ la luminancia relativa de cada color; WCAG pide al menos 4,5:1 para texto normal y 3:1 para texto grande y para elementos gráficos como un indicador.
+\begin{center}\small
+\begin{tabular}{l c c >{\raggedright\arraybackslash}p{6.4cm}}
+\toprule
+\textbf{Color} & \textbf{sobre \#212830} & \textbf{texto blanco encima} & \textbf{Lectura}\\
+\midrule
+\#00A896 normal & 4,99 & 2,98 & bien como indicador y como texto sobre el fondo; con texto blanco encima no alcanza 3:1\\
+\#C0392B paro & 2,74 & 5,44 & el rojo sobre el fondo oscuro \textbf{no alcanza 3:1}; como fondo de un botón con texto blanco sí cumple\\
+\#E67E22 advertencia & 5,23 & 2,85 & bien sobre el fondo; con texto blanco encima no alcanza 3:1\\
+blanco (texto) & 14,88 & -- & texto principal muy legible\\
+\bottomrule
+\end{tabular}
+\end{center}
+Conclusiones del cálculo: (1) el rojo de paro debe usarse como \emph{relleno} de botones y etiquetas con texto blanco, nunca como un punto rojo sobre el fondo oscuro; (2) sobre el verde y el ámbar el texto debe ser oscuro (\#212830 da 4,99 y 5,23), no blanco; (3) como el color nunca debe ser la única pista (un operador puede no distinguir rojo de verde), cada estado debe llevar además un texto («NORMAL», «PARO»). El prototipo navegable (sección~\ref{sec:prototipo}) se rediseñó después con un sistema de diseño que verifica el contraste AA en todas sus combinaciones.
+
 \subsection{Organigrama de vistas}
 El usuario entra por un único punto (inicio de sesión) y desde ahí el sistema se separa en dos caminos, uno por perfil: el operador en planta y las autoridades desde la web. Cada camino se abre en sus pantallas en el mismo orden que los bloques descritos (primero control, después detalle).
 \begin{figure}[H]
@@ -323,6 +429,13 @@ El usuario entra por un único punto (inicio de sesión) y desde ahí el sistema
 \includegraphics[page=5, width=0.62\linewidth]{lab2_mockups_y_organigrama.pdf}
 \caption{Organigrama de vistas y navegación: autenticación, interfaz local y dashboard.}
 \end{figure}
+\paragraph{Jerarquía, nivel por nivel.}
+\begin{enumerate}
+\item \textbf{Nivel 0, autenticación.} Una sola entrada para todos. Es lo que permite registrar quién hizo cada cosa (la tabla de sesiones) y decidir qué puede hacer cada usuario.
+\item \textbf{Nivel 1, entorno según el perfil.} Interfaz local de planta (software en la PC conectada al PLC) o dashboard del ERP web.
+\item \textbf{Nivel 2, vistas de cada entorno.} En la interfaz local: panel de manejo (modo manual/automático, pinza, parada de emergencia) y vista de sensores. En el dashboard: panel de control (tiempo, ciclos, bits), historial de sesiones y lecturas/alarmas.
+\end{enumerate}
+La jerarquía es poco profunda a propósito: el operador nunca está a más de un paso de la parada de emergencia, y quien consulta el dashboard llega a cualquier tabla en dos.
 
 \subsection{Cuadro descriptivo de campos de almacenamiento}\label{sec:campos}
 Se revisó cada pantalla elemento por elemento (botones, indicadores, números y tablas) y se anotó qué dato representa, su tipo y la columna de la base de datos (laboratorio 3) que lo guarda.
@@ -351,7 +464,24 @@ Inicio de sesión & ambas & texto & \codigo{usuario} (nombre, hash de la clave) 
 \bottomrule
 \end{longtable}\end{center}
 
-\subsection{Prototipo navegable}
+\paragraph{Del cuadro preliminar al cuadro final.} La primera versión del cuadro (láminas 6 y 7 del documento de mockups) proponía cuatro tablas pensadas desde la pantalla: \codigo{ESTADO\_SISTEMA}, \codigo{COMANDOS\_MOVIMIENTO}, \codigo{LECTURAS\_SENSOR} y \codigo{SESION}. Al revisarlo junto con el modelo E-R del laboratorio 3 se cambiaron varios campos. Cada cambio corrige un problema concreto:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{3.8cm} >{\raggedright}p{3.6cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Propuesta preliminar} & \textbf{Versión final} & \textbf{Por qué cambió}\\
+\midrule
+\codigo{eje1} \ldots\ \codigo{eje6} en \codigo{COMANDOS\_MOVIMIENTO} & una fila de \codigo{orden} y una de \codigo{orden\_parametro} por eje & seis columnas del mismo tipo son un grupo repetido (viola 1FN); además el brazo tiene tres ejes con dos sentidos, no seis ejes\\
+\codigo{sensor\_n\_estado} en \codigo{LECTURAS\_SENSOR} & \codigo{estado\_io} con una fila por cambio de cada señal & una columna por sensor obliga a cambiar la tabla si se agrega un sensor; con una fila por señal basta insertar el punto de E/S\\
+\codigo{modo\_operacion}, \codigo{bit\_estop}, \codigo{bit\_pinza} en \codigo{ESTADO\_SISTEMA} & estados en \codigo{estado\_io}; paro como \codigo{orden} y \codigo{evento\_alarma} & son señales del PLC o eventos con hora; guardarlos como columnas de un registro único pierde su historia\\
+\codigo{tiempo\_encendido}, \codigo{ciclos\_completados} en \codigo{SESION} & vista \codigo{v\_ciclo} y conteo de \codigo{ciclo\_operacion} & son datos calculados: guardarlos permite que queden en contradicción con los ciclos registrados (3FN)\\
+\codigo{avance\_pct} del tren de pulsos & se calcula en la interfaz con la posición y el destino & también es un dato derivado\\
+\codigo{fecha\_inicio}, \codigo{fecha\_fin}, \codigo{estado\_sesion} & \codigo{sesion} (usuario, IP, instante, éxito, fin) & se agregan la IP y el resultado del ingreso, que la auditoría de usuarios necesita\\
+\bottomrule
+\end{tabularx}
+\end{center}
+La lección del cambio es que una pantalla y una tabla no tienen la misma forma: la pantalla agrupa lo que el usuario ve junto, la tabla agrupa lo que depende de la misma clave. El cuadro de campos es el puente entre las dos.
+
+\subsection{Prototipo navegable}\label{sec:prototipo}
 Además de los mockups, la interfaz se implementó en la aplicación del gemelo digital (\codigo{gemelo-digital/app/ui/}), que sirve de prototipo navegable. Su paleta sigue reglas de diseño industrial: un solo color de acento, contraste WCAG 2.2 AA y objetivos táctiles de 44~px.
 \begin{figure}[H]
 \centering
@@ -405,6 +535,14 @@ Dashboard web & diseño (UI) & PV y alarmas a supervisar & dashboard del ERP (fa
 Cuadro de campos & diseño $\rightarrow$ implementación & elementos visuales de las dos interfaces & modelo E-R del laboratorio 3\\
 \bottomrule
 \end{tabularx}\end{center}
+
+\section{Limitaciones}
+\begin{itemize}
+\item Los planos se generan con un script y se abren en AutoCAD Electrical, pero no usan sus funciones de proyecto (base de datos de componentes, numeración y referencias automáticas); esas funciones se reprodujeron en el script.
+\item El plano eléctrico no indica el calibre de los conductores ni la corriente nominal de los fusibles -F1 y -F2: son datos que todavía no se comprobaron en el tablero y no se dibujaron valores supuestos. Quedan como dato pendiente para la revisión 2.1.
+\item Los mockups son estáticos. La interacción (qué pasa al pulsar cada botón, qué ve un observador frente a un operador) se probó recién en el prototipo navegable de la aplicación del gemelo.
+\item El análisis de contraste se hizo sobre los códigos de color, no en el monitor del laboratorio: el brillo y la iluminación de la sala pueden empeorar el resultado.
+\end{itemize}
 
 \section{Entregables (Definition of Done)}
 \begin{dod}
