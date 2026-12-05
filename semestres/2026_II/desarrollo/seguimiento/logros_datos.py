@@ -353,7 +353,7 @@ LABS = [
                  ],
                  que_es='Un gemelo digital es una copia en software que se comporta como la planta: permite probar órdenes, límites y secuencias sin arriesgar el hardware. La guía lo usa como filtro: nadie carga código en el PLC sin un gemelo con más de 95 % de fidelidad.',
                  evidencia=['laboratorios/lab05_gemelo_y_triggers/gemelo_brazo.slx', 'laboratorios/lab05_gemelo_y_triggers/matlab/', 'gemelo-digital/app/', 'https://brazo-4gdl.pages.dev'],
-                 falta='Medición independiente hecha (05/12/2026, 11 poses): 80,3 % de fidelidad, por debajo del 95 %. El carro X y la base coinciden; la altura del carro Y no: corregir su cinemática y volver a medir.',
+                 falta='Medición independiente hecha (05/12/2026, 11 poses, las dudosas repetidas): 82,3 % de fidelidad, por debajo del 95 %. El carro X y la base coinciden; la altura del carro Y no: corregir su cinemática y volver a medir.',
                  pct=0.85),
             dict(mencion=CONTROL, nombre='Discretización matemática',
                  guia='Pasar el modelo continuo al plano Z y elegir Ts con Nyquist-Shannon y τ/10 ≤ Ts ≤ τ/4.',

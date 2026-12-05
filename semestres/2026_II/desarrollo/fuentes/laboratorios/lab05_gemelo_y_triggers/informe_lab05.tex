@@ -96,7 +96,7 @@ Perfil \emph{gemelo} & el PLC cuenta los pulsos y la app los lee & exacto al pul
 \bottomrule
 \end{tabularx}
 \end{center}
-El error del estimador cambia de una corrida a otra porque las pausas del jog son aleatorias, como en el PLC real. En el peor caso medido (1,71~mm en 170~mm de recorrido) el ajuste en posición es $1 - 1{,}71/170 = 99{,}0\%$, por encima del 95\% que pide la guía. \textbf{Advertencia}: estos índices comparan el gemelo con la cuenta de pulsos del PLC, no con una medición independiente de la garra. La medición independiente con flexómetro en 11 poses (sección 3.4) dio 80,3~\%: la fidelidad física todavía no alcanza el umbral.
+El error del estimador cambia de una corrida a otra porque las pausas del jog son aleatorias, como en el PLC real. En el peor caso medido (1,71~mm en 170~mm de recorrido) el ajuste en posición es $1 - 1{,}71/170 = 99{,}0\%$, por encima del 95\% que pide la guía. \textbf{Advertencia}: estos índices comparan el gemelo con la cuenta de pulsos del PLC, no con una medición independiente de la garra. La medición independiente con flexómetro en 11 poses (sección 3.4) dio 82,3~\%: la fidelidad física todavía no alcanza el umbral.
 
 \subsection{Modelo de Simulink e índice de fidelidad}
 \paragraph{Simulink.} \codigo{crear\_gemelo\_simulink.m} construye por comandos el modelo \codigo{gemelo\_brazo.slx}: un bloque \emph{From Workspace} con las frecuencias del ensayo escalón (laboratorio 4), el bloque \emph{State-Space} continuo y el \emph{Discrete State-Space} con $G = I$, $H = T_sB$ y $T_s = 25$~ms, y los compara con la posición que informa el PLC. El modelo se genera al ejecutar el script en MATLAB; se ejecutó en MATLAB Online el 04/12/2026 (párrafo siguiente).
@@ -200,36 +200,37 @@ $f$ [Hz] & duración medida [s] & modelo $N/f$ [s] & diferencia\\
 \end{center}
 La diferencia es casi constante: la velocidad del modelo es correcta y falta un sobretiempo fijo de unos 0,64~s por movimiento (informe 4). Agregando ese término al gemelo, el error de duración queda por debajo de 0,03~s.
 
-\paragraph{Medición independiente de la garra (la que pide la firma).} El 05/12/2026 se llevó el brazo real a las 11 poses de \codigo{medicion\_calibre.csv} con la app y, con el brazo detenido, el equipo midió con flexómetro y escuadra la distancia horizontal $r$ desde el eje de giro hasta el centro de las mordazas y la altura $z$ sobre la mesa. Entre las poses 10 y 11 se presionó la seta de emergencia: se repitió el homing y la medida de la pose 11. \codigo{indice\_fidelidad.py -{}-calibre} compara con la cinemática del gemelo (\codigo{salida\_calibre.txt}):
+\paragraph{Medición independiente de la garra (la que pide la firma).} El 05/12/2026 se llevó el brazo real a las 11 poses de \codigo{medicion\_calibre.csv} con la app y, con el brazo detenido, el equipo midió con flexómetro y escuadra la distancia horizontal $r$ desde el eje de giro hasta el centro de las mordazas y la altura $z$ sobre la mesa. Entre las poses 10 y 11 se presionó la seta de emergencia: se repitió el homing y la medida de la pose 11. Después se \textbf{repitieron} las siete poses con más diferencia (1, 2, 3, 7, 8, 9 y 11), sin dar al equipo los valores esperados; la tabla tiene la segunda medida y \codigo{medicion\_calibre.csv} guarda la primera en la observación. \codigo{indice\_fidelidad.py -{}-calibre} compara con la cinemática del gemelo (\codigo{salida\_calibre.txt}):
 \begin{center}\small
 \begin{tabular}{rrr|rr|rr|r}
 \toprule
 $\theta$ & $s_X$ & $s_Y$ & $r$ gemelo & $z$ gemelo & $r$ medido & $z$ medido & error [mm]\\
 \midrule
-0 & 0 & 0 & 411,7 & 60,9 & 470 & 84 & 62,7\\
-0 & 85 & 0 & 496,7 & 60,9 & 550 & 85 & 58,5\\
-0 & 170 & 0 & 581,7 & 60,9 & 635 & 85 & 58,5\\
+0 & 0 & 0 & 411,7 & 60,9 & 465 & 82 & 57,3\\
+0 & 85 & 0 & 496,7 & 60,9 & 548 & 84 & 56,2\\
+0 & 170 & 0 & 581,7 & 60,9 & 633 & 85 & 56,6\\
 0 & 0 & 85 & 493,8 & 328,7 & 510 & 305 & 28,7\\
 0 & 85 & 85 & 578,8 & 328,7 & 600 & 303 & 33,3\\
 0 & 170 & 85 & 663,8 & 328,7 & 680 & 303 & 30,4\\
-0 & 0 & 170 & 399,3 & 518,0 & 425 & 450 & 72,7\\
-0 & 85 & 170 & 484,3 & 518,0 & 463 & 460 & 61,8\\
-0 & 170 & 170 & 569,3 & 518,0 & 591 & 457 & 64,8\\
+0 & 0 & 170 & 399,3 & 518,0 & 428 & 452 & 72,0\\
+0 & 85 & 170 & 484,3 & 518,0 & 510 & 482 & 44,2\\
+0 & 170 & 170 & 569,3 & 518,0 & 595 & 480 & 45,9\\
 45 & 85 & 85 & 578,8 & 328,7 & 605 & 305 & 35,3\\
-$-$45 & 85 & 85 & 578,8 & 328,7 & 615 & 293 & 50,9\\
+$-$45 & 85 & 85 & 578,8 & 328,7 & 600 & 294 & 40,7\\
 \bottomrule
 \end{tabular}
 \end{center}
-\textbf{Resultado: el gemelo no alcanza el 95~\%.} Error medio 50,7~mm, máximo 72,7~mm, $e_{rms} = 52{,}9$~mm; índice $100\,(1 - e_{rms}/268) = 80{,}3~\%$ (NRMSE de $r$ y $z$: 78,9~\%).
+\textbf{Resultado: el gemelo no alcanza el 95~\%.} Error medio 45,5~mm, máximo 72,0~mm, $e_{rms} = 47{,}3$~mm; índice $100\,(1 - e_{rms}/268) = 82{,}3~\%$ (NRMSE de $r$ y $z$: 81,2~\%). Con la primera medida el índice era 80,3~\%.
 
 \paragraph{Dónde está el error.}
 \begin{itemize}
-\item \textbf{El carro X está bien.} Por cada 85~mm de carro X, $r$ crece 80, 85, 90 y 80~mm en las poses medidas: la traslación y el paso de husillo de 5~mm (SUPUESTO hasta ahora) se confirman.
+\item \textbf{La repetición confirma que el error es real.} Las poses 1, 2, 3 y 7 dieron lo mismo la segunda vez (2 a 5~mm de diferencia). Solo la pose 8 estaba mal medida ($r$: 463 $\rightarrow$ 510~mm). Arriba ($s_Y = 170$) $z$ varió hasta 23~mm entre medidas: la incertidumbre del flexómetro con escuadra a esa altura es de unos $\pm20$~mm.
+\item \textbf{El carro X está bien.} Por cada 85~mm de carro X, $r$ crece 83, 85, 90, 80, 82 y 85~mm: la traslación y el paso de husillo de 5~mm (SUPUESTO hasta ahora) se confirman.
 \item \textbf{La altura no coincide.} Al llevar el carro Y de 0 a 170~mm la garra sube 372~mm en la planta y 457~mm en el modelo, y en $s_Y = 0$ queda 23~mm más alta que en el modelo. El error crece con $s_Y$ y apenas depende de $s_X$ o de $\theta$: el problema está en el mecanismo del carro Y (cotas de las bielas, cero del carro o su transmisión), no en el modelo de estado.
-\item \textbf{La pose 8 parece mal medida}: con $s_Y = 170$, $r$ crece 38~mm y luego 128~mm por cada 85~mm de carro X, cuando en las otras filas crece unos 85; la suma (166~mm) sí cuadra.
+\item \textbf{El PLC a veces no mueve el carro Y.} Durante la repetición, dos órdenes que movían los dos carros terminaron en reposo, sin error, con el carro Y sin mover; al reenviarlas se completaron. Hay que revisar en \codigo{brazo\_gemelo} el tramo que se ejecuta después del tramo común.
 \item El giro de la base se comprobó a ojo en $\pm45°$, de acuerdo con la calibración de 190,3~pulsos/°.
 \end{itemize}
-Como diagnóstico (no como calibración), si se supone que el carro Y real recorre $s_Y' = 0{,}84\,s_Y + 20$~mm y se admiten dos desplazamientos constantes de referencia ($r$: $+18$~mm, $z$: $-45$~mm), el error baja a 11~mm rms sin la pose 8. Son cuatro parámetros ajustados con diez puntos, así que solo indica dónde buscar: medir con calibre cuánto avanza el bloque 1 del carro Y para 34\,000 pulsos y su posición en el homing, revisar las cotas de la biela 12 frente al ensamble real, definir sobre la planta el punto exacto del TCP y la referencia $z = 0$, y repetir la pose 8.
+Como diagnóstico (no como calibración), si se supone que el carro Y real recorre $s_Y' = 0{,}86\,s_Y + 16$~mm y se admiten dos desplazamientos constantes de referencia ($r$: $+18$~mm, $z$: $-34$~mm), el error baja a 10~mm rms en las 11 poses. Son cuatro parámetros ajustados con once puntos, así que solo indica dónde buscar: medir con calibre cuánto avanza el bloque 1 del carro Y para 34\,000 pulsos y su posición en el homing, revisar las cotas de la biela 12 frente al ensamble real, definir sobre la planta el punto exacto del TCP y la referencia $z = 0$.
 
 \subsection{Discretización con retención de orden cero}
 Del Laboratorio 4, cada eje es un integrador: $G(s) = b/s$, con $b = 9{,}1715\cdot10^{-5}$~rad/Hz en la base y $b = 0{,}005$~mm/Hz en los carros.
@@ -457,7 +458,7 @@ Los archivos de este laboratorio quedan así en el repositorio: el script del se
 \section{Entregables (Definition of Done)}
 \begin{dod}
 Archivos de simulación (.slx / .m) con el gemelo y el rango de matrices & \cumple & gemelo en la app, \codigo{espacio\_estados\_brazo.m}/\codigo{.py}, \codigo{crear\_gemelo\_simulink.m} y \codigo{gemelo\_brazo.slx} (ejecutados en MATLAB R2026b el 04/12/2026, ajuste de 99,4 a 99,9~\%) e \codigo{indice\_fidelidad.py}\\
-Índice de fidelidad frente a la planta (más de 95~\%) & \falta & medido el 05/12/2026 en 11 poses: \textbf{80,3~\%}, por debajo del umbral. El carro X y la base coinciden; la altura (carro Y) no. Hay que corregir la cinemática del carro Y y volver a medir\\
+Índice de fidelidad frente a la planta (más de 95~\%) & \falta & medido el 05/12/2026 en 11 poses: \textbf{82,3~\%} (con las poses dudosas repetidas), por debajo del umbral. El carro X y la base coinciden; la altura (carro Y) no. Hay que corregir la cinemática del carro Y y volver a medir\\
 Script SQL de lógica de servidor (PL/pgSQL) & \cumple & \codigo{database/scripts/brazo\_4gdl.sql} (función, trigger y vistas \codigo{historico\_telemetria} y \codigo{registro\_alertas}) y \codigo{prueba\_reglas.sql}: 8 de 8 pruebas (\codigo{registro\_ejecucion.txt}, \codigo{registro\_ejecucion\_guia5.txt}); en la operación real del 28/11 el trigger descartó 20 muestras fuera de rango\\
 Informe de cierre de fase 2 & \cumple & este informe, con el del laboratorio 4\\
 Firma del escudo de seguridad del docente & \falta & pendiente de la revisión del docente\\
@@ -465,7 +466,7 @@ Firma del escudo de seguridad del docente & \falta & pendiente de la revisión d
 
 \section{Conclusiones}
 \begin{enumerate}
-\item El estimador sigue al PLC con 1,2 a 1,7~mm de error y la velocidad del modelo coincide con la planta real (con un sobretiempo fijo de 0,64~s por movimiento), pero la medición independiente de la garra da 80,3~\% de fidelidad, por debajo del 95~\% que exige la guía. El error está en la altura que produce el carro Y; mientras no se corrija, el gemelo no habilita el escudo de seguridad para la fase 3.
+\item El estimador sigue al PLC con 1,2 a 1,7~mm de error y la velocidad del modelo coincide con la planta real (con un sobretiempo fijo de 0,64~s por movimiento), pero la medición independiente de la garra da 82,3~\% de fidelidad, por debajo del 95~\% que exige la guía. El error está en la altura que produce el carro Y; mientras no se corrija, el gemelo no habilita el escudo de seguridad para la fase 3.
 \item La cinemática directa e inversa del Laboratorio 4 es el puente entre el estado del modelo (pulsos y carreras) y lo que ve y ordena el operador (posición de la garra); está en un solo archivo compartido por la página, la aplicación y los scripts, y sus pruebas automáticas no muestran error de ida y vuelta ni singularidades.
 \item La discretización con ZOH de un integrador da $\mathbf{x}(k+1) = \mathbf{x}(k) + T_sB\mathbf{u}(k)$, la misma ecuación que ya ejecuta el estimador.
 \item El análisis estructural muestra el límite de la planta: con un solo tren de pulsos para X e Y y sin sensores continuos, el sistema no es controlable en ningún modo fijo ni observable. El control por realimentación de estados de la fase 3 requiere cambios de hardware.
