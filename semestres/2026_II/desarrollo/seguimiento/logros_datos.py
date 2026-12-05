@@ -346,7 +346,7 @@ LABS = [
                  logrado=[
                      'Gemelo digital propio (Python + navegador), que además de simular se conecta al PLC real por PPI, y gemelo de Simulink `gemelo_brazo.slx`.',
                      'Tres partes: modelo 3D con las piezas de Inventor y la cinemática directa e inversa; PLC simulado que reproduce el programa `brazo_gemelo`; y estimador de posición a partir de los pulsos.',
-                     'Validación: estimador frente al PLC con 1,35 mm de error máximo en 170 mm de recorrido (99,2 %); la cinemática reproduce la pose del ensamble de Inventor a menos de 0,4 mm.',
+                     'Validación: estimador frente al PLC con 1,2 a 1,7 mm de error máximo en 170 mm según la corrida (7 corridas; 99,0 % en el peor caso); la cinemática reproduce la pose del ensamble de Inventor a menos de 0,4 mm.',
                      'Simulink: `crear_gemelo_simulink.m` generó `gemelo_brazo.slx` (State-Space continuo y Discrete State-Space con ZOH, Ts = 25 ms) en MATLAB Online R2026b el 04/12/2026, alimentado con el CSV del ensayo escalón. Ajuste NRMSE de 99,39 a 99,85 % con los cuatro ensayos del PLC simulado; equivalente en Python `indice_fidelidad.py`.',
                      'La cinemática directa e inversa del laboratorio 4 es el puente entre el estado (pulsos) y la garra: pone el modelo 3D, valida objetivos (límites y choque con la mesa) y arma las órdenes en pulsos; un solo archivo para la página, la app, Python y MATLAB.',
                      'Medición independiente preparada: `indice_fidelidad.py --calibre` y la plantilla `medicion_calibre.csv` con 11 poses y la predicción del gemelo.',
@@ -399,7 +399,7 @@ LABS = [
                  cuando='martes 27 de octubre de 2026 (cierre de fase 2)',
                  revisar=['Índice de ajuste entre el gemelo y la planta real superior al 95 %, medido con datos independientes.',
                           'Que el gemelo reproduzca límites, homing y paradas antes de autorizar cargar código en el PLC.'],
-                 presenta=['Gemelo 3D con PLC simulado; geometría tomada del modelo de Inventor y estimador con 1,35 mm de error máximo frente al PLC.',
+                 presenta=['Gemelo 3D con PLC simulado; geometría tomada del modelo de Inventor y estimador con 1,2 a 1,7 mm de error máximo frente al PLC.',
                            '`gemelo_brazo.slx` generado en MATLAB R2026b: ajuste de 99,4 a 99,9 % con los ensayos del PLC simulado.',
                            'Demostración en vivo de la app en modo simulado y con la planta.']),
         ],
