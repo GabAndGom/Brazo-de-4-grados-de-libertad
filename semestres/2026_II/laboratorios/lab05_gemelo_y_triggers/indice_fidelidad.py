@@ -50,8 +50,25 @@ def leer_ensayo(ruta):
     return cab, t, pulsos, fr
 
 
+def ensayo_duracion(ruta, cab, t, pulsos, fr):
+    """Planta real con brazo_gemelo: el PLC informa los pulsos del tramo solo al terminarlo, así que la cuenta no
+    es una trayectoria y el NRMSE contra ella no tiene sentido. Lo comparable es la duración: el modelo integrador
+    predice T = N/f; se mide desde la orden hasta que la bandera de movimiento vuelve a 0."""
+    mov = np.flatnonzero(fr > 0)
+    t_ini, t_fin = t[mov[0]], t[mov[-1] + 1] if mov[-1] + 1 < len(t) else t[-1]
+    n = abs(pulsos[-1] - pulsos[0]); f = fr[mov[0]]
+    T_modelo, T_med = n / f, t_fin - t_ini
+    print(f'{os.path.basename(ruta)}  ({cab.strip("# ").strip()})')
+    print(f'  el PLC informa los pulsos solo al terminar: se compara la duración. N = {n:.0f} pulsos, f = {f:.0f} Hz')
+    print(f'  inicio (t_d) {t_ini:.3f} s   duración medida {T_med:.3f} s   modelo N/f {T_modelo:.3f} s   '
+          f'diferencia {T_med - T_modelo:+.3f} s ({100 * (T_med - T_modelo) / T_med:+.1f} %)')
+    return T_med - T_modelo
+
+
 def ensayo(ruta):
     cab, t, pulsos, fr = leer_ensayo(ruta)
+    if len(np.unique(pulsos)) <= 3:                     # 0 -> N de golpe: perfil brazo_gemelo en la planta real
+        return ensayo_duracion(ruta, cab, t, pulsos, fr)
     sentido = np.sign(pulsos[-1] - pulsos[0]) or 1.0
     medido = pulsos / K_XY
     # continuo: integral exacta de la entrada escalonada (retenida entre lecturas)

@@ -5,14 +5,14 @@
 #   z_medido_mm = altura del TCP sobre la mesa donde apoya la base
 # Dejar vacías las filas no medidas. Luego: python3 indice_fidelidad.py --calibre medicion_calibre.csv
 theta_deg,sX_mm,sY_mm,r_medido_mm,z_medido_mm,observacion
-0,0,0,,,
-0,85,0,,,
-0,170,0,,,
-0,0,85,,,
-0,85,85,,,
-0,170,85,,,
-0,0,170,,,
-0,85,170,,,
-0,170,170,,,
-45,85,85,,,
--45,85,85,,,
+0,0,0,470,84,"05/12/2026, medido por el equipo"
+0,85,0,550,85,"05/12/2026, medido por el equipo"
+0,170,0,635,85,"05/12/2026, medido por el equipo"
+0,0,85,510,305,"05/12/2026, medido por el equipo"
+0,85,85,600,303,"05/12/2026, medido por el equipo"
+0,170,85,680,303,"05/12/2026, medido por el equipo"
+0,0,170,425,450,"05/12/2026, medido por el equipo"
+0,85,170,463,460,"05/12/2026, medido por el equipo"
+0,170,170,591,457,"05/12/2026, medido por el equipo"
+45,85,85,605,305,"05/12/2026, medido por el equipo; giro de la base estimado a ojo en 45°"
+-45,85,85,615,293,"05/12/2026, medido por el equipo; giro de la base estimado a ojo en -45°; medida repetida tras homing por paro de emergencia"

@@ -1,0 +1,13 @@
+$ python3 indice_fidelidad.py --ensayo ../lab04_identificacion_y_ddl/datos/escalon_X_*Hz_20261205_*.csv   (05/12/2026, planta real)
+escalon_X_1000Hz_20261205_104205.csv  (brazo XK-JS1-1, eje X, escalón 0 -> 1000 Hz, destino 170.0 mm, planta real)
+  el PLC informa los pulsos solo al terminar: se compara la duración. N = 34000 pulsos, f = 1000 Hz
+  inicio (t_d) 0.445 s   duración medida 34.543 s   modelo N/f 34.000 s   diferencia +0.543 s (+1.6 %)
+escalon_X_2000Hz_20261205_104233.csv  (brazo XK-JS1-1, eje X, escalón 0 -> 2000 Hz, destino 170.0 mm, planta real)
+  el PLC informa los pulsos solo al terminar: se compara la duración. N = 34000 pulsos, f = 2000 Hz
+  inicio (t_d) 0.593 s   duración medida 17.562 s   modelo N/f 17.000 s   diferencia +0.562 s (+3.2 %)
+escalon_X_3000Hz_20261205_104256.csv  (brazo XK-JS1-1, eje X, escalón 0 -> 3000 Hz, destino 170.0 mm, planta real)
+  el PLC informa los pulsos solo al terminar: se compara la duración. N = 34000 pulsos, f = 3000 Hz
+  inicio (t_d) 0.439 s   duración medida 11.953 s   modelo N/f 11.333 s   diferencia +0.620 s (+5.2 %)
+escalon_X_4000Hz_20261205_104316.csv  (brazo XK-JS1-1, eje X, escalón 0 -> 4000 Hz, destino 170.0 mm, planta real)
+  el PLC informa los pulsos solo al terminar: se compara la duración. N = 34000 pulsos, f = 4000 Hz
+  inicio (t_d) 0.348 s   duración medida 9.122 s   modelo N/f 8.500 s   diferencia +0.622 s (+6.8 %)
