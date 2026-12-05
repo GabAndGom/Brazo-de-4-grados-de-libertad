@@ -226,7 +226,7 @@ Con 18\,000 muestras sintéticas ya cargadas se repitió la inyección de un val
 \begin{dod}
 Archivos de simulación (.slx / .m) con el gemelo y el rango de matrices & \cumple & gemelo en la app, \codigo{espacio\_estados\_brazo.m}/\codigo{.py}, \codigo{crear\_gemelo\_simulink.m} y \codigo{gemelo\_brazo.slx} (ejecutados en MATLAB R2026b el 04/12/2026, ajuste de 99,4 a 99,9~\%) e \codigo{indice\_fidelidad.py}\\
 Índice de fidelidad frente a la planta (más de 95~\%) & \parcial & procedimiento y plantilla \codigo{medicion\_calibre.csv} listos; faltan las mediciones con calibre\\
-Script SQL de lógica de servidor (PL/pgSQL) & \cumple & \codigo{database/scripts/brazo\_4gdl.sql} y \codigo{prueba\_reglas.sql}, ejecutados en PostgreSQL 16.2 (\codigo{registro\_ejecucion.txt})\\
+Script SQL de lógica de servidor (PL/pgSQL) & \cumple & \codigo{database/scripts/brazo\_4gdl.sql} (función, trigger y vistas \codigo{historico\_telemetria} y \codigo{registro\_alertas}) y \codigo{prueba\_reglas.sql}: 8 de 8 pruebas (\codigo{registro\_ejecucion.txt}, \codigo{registro\_ejecucion\_guia5.txt}); en la operación real del 28/11 el trigger descartó 20 muestras fuera de rango\\
 Informe de cierre de fase 2 & \cumple & este informe, con el del laboratorio 4\\
 Firma del escudo de seguridad del docente & \falta & pendiente de la revisión del docente\\
 \end{dod}

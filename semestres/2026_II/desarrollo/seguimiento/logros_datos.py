@@ -6,7 +6,7 @@ traducen a LaTeX al generar los documentos. El porcentaje de las tareas del doce
 evaluacion_tareas_docente.xlsx (columna «% alcanzado», editada por el equipo) por su número.
 """
 
-FECHA = '04/12/2026'
+FECHA = '05/12/2026'
 CONTROL = 'ETN-902 / ETN-1034'
 COMPUTO = 'ETN-1000'
 
@@ -278,20 +278,23 @@ LABS = [
                  logrado=[
                      'Leyes físicas: cada eje lo mueve un motor paso a paso; mientras no pierda pasos, la velocidad es proporcional a la frecuencia de pulsos (190,3 pulsos/° medidos en la base; 200 pulsos/mm en los carros, SUPUESTO por el paso del husillo).',
                      'Estado x = [θ, sX, sY], entrada u = [f0, f1], A = 0 y B(K1, K2) de 3×2 que depende de los relés (sistema conmutado).',
-                     'Salida C = jacobiano de la cinemática del brazo en el centro del espacio de trabajo, calculado con las cotas del modelo de Inventor del equipo; D = 0.',
+                     'Salida y = posición de la garra: cinemática directa (Grübler: 2 GDL en el plano + base + garra), inversa con solución única por rama de montaje y jacobiano. Linealizada en q0 = (0°, 85, 85): C = J(q0) = [0 1 −0,412; 578,8 0 0; 0 0 2,760], D = 0.',
+                     '`cinematica_salida.py` (con el mismo `web/js/cinematica.js` del gemelo): ida y vuelta directa → inversa con error de 1e-13 mm (redondeo), |det J| ≥ 707 mm2/rad en todo el recorrido (sin singularidades) y error de la salida linealizada (exacta en sX; < 1 mm solo en ±7 mm de sY y ±2° de base).',
+                     'Ecuaciones de torque e inercia por eje (motor paso a paso, husillo, base con reducción), con parámetros simbólicos; linealizadas dan un oscilador que sigue a la referencia y justifican el integrador de 3 estados.',
                  ],
                  que_es='El espacio de estados describe el sistema con un vector x de magnitudes internas y matrices que dicen cómo cambian. Aquí A = 0 significa que sin pulsos ningún eje se mueve (el motor retiene), y B dice cuánto avanza cada eje por hercio; cada eje es un integrador.',
                  evidencia=['laboratorios/lab04_identificacion_y_ddl/informe_lab04.pdf', 'laboratorios/lab05_gemelo_y_triggers/espacio_estados_brazo.py'],
-                 falta='Modelo dinámico con inercia y fricción, que requiere medir esos parámetros.', pct=0.8),
+                 falta='Medir masa, inercias y fricción para dar valores numéricos al modelo de torque e inercia.', pct=0.9),
             dict(mencion=COMPUTO, nombre='Estructuración física de la base de datos',
                  guia='Llevar el modelo lógico a PostgreSQL con un script DDL.',
                  logrado=[
                      'Script `brazo_4gdl.sql` que crea en una transacción las 15 tablas, 2 índices por marca de tiempo, el trigger de seguridad, 2 vistas y los datos fijos de la planta.',
                      'Ejecutado sin errores en PostgreSQL 16 en la PC de desarrollo (base `brazo4gdl`), con registro en `registro_ejecucion.txt`.',
+                     'Herramienta CASE (05/12/2026): modelo físico en pgModeler 1.1 (`database/modelo/pgmodeler/brazo_4gdl.dbm`), DDL regenerado por la herramienta, diagrama y diccionario; una base creada solo con ese script tiene la misma estructura que la original (185 elementos, 0 diferencias).',
                  ],
                  que_es='El DDL (Data Definition Language) son las sentencias CREATE TABLE que convierten el diagrama en una base real. Un único script permite crear la misma base en cualquier PC con un comando: `psql -d brazo4gdl -f brazo_4gdl.sql`.',
-                 evidencia=['database/scripts/brazo_4gdl.sql', 'database/scripts/registro_ejecucion.txt'],
-                 falta='Ejecutarlo en la PC del laboratorio asignada a la planta.', pct=0.85),
+                 evidencia=['database/scripts/brazo_4gdl.sql', 'database/scripts/registro_ejecucion.txt', 'database/scripts/brazo_4gdl_pgmodeler.sql', 'database/scripts/registro_case_pgmodeler.txt'],
+                 falta='Ejecutarlo en la PC del laboratorio asignada a la planta.', pct=0.9),
             dict(mencion=COMPUTO, nombre='Diccionarios y restricciones',
                  guia='Definir tipos de datos, PK, FK y NOT NULL.',
                  logrado=[
@@ -310,7 +313,7 @@ LABS = [
                  revisar=['Que cada componente del vector de estado tenga significado físico y unidad.',
                           'Que A y B salgan de leyes físicas de la planta y no de un ejemplo genérico.',
                           'Que el modelo sea coherente con lo que se observa (30 % de la defensa).'],
-                 presenta=['A = 0, B(K1, K2) de 3×2, C = jacobiano en el centro, D = 0, con su deducción en el informe 4.',
+                 presenta=['A = 0, B(K1, K2) de 3×2, C = J(q0) de la cinemática directa, D = 0, con su deducción, la cinemática inversa, el jacobiano y el error de la linealización en el informe 4.',
                            'Rangos de controlabilidad y observabilidad calculados con `espacio_estados_brazo.py` / `.m`.']),
             dict(num=16, tarea='Verificación del backend',
                  guia='Comprobar la estructura física y la normalización del esquema inyectado en las PCs del laboratorio.',
@@ -345,6 +348,7 @@ LABS = [
                      'Tres partes: modelo 3D con las piezas de Inventor y la cinemática directa e inversa; PLC simulado que reproduce el programa `brazo_gemelo`; y estimador de posición a partir de los pulsos.',
                      'Validación: estimador frente al PLC con 1,35 mm de error máximo en 170 mm de recorrido (99,2 %); la cinemática reproduce la pose del ensamble de Inventor a menos de 0,4 mm.',
                      'Simulink: `crear_gemelo_simulink.m` generó `gemelo_brazo.slx` (State-Space continuo y Discrete State-Space con ZOH, Ts = 25 ms) en MATLAB Online R2026b el 04/12/2026, alimentado con el CSV del ensayo escalón. Ajuste NRMSE de 99,39 a 99,85 % con los cuatro ensayos del PLC simulado; equivalente en Python `indice_fidelidad.py`.',
+                     'La cinemática directa e inversa del laboratorio 4 es el puente entre el estado (pulsos) y la garra: pone el modelo 3D, valida objetivos (límites y choque con la mesa) y arma las órdenes en pulsos; un solo archivo para la página, la app, Python y MATLAB.',
                      'Medición independiente preparada: `indice_fidelidad.py --calibre` y la plantilla `medicion_calibre.csv` con 11 poses y la predicción del gemelo.',
                  ],
                  que_es='Un gemelo digital es una copia en software que se comporta como la planta: permite probar órdenes, límites y secuencias sin arriesgar el hardware. La guía lo usa como filtro: nadie carga código en el PLC sin un gemelo con más de 95 % de fidelidad.',
@@ -356,15 +360,17 @@ LABS = [
                  logrado=[
                      'Discretización con ZOH: G(z) = b·Ts/(z − 1) por eje; en espacio de estados G = I y H = Ts·B, es decir x(k+1) = x(k) + Ts·B·u(k).',
                      'Ts propuesto por los límites reales del sistema: 25 ms para el control en el PLC (un paquete de 100 pulsos a 4 kHz) y 155 ms para la supervisión desde la PC (una lectura PPI).',
+                     'Nyquist–Shannon: los pulsos se cuentan por hardware (sin aliasing); el movimiento real más corto (0,88 s, ≈ 0,57 Hz) queda 5,6 veces por debajo de la frecuencia de Nyquist de 155 ms; con 25 ms, la regla τ/10 ≤ Ts ≤ τ/4 aplicada al lazo cerrado da τ_cl = 0,1 a 0,25 s y f_s/f_bw = 25 a 63.',
                  ],
                  que_es='Discretizar es escribir el modelo como lo ve un controlador digital, que solo actúa cada Ts segundos y mantiene la salida constante entre muestras (retención de orden cero). El Ts debe ser bastante menor que la constante de tiempo τ de la planta para no perder su dinámica.',
                  evidencia=['laboratorios/lab05_gemelo_y_triggers/informe_lab05.pdf', 'laboratorios/lab05_gemelo_y_triggers/salida_espacio_estados.txt'],
-                 falta='Medir τ con un sensor continuo y comprobar 25 ms ≤ τ/4; sin τ la regla de la guía no se puede aplicar.', pct=0.6),
+                 falta='Medir τ de la mecánica con un sensor continuo y comprobar 25 ms ≤ τ/4 (hoy la regla se aplica al lazo cerrado de diseño).', pct=0.75),
             dict(mencion=COMPUTO, nombre='Programación del servidor (lógica de negocios)',
                  guia='Funciones almacenadas y triggers en PL/pgSQL que validen la telemetría.',
                  logrado=[
                      'Función `verificar_limites_variables()` y trigger `muestra_en_rango` (BEFORE INSERT OR UPDATE sobre `muestra`, la tabla de telemetría).',
                      'Vistas `v_ciclo` y la de muestras con tag, y 14 consultas KPI probadas con 18 000 muestras sintéticas.',
+                     'Vistas con los nombres de la guía: `historico_telemetria` (actualizable: un INSERT dispara el mismo BEFORE INSERT) y `registro_alertas` (alertas con hora UTC), también creadas en la base real.',
                  ],
                  que_es='Un trigger es código que la base ejecuta sola cada vez que llega un dato. Así la validación no depende de que el middleware la haga bien: aunque alguien inserte a mano, la regla se cumple.',
                  evidencia=['database/scripts/brazo_4gdl.sql', 'database/scripts/consultas_kpi.sql'],
@@ -373,10 +379,11 @@ LABS = [
                  guia='Detectar excursiones de variables e insertar alertas automáticas en tiempo real.',
                  logrado=[
                      'Si un valor sale de su rango (base −263° a 263°, carros 0 a 170 mm, trenes 0 a 20 000 Hz): registra la alarma `limite_variable` con `clock_timestamp()` (hora UTC con microsegundos), pone `sistema.en_operacion = false` y descarta la muestra (RETURN NULL).',
-                     'Pruebas de inyección `prueba_reglas.sql`: 7 de 7 correctas (valor fuera de rango, nulo, modo inválido, FK inexistente, tag repetido, borrado con historial).',
+                     'Pruebas de inyección `prueba_reglas.sql`: 8 de 8 correctas (valor fuera de rango, nulo, modo inválido, FK inexistente, tag repetido, borrado con historial y, la octava, sobre `historico_telemetria`).',
+                     'En la operación real del 28/11/2026 (15 ciclos, 27 074 muestras) el trigger descartó 20 muestras fuera de rango y dejó sus alertas.',
                  ],
                  que_es='Es la versión en software de un enclavamiento: un dato imposible (por ejemplo, el carro a 250 mm cuando solo recorre 170) indica una falla, así que se aísla, se deja constancia y se marca la planta fuera de operación. Se usa RETURN NULL y no una excepción para que la alerta no se borre con la transacción.',
-                 evidencia=['database/scripts/prueba_reglas.sql', 'database/scripts/registro_ejecucion.txt'],
+                 evidencia=['database/scripts/prueba_reglas.sql', 'database/scripts/registro_ejecucion.txt', 'database/scripts/registro_ejecucion_guia5.txt'],
                  falta='—', pct=1.0),
         ],
         docente=[
@@ -386,7 +393,7 @@ LABS = [
                  revisar=['Que Ts se justifique con la constante de tiempo τ de la planta (τ/10 ≤ Ts ≤ τ/4) y con Nyquist-Shannon.',
                           'Que G(z) esté bien calculada con ZOH (40 % de la defensa junto con la fidelidad).'],
                  presenta=['G(z) = b·Ts/(z − 1) y x(k+1) = x(k) + Ts·B·u(k).',
-                           'Ts de 25 ms (control en el PLC) y 155 ms (supervisión por PPI), justificados por actuación y comunicación, no por τ.']),
+                           'Ts de 25 ms (control en el PLC) y 155 ms (supervisión por PPI), justificados por actuación y comunicación y verificados con Nyquist–Shannon y con la regla aplicada al lazo cerrado.']),
             dict(num=18, tarea='Firma del escudo de seguridad',
                  guia='Firmar la conformidad del gemelo digital (más de 95 % de fidelidad) y habilitar la fase 3.',
                  cuando='martes 27 de octubre de 2026 (cierre de fase 2)',

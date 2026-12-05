@@ -8,12 +8,12 @@
 \portada{5}{Gemelo digital, discretización y triggers de seguridad}{martes 29 de septiembre de 2026}{martes 27 de octubre de 2026}{semanas 9 a 13}
 \tableofcontents
 \newpage
-\nota{\textbf{Estado al 04/12/2026.} Laboratorio entregado; cierra la fase 2. Fase 2: modelado dinámico, caja negra y backend (cierre). Este documento explica, objetivo por objetivo, qué pide la guía, qué logró la escuadra, qué es cada cosa y dónde está la evidencia; después explica el trabajo del docente: qué debía revisar en cada hito y qué tiene preparado la escuadra para esa revisión.}
+\nota{\textbf{Estado al 05/12/2026.} Laboratorio entregado; cierra la fase 2. Fase 2: modelado dinámico, caja negra y backend (cierre). Este documento explica, objetivo por objetivo, qué pide la guía, qué logró la escuadra, qué es cada cosa y dónde está la evidencia; después explica el trabajo del docente: qué debía revisar en cada hito y qué tiene preparado la escuadra para esa revisión.}
 \section{Resumen}
 \begin{center}\small\begin{tabularx}{\linewidth}{c >{\raggedright}p{2.4cm} >{\raggedright}X c c}
 \toprule \textbf{Nº} & \textbf{Mención} & \textbf{Objetivo} & \textbf{Estado} & \textbf{\%}\\ \midrule
 1 & ETN-902 / ETN-1034 & Modelado computacional y simulación (gemelo digital) & \parcial & 85\%\\
-2 & ETN-902 / ETN-1034 & Discretización matemática & \parcial & 60\%\\
+2 & ETN-902 / ETN-1034 & Discretización matemática & \parcial & 75\%\\
 3 & ETN-1000 & Programación del servidor (lógica de negocios) & \parcial & 90\%\\
 4 & ETN-1000 & Seguridad funcional por software & \cumple & 100\%\\
 \bottomrule\end{tabularx}\end{center}
@@ -27,7 +27,8 @@ El porcentaje mide cuánto del objetivo está hecho y comprobado en la planta o 
 \item Gemelo digital propio (Python + navegador), que además de simular se conecta al PLC real por PPI, y gemelo de Simulink \codigo{gemelo\_brazo.slx}.
 \item Tres partes: modelo 3D con las piezas de Inventor y la cinemática directa e inversa; PLC simulado que reproduce el programa \codigo{brazo\_gemelo}; y estimador de posición a partir de los pulsos.
 \item Validación: estimador frente al PLC con 1,35 mm de error máximo en 170 mm de recorrido (99,2 \%); la cinemática reproduce la pose del ensamble de Inventor a menos de 0,4 mm.
-\item Simulink: \codigo{crear\_gemelo\_simulink.m} generó \codigo{gemelo\_brazo.slx} (State-Space continuo y Discrete State-Space con ZOH, Ts = 25 ms) en MATLAB Online R2026b el 04/12/2026, alimentado con el CSV del ensayo escalón. Ajuste NRMSE de 99,39 a 99,85 \% con los cuatro registros de conteo PLC del 18/11; equivalente en Python \codigo{indice\_fidelidad.py}.
+\item Simulink: \codigo{crear\_gemelo\_simulink.m} generó \codigo{gemelo\_brazo.slx} (State-Space continuo y Discrete State-Space con ZOH, Ts = 25 ms) en MATLAB Online R2026b el 04/12/2026, alimentado con el CSV del ensayo escalón. Ajuste NRMSE de 99,39 a 99,85 \% con los cuatro ensayos del PLC simulado; equivalente en Python \codigo{indice\_fidelidad.py}.
+\item La cinemática directa e inversa del laboratorio 4 es el puente entre el estado (pulsos) y la garra: pone el modelo 3D, valida objetivos (límites y choque con la mesa) y arma las órdenes en pulsos; un solo archivo para la página, la app, Python y MATLAB.
 \item Medición independiente preparada: \codigo{indice\_fidelidad.py --calibre} y la plantilla \codigo{medicion\_calibre.csv} con 11 poses y la predicción del gemelo.
 \end{itemize}
 \paragraph{Qué es y por qué importa.} Un gemelo digital es una copia en software que se comporta como la planta: permite probar órdenes, límites y secuencias sin arriesgar el hardware. La guía lo usa como filtro: nadie carga código en el PLC sin un gemelo con más de 95 \% de fidelidad.
@@ -38,7 +39,7 @@ El porcentaje mide cuánto del objetivo está hecho y comprobado en la planta o 
 \item \codigo{gemelo-digital/app/}
 \item \url{https://brazo-4gdl.pages.dev}
 \end{itemize}
-\paragraph{Lo que falta.} Medir las 11 poses con calibre (índice frente a la planta real); Simulink se contrastó contra el conteo del 18/11.
+\paragraph{Lo que falta.} Medir las 11 poses con calibre (índice frente a la planta real); los ensayos usados en Simulink son del PLC simulado.
 \paragraph{Estado:} \parcial~(85\%).
 \subsubsection{Discretización matemática}
 \paragraph{Qué pide la guía.} Pasar el modelo continuo al plano Z y elegir Ts con Nyquist-Shannon y $\tau$/10 $\le$ Ts $\le$ $\tau$/4.
@@ -46,6 +47,7 @@ El porcentaje mide cuánto del objetivo está hecho y comprobado en la planta o 
 \begin{itemize}
 \item Discretización con ZOH: G(z) = b$\cdot$Ts/(z - 1) por eje; en espacio de estados G = I y H = Ts$\cdot$B, es decir x(k+1) = x(k) + Ts$\cdot$B$\cdot$u(k).
 \item Ts propuesto por los límites reales del sistema: 25 ms para el control en el PLC (un paquete de 100 pulsos a 4 kHz) y 155 ms para la supervisión desde la PC (una lectura PPI).
+\item Nyquist–Shannon: los pulsos se cuentan por hardware (sin aliasing); el movimiento real más corto (0,88 s, $\approx$ 0,57 Hz) queda 5,6 veces por debajo de la frecuencia de Nyquist de 155 ms; con 25 ms, la regla $\tau$/10 $\le$ Ts $\le$ $\tau$/4 aplicada al lazo cerrado da $\tau$\_cl = 0,1 a 0,25 s y f\_s/f\_bw = 25 a 63.
 \end{itemize}
 \paragraph{Qué es y por qué importa.} Discretizar es escribir el modelo como lo ve un controlador digital, que solo actúa cada Ts segundos y mantiene la salida constante entre muestras (retención de orden cero). El Ts debe ser bastante menor que la constante de tiempo $\tau$ de la planta para no perder su dinámica.
 \paragraph{Evidencia.}
@@ -53,8 +55,8 @@ El porcentaje mide cuánto del objetivo está hecho y comprobado en la planta o 
 \item \codigo{laboratorios/lab05\_gemelo\_y\_triggers/informe\_lab05.pdf}
 \item \codigo{laboratorios/lab05\_gemelo\_y\_triggers/salida\_espacio\_estados.txt}
 \end{itemize}
-\paragraph{Lo que falta.} Medir $\tau$ con un sensor continuo y comprobar 25 ms $\le$ $\tau$/4; sin $\tau$ la regla de la guía no se puede aplicar.
-\paragraph{Estado:} \parcial~(60\%).
+\paragraph{Lo que falta.} Medir $\tau$ de la mecánica con un sensor continuo y comprobar 25 ms $\le$ $\tau$/4 (hoy la regla se aplica al lazo cerrado de diseño).
+\paragraph{Estado:} \parcial~(75\%).
 \subsection{Mención Sistemas Computacionales (ETN-1000)}
 \subsubsection{Programación del servidor (lógica de negocios)}
 \paragraph{Qué pide la guía.} Funciones almacenadas y triggers en PL/pgSQL que validen la telemetría.
@@ -62,6 +64,7 @@ El porcentaje mide cuánto del objetivo está hecho y comprobado en la planta o 
 \begin{itemize}
 \item Función \codigo{verificar\_limites\_variables()} y trigger \codigo{muestra\_en\_rango} (BEFORE INSERT OR UPDATE sobre \codigo{muestra}, la tabla de telemetría).
 \item Vistas \codigo{v\_ciclo} y la de muestras con tag, y 14 consultas KPI probadas con 18 000 muestras sintéticas.
+\item Vistas con los nombres de la guía: \codigo{historico\_telemetria} (actualizable: un INSERT dispara el mismo BEFORE INSERT) y \codigo{registro\_alertas} (alertas con hora UTC), también creadas en la base real.
 \end{itemize}
 \paragraph{Qué es y por qué importa.} Un trigger es código que la base ejecuta sola cada vez que llega un dato. Así la validación no depende de que el middleware la haga bien: aunque alguien inserte a mano, la regla se cumple.
 \paragraph{Evidencia.}
@@ -76,13 +79,15 @@ El porcentaje mide cuánto del objetivo está hecho y comprobado en la planta o 
 \paragraph{Qué se logró.}
 \begin{itemize}
 \item Si un valor sale de su rango (base -263° a 263°, carros 0 a 170 mm, trenes 0 a 20 000 Hz): registra la alarma \codigo{limite\_variable} con \codigo{clock\_timestamp()} (hora UTC con microsegundos), pone \codigo{sistema.en\_operacion = false} y descarta la muestra (RETURN NULL).
-\item Pruebas de inyección \codigo{prueba\_reglas.sql}: 7 de 7 correctas (valor fuera de rango, nulo, modo inválido, FK inexistente, tag repetido, borrado con historial).
+\item Pruebas de inyección \codigo{prueba\_reglas.sql}: 8 de 8 correctas (valor fuera de rango, nulo, modo inválido, FK inexistente, tag repetido, borrado con historial y, la octava, sobre \codigo{historico\_telemetria}).
+\item En la operación real del 28/11/2026 (15 ciclos, 27 074 muestras) el trigger descartó 20 muestras fuera de rango y dejó sus alertas.
 \end{itemize}
 \paragraph{Qué es y por qué importa.} Es la versión en software de un enclavamiento: un dato imposible (por ejemplo, el carro a 250 mm cuando solo recorre 170) indica una falla, así que se aísla, se deja constancia y se marca la planta fuera de operación. Se usa RETURN NULL y no una excepción para que la alerta no se borre con la transacción.
 \paragraph{Evidencia.}
 \begin{itemize}\small
 \item \codigo{database/scripts/prueba\_reglas.sql}
 \item \codigo{database/scripts/registro\_ejecucion.txt}
+\item \codigo{database/scripts/registro\_ejecucion\_guia5.txt}
 \end{itemize}
 \paragraph{Lo que falta.} nada para este objetivo.
 \paragraph{Estado:} \cumple~(100\%).
@@ -98,7 +103,7 @@ La guía asigna al docente el papel de auditor: en cada hito revisa el trabajo d
 \paragraph{Qué tiene la escuadra para esa revisión.}
 \begin{itemize}
 \item G(z) = b$\cdot$Ts/(z - 1) y x(k+1) = x(k) + Ts$\cdot$B$\cdot$u(k).
-\item Ts de 25 ms (control en el PLC) y 155 ms (supervisión por PPI), justificados por actuación y comunicación, no por $\tau$.
+\item Ts de 25 ms (control en el PLC) y 155 ms (supervisión por PPI), justificados por actuación y comunicación y verificados con Nyquist–Shannon y con la regla aplicada al lazo cerrado.
 \end{itemize}
 \paragraph{Lo que falta para que el docente lo apruebe.} Medir $\tau$ y justificar Ts con $\tau$/10 $\le$ Ts $\le$ $\tau$/4.
 \paragraph{Estado:} \parcial~(40\%).
@@ -112,19 +117,19 @@ La guía asigna al docente el papel de auditor: en cada hito revisa el trabajo d
 \paragraph{Qué tiene la escuadra para esa revisión.}
 \begin{itemize}
 \item Gemelo 3D con PLC simulado; geometría tomada del modelo de Inventor y estimador con 1,35 mm de error máximo frente al PLC.
-\item \codigo{gemelo\_brazo.slx} generado en MATLAB R2026b: ajuste de 99,4 a 99,9 \% frente al conteo PLC del 18/11.
+\item \codigo{gemelo\_brazo.slx} generado en MATLAB R2026b: ajuste de 99,4 a 99,9 \% con los ensayos del PLC simulado.
 \item Demostración en vivo de la app en modo simulado y con la planta.
 \end{itemize}
-\paragraph{Lo que falta para que el docente lo apruebe.} Medición independiente de la garra y firma. El archivo de Simulink ya está generado.
+\paragraph{Lo que falta para que el docente lo apruebe.} Medición independiente de la garra, Simulink y firma.
 \paragraph{Estado:} \parcial~(50\%).
 \subsection{Hito de la fase}
-\textbf{Hito de la fase 2 (fin de la semana 13):} gemelos digitales validados en simulación al 95 \% y bases locales creadas, vacías pero probadas con datos sintéticos. La base está cumplida (creada y probada con 18 000 muestras sintéticas). El gemelo existe y funciona (app y Simulink, este último ejecutado en MATLAB R2026b con 99,4 a 99,9 \% de ajuste), pero sus índices comparan contra la cuenta de pulsos y no contra una medición independiente; falta esa medición y la firma del docente.
+\textbf{Hito de la fase 2 (fin de la semana 13):} gemelos digitales validados en simulación al 95 \% y bases locales creadas, vacías pero probadas con datos sintéticos. La base está cumplida (creada y probada con 18 000 muestras sintéticas). El gemelo existe y funciona (app y Simulink, este último ejecutado en MATLAB R2026b con 99,4 a 99,9 \% de ajuste), pero sus índices comparan contra la cuenta de pulsos o el PLC simulado y no contra una medición independiente; falta esa medición y la firma del docente.
 \section{Conclusión}
 Cumplidos: Seguridad funcional por software. Con avance parcial: Modelado computacional y simulación (gemelo digital), Discretización matemática, Programación del servidor (lógica de negocios).
 \par\smallskip Pendientes principales:
 \begin{enumerate}
-\item Medir las 11 poses con calibre (índice frente a la planta real); Simulink se contrastó contra el conteo del 18/11.
-\item Medir $\tau$ con un sensor continuo y comprobar 25 ms $\le$ $\tau$/4; sin $\tau$ la regla de la guía no se puede aplicar.
+\item Medir las 11 poses con calibre (índice frente a la planta real); los ensayos usados en Simulink son del PLC simulado.
+\item Medir $\tau$ de la mecánica con un sensor continuo y comprobar 25 ms $\le$ $\tau$/4 (hoy la regla se aplica al lazo cerrado de diseño).
 \item Procedimientos almacenados de uso (por ejemplo, abrir y cerrar un ciclo) si el docente los pide.
 \end{enumerate}
 \par\smallskip\noindent Repositorio: \url{https://github.com/GabAndGom/Brazo-de-4-grados-de-libertad}

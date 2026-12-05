@@ -14,5 +14,7 @@ la guía, con su estado y dónde está cada archivo.
 | 7 | LQR, dashboard y control de acceso por roles (avance) | 08/12/2026 | [informe_lab07.pdf](lab07_lqr_dashboard_y_rbac/informe_lab07.pdf) | [índice](lab07_lqr_dashboard_y_rbac/README.md) |
 | 8 | Modbus, API REST y cierre del proyecto (avance) | 22/12/2026 | [informe_lab08.pdf](lab08_modbus_api_y_cierre/informe_lab08.pdf) | [índice](lab08_modbus_api_y_cierre/README.md) |
 
+**Para cerrar la Fase II** falta una sesión con el brazo: [toma de datos pendientes, paso a paso](TOMA_DE_DATOS_PENDIENTES.md). Los datos reales ya tomados (28/11) para el dashboard están en [`database/datos/`](../database/datos/LEEME.md).
+
 Las guías del docente están en [`../guias/`](../guias/). Las fuentes de los informes y el material de trabajo
 del equipo (no entregable) están en [`../desarrollo/`](../desarrollo/).
