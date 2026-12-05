@@ -33,6 +33,14 @@ Columnas del CSV: tiempo desde la orden, frecuencia ordenada, posición y pulsos
 
 \paragraph{Qué se mide de verdad.} El PLC suma los pulsos del tramo al terminarlo: la posición intermedia que muestra la app es una interpolación con la frecuencia ordenada, no una medición. Por eso el análisis usa solo lo que informa el PLC: el instante en que empieza a moverse ($t_d$, tiempo muerto: latencia PPI más el ciclo del PLC) y el instante en que termina (velocidad media y ganancia $K = v/f$). La constante $\tau$ del conjunto motor--carro no se puede medir sin un sensor continuo.
 
+\paragraph{Cálculo de $K$ y $t_d$ en cada ensayo.} La función \codigo{analizar} de \codigo{prueba\_escalon.py} (anexo~\ref{anx:codigo}) usa solo instantes y conteos informados por el PLC:
+\begin{enumerate}
+\item $t_{ini}$ = tiempo de la primera fila con bandera de movimiento en 1 (desde que la PC envía la orden): es $t_d$.
+\item $t_{fin}$ = primera fila posterior con la bandera en 0; la duración es $T = t_{fin} - t_{ini}$.
+\item Recorrido $d = (N_{fin} - N_{ini})/200$~mm, con $N$ los pulsos acumulados.
+\item Velocidad media $v = d/T$ y ganancia $K = v/f$, que se compara con $K_{nom} = 1/200 = 0{,}005$~mm/(Hz$\cdot$s).
+\end{enumerate}
+
 \subsection{Cuatro escalones del eje X del 18/11/2026}
 \aviso{El equipo confirma que las cuatro corridas se hicieron con el brazo físico. Los archivos originales conservan el nombre y la cabecera de PLC simulado. La discrepancia y la lista de archivos se documentan en \codigo{procedencia\_escalon\_20261118.md}. La salida de la tabla es posición calculada con pulsos, con 200 pulsos/mm nominales.}
 \begin{center}\small
@@ -75,6 +83,14 @@ base & 9 & 2188--23026 & 2500 & 2308 (2038--2815) & 0,04 ($-$1,00--1,43)\\
 \includegraphics[width=0.75\linewidth]{../../../../laboratorios/lab04_identificacion_y_ddl/datos/tramos_PLANTA_20261128.png}
 \caption{Duración frente a pulsos en los 26 movimientos reales del 28/11/2026, con el ajuste de cada eje.}
 \end{figure}
+\paragraph{Procedimiento del ajuste.} \codigo{analisis\_planta.py} (anexo~\ref{anx:codigo}) hace, para cada eje:
+\begin{enumerate}
+\item Para cada movimiento conservado, $N$ = pulsos netos contados por el PLC y $n$ = número de muestras con la bandera de movimiento en 1 (duración en segundos, $\pm1$~s).
+\item Ajuste por mínimos cuadrados de $n = m\,N + T_0$ (\codigo{numpy.polyfit}, grado 1). La frecuencia efectiva es $f_{ef} = 1/m$.
+\item Intervalo del 95~\%: 4000 remuestreos con reemplazo de los movimientos (\emph{bootstrap}, semilla fija), un ajuste por remuestreo y los percentiles 2,5 y 97,5 de $1/m$ y de $T_0$.
+\item Retardo: diferencia entre la orden «mover» (tabla \codigo{orden} de la base) y la primera muestra en movimiento, menos 0,5~s (media del error de una muestra por segundo), con su intervalo $\pm 1{,}96\,s/\sqrt{n}$.
+\end{enumerate}
+
 \paragraph{Lectura.} En los tres ejes el intervalo de $f_{ef}$ contiene la frecuencia ordenada: la planta se comporta como el integrador del modelo, sin diferencia detectable con esta resolución. El retardo entre la orden y el movimiento, descontando el medio segundo medio de muestreo, es $0{,}19 \pm 0{,}20$~s en X, $0{,}09 \pm 0{,}17$~s en Y y $-0{,}02 \pm 0{,}17$~s en la base: no se distingue de cero y es compatible con los $\approx$155~ms de una lectura PPI, así que $t_d$ queda acotado (menos de 0,4~s) pero no medido.
 
 \paragraph{Limitaciones.}
@@ -110,36 +126,134 @@ con $k_\theta = 190{,}3$~pulsos/° $= 10\,903$~pulsos/rad (medido), $k_{XY} = 20
 \end{itemize}
 
 \subsection{Ecuación de salida: cinemática directa, inversa y jacobiano}
-El estado $\mathbf{x} = (\theta, s_X, s_Y)$ son las posiciones de los ejes, pero lo que interesa controlar es la posición de la garra $\mathbf{y} = \mathbf{p} = (X, Y, Z)$. La relación entre los dos es la \textbf{cinemática directa} $\mathbf{p} = f(\mathbf{x})$, que es no lineal porque el carro Y mueve el brazo a través de un mecanismo de bielas. Su desarrollo completo está en el manual técnico (capítulo 8); aquí se resume lo que entra en el modelo de estado.
+El estado $\mathbf{x} = (\theta, s_X, s_Y)$ son las posiciones de los ejes, pero lo que interesa controlar es la posición de la garra $\mathbf{y} = \mathbf{p} = (X, Y, Z)$. La relación entre los dos es la \textbf{cinemática directa} $\mathbf{p} = f(\mathbf{x})$, no lineal porque el carro Y mueve el brazo a través de un mecanismo de bielas. Esta sección desarrolla el modelo completo: el mecanismo, la directa, la inversa, el jacobiano que da la matriz $C$ y su verificación numérica. Todas las cotas salen del modelo de Inventor del equipo (17/11/2026) y todos los números de las tablas los calcula el mismo código que usa el gemelo (\codigo{web/js/cinematica.js}), a través de los scripts del anexo~\ref{anx:codigo}.
 
+\subsubsection{Mecanismo y grados de libertad}
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.49\linewidth]{esquema_cinematico.png}\hfill
 \includegraphics[width=0.49\linewidth]{posturas_mecanismo.png}
-\caption{Esquema cinemático en el plano $r$--$z$ (izquierda) y posturas del mecanismo para tres valores de $s_Y$ (derecha).}
+\caption{Esquema cinemático en el plano $r$--$z$ con los pivotes $A$, $A'$, $B$, $C$, $E$, $E'$ (izquierda) y posturas del mecanismo para tres valores de $s_Y$ (derecha).}
+\label{fig:esquema_l4}
+\end{figure}
+En el plano del brazo intervienen siete eslabones:
+\begin{enumerate}
+\item base giratoria con la columna y el bloque 2;
+\item bastidor (placas y guías), que se desliza sobre el bloque 2 con el carro X;
+\item bloque 1 con la escuadra 6, que se desliza en el bastidor con el carro Y;
+\item biela 12, entre $C$ (escuadra 6) y $B$;
+\item balancín 9+8 (brazo y escuadra), que gira en $A$;
+\item varilla 13, entre $A'$ y $E'$;
+\item pinza, que gira en $E$.
+\end{enumerate}
+Hay ocho pares de un grado de libertad: dos prismáticos ($s_X$ entre 1 y 2; $s_Y$ entre 2 y 3) y seis revolutas ($C$, $B$, $A$, $E$, $A'$, $E'$). Por Grübler--Kutzbach en el plano:
+\[
+M = 3(n - 1) - 2j_1 = 3(7-1) - 2\cdot 8 = 2 .
+\]
+Las dos coordenadas independientes son $s_X$ y $s_Y$. Con el giro de la base ($\theta$) y la garra ON/OFF el equipo tiene los 4~GDL de su nombre; la garra no cambia la posición del punto de trabajo (TCP). El cuadrilátero de la varilla 13 no agrega movilidad: fija la inclinación $\gamma$ de la pinza en función de $\varphi$.
+
+\subsubsection{Parámetros geométricos}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Símbolo} & \textbf{Descripción} & \textbf{Valor} & \textbf{Origen}\\
+\midrule
+$L_{12}$ & biela 12 entre pivotes $C$--$B$ & 230 mm & Inventor\\
+$a$ & balancín, distancia $A$--$B$ & 134,1 mm & Inventor\\
+$\beta$ & ángulo entre $A$--$B$ y el brazo $A$--$E$ & 50,2° & Inventor\\
+$L_9$ & brazo 9 entre pivotes $A$--$E$ & 300 mm & Inventor\\
+$L_{14}$, $L_{14E}$ & postes $A$--$A'$ y $E$--$E'$ & 56 mm; 63,5 mm & Inventor\\
+$L_{13}$ & varilla 13 entre $A'$--$E'$ & 295 mm & Inventor\\
+$d_g$, $h_g$ & TCP respecto del pivote $E$ (pinza horizontal) & 120,8 mm; 0 mm & Inventor\\
+$u_{50}$ & placa 5 con $s_X = 0$, desde el eje de giro & 53,55 mm & derivado\\
+$u_A$, $h_A$ & pivote $A$ desde la placa 5; altura sobre la mesa & 23,5 mm; 270,9 mm & Inventor / derivado\\
+$c_{u0}$, $c_h$ & pivote $C$ respecto de $A$ con el bloque 1 en su tope trasero & $-273{,}5$ mm; 109,4 mm & derivado\\
+$S_Y$ & carrera libre del bloque 1 menos holguras ($202 - 2\cdot2$) & 198 mm & derivado\\
+$s_X$, $s_Y$ & recorridos útiles de los carros & 0--170 mm & dato del equipo\\
+\bottomrule
+\end{tabular}
+\caption{Parámetros del modelo cinemático (\codigo{web/js/cinematica.js}, objeto \codigo{PARAMETROS}).}
+\label{tab:parametros_l4}
+\end{table}
+
+\subsubsection{Cinemática directa}
+El origen está en el eje de giro, a nivel de la mesa, con $X$ hacia el sensor inductivo ($\theta = 0$) y $Z$ hacia arriba. En el plano del brazo se usan coordenadas $(u, h)$: $u$ horizontal desde el eje de giro y $h$ altura sobre la mesa.
+
+\paragraph{Paso 1: posición de los pivotes en el bastidor.} Con $A$ como origen local,
+\[
+\mathbf{C}-\mathbf{A} = \begin{bmatrix} g + c_{u0}\\ c_h\end{bmatrix},\qquad
+\mathbf{B}-\mathbf{A} = a\begin{bmatrix}\cos\psi\\ \sin\psi\end{bmatrix},\qquad g = S_Y - s_Y .
+\]
+$g$ es cuánto se alejó el bloque 1 de su tope trasero. $s_Y$ se mide desde el final inferior, que es el homing: al crecer $s_Y$ el bloque 1 retrocede y el brazo sube. $\mathbf{C}-\mathbf{A}$ \textbf{no depende de} $s_X$, porque el bloque 1 y el pivote $A$ viajan juntos con el bastidor.
+
+\paragraph{Paso 2: cierre del lazo $A$--$B$--$C$.} La biela es rígida: $|\mathbf{B}-\mathbf{C}| = L_{12}$. En el triángulo $ABC$ se conocen los tres lados ($a$, $L_{12}$ y $d = |\mathbf{C}-\mathbf{A}|$); la ley de cosenos da el ángulo $\alpha$ en $A$ y con él el ángulo de $A$--$B$:
+\[
+d = \sqrt{(g+c_{u0})^2 + c_h^2},\qquad \cos\alpha = \frac{a^2 + d^2 - L_{12}^2}{2ad},\qquad
+\psi = \operatorname{atan2}(c_h,\, g + c_{u0}) - \alpha .
+\]
+El signo menos elige la \emph{rama de montaje} real, con $B$ por debajo de la recta $A$--$C$. El lazo cierra solo si $|a-L_{12}| \le d \le a+L_{12}$, es decir $96 \le d \le 364$~mm; en todo el recorrido $d$ va de 133 a 269~mm, así que siempre cierra.
+
+\paragraph{Paso 3: ángulo del brazo.} La escuadra 8 está fija al brazo con el ángulo $\beta$: $\varphi = \psi - \beta$.
+
+\paragraph{Paso 4: inclinación de la pinza.} $A'$ está fijo a $L_{14}$ sobre $A$; $E'$ está en la pinza, en $\mathbf{v} = (u_{E2}, L_{14E}) = (0{,}5;\ 63{,}5)$~mm desde $E$ con la pinza horizontal. La varilla exige $|\mathbf{E} + R(\gamma)\mathbf{v} - \mathbf{A}'| = L_{13}$. Con $\mathbf{w} = \mathbf{A}' - \mathbf{E} = (-L_9\cos\varphi,\ L_{14} - L_9\sin\varphi)$:
+\[
+\gamma = \operatorname{atan2}(w_h, w_u) - \operatorname{atan2}(v_h, v_u) - \arccos\frac{|\mathbf{v}|^2 + |\mathbf{w}|^2 - L_{13}^2}{2|\mathbf{v}||\mathbf{w}|} .
+\]
+Si los postes y la varilla fueran iguales ($L_{14} = L_{14E}$, $L_{13} = L_9$) el cuadrilátero sería un paralelogramo y $\gamma = 0$; con las cotas reales $\gamma$ va de 0,2° a 13,3°.
+
+\paragraph{Paso 5: posición de la garra.} El TCP está en $(d_g, -h_g)$ del marco de la pinza, girado $\gamma$:
+\begin{align*}
+r &= u_{50} + s_X + u_A + L_9\cos\varphi + d_g\cos\gamma + h_g\sin\gamma,\\
+z &= h_A + L_9\sin\varphi + d_g\sin\gamma - h_g\cos\gamma,\\
+X &= r\cos\theta,\qquad Y = r\sin\theta,\qquad Z = z .
+\end{align*}
+El carro X aparece \emph{solo} en $r$: es una traslación radial pura. El carro Y entra a través de $\varphi(s_Y)$ y mueve la garra sobre un arco de radio $L_9$, cambiando a la vez $r$ y $z$.
+
+\paragraph{Ejemplo numérico en el punto de operación.} La tabla~\ref{tab:fk_pasos} sigue los cinco pasos en $q_0 = (0°, 85, 85)$, el centro del espacio de trabajo, que es donde se linealiza la salida.
+\input{desarrollo_cinematica_lab04_fk}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{phi_vs_carro_y.png}
+\caption{Ángulo del brazo $\varphi(s_Y)$ y su derivada $\varphi'$: $\varphi$ va de $-44{,}5°$ ($s_Y = 0$, homing, brazo abajo) a $47{,}0°$ ($s_Y = 170$~mm), con unos 0,54~°/mm en promedio.}
 \end{figure}
 
-\paragraph{Grados de libertad.} En el plano del brazo hay 7 eslabones y 8 pares de un grado de libertad (2 prismáticos y 6 revolutas). Por Grübler--Kutzbach, $M = 3(7-1) - 2\cdot 8 = 2$: las coordenadas independientes son $s_X$ y $s_Y$. Con el giro de la base y la garra ON/OFF se completan los 4 GDL.
-
-\paragraph{Cinemática directa.} Con $g = 198 - s_Y$ (distancia del bloque 1 a su tope), el cierre del triángulo $A$--$B$--$C$ por la ley de cosenos da el ángulo del brazo:
+\subsubsection{Cinemática inversa}
+Dado un objetivo $(X, Y, Z)$ de la garra:
+\begin{enumerate}
+\item \textbf{Base.} $r = \sqrt{X^2+Y^2}$ y $\theta = \operatorname{atan2}(Y,X) + k\cdot 360°$, $k\in\{-1,0,1\}$. Se conservan los $\theta$ dentro de $\pm175°$ y se elige el más cercano a la posición actual, para que la base no dé una vuelta innecesaria. Si $r \approx 0$ el objetivo está sobre el eje de giro y se rechaza.
+\item \textbf{Ángulo del brazo.} La ecuación de $z$ depende de $\varphi$ también a través de $\gamma(\varphi)$, así que no hay fórmula cerrada. Se busca $\varphi$ con $z(\varphi) = Z$ por bisección: se divide cada rama ($\varphi_1 \in [-90°, 90°]$, brazo hacia adelante; $\varphi_2 \in [90°, 270°]$, hacia atrás) en 90 intervalos, se toma cada intervalo donde $z(\varphi) - Z$ cambia de signo y se lo reduce con 60 bisecciones (el intervalo queda por debajo de la precisión de la aritmética de doble precisión). Sin raíz, la altura es inalcanzable.
+\item \textbf{Carro X.} Despejando de la ecuación de $r$: $s_X = r - d_g\cos\gamma - h_g\sin\gamma - L_9\cos\varphi - u_{50} - u_A$.
+\item \textbf{Carro Y.} Con $\psi = \varphi + \beta$ queda fijo $B$. El pivote $C$ está a la altura fija $c_h$ y a $L_{12}$ de $B$:
 \[
-d = \sqrt{(g + c_{u0})^2 + c_h^2},\quad
-\psi = \operatorname{atan2}(c_h,\, g + c_{u0}) - \arccos\frac{a^2 + d^2 - L_{12}^2}{2ad},\quad
-\varphi = \psi - \beta ,
+g = a\cos\psi \pm \sqrt{L_{12}^2 - (c_h - a\sin\psi)^2} - c_{u0},\qquad s_Y = S_Y - g .
 \]
-y la posición de la garra, con $\gamma(\varphi)$ la inclinación de la pinza que impone la varilla 13:
-\[
-r = u_{50} + s_X + u_A + L_9\cos\varphi + d_g\cos\gamma,\qquad
-z = h_A + L_9\sin\varphi + d_g\sin\gamma,\qquad
-X = r\cos\theta,\ Y = r\sin\theta,\ Z = z .
-\]
-El carro X solo traslada en $r$; el carro Y mueve la garra sobre un arco de radio $L_9 = 300$~mm, cambiando a la vez $r$ y $z$. Con las cotas del modelo de Inventor, $\varphi$ va de $-44{,}5°$ ($s_Y = 0$) a $47{,}0°$ ($s_Y = 170$~mm), $r$ de 399 a 667~mm y $z$ de 61 a 518~mm.
-
-\paragraph{Cinemática inversa.} Dado $(X, Y, Z)$: $\theta = \operatorname{atan2}(Y, X)$ (se elige la vuelta más cercana a la posición actual dentro de $\pm175°$); $\varphi$ se obtiene por bisección de $z(\varphi) = Z$ (no hay fórmula cerrada por $\gamma(\varphi)$); luego $s_X = r - d_g\cos\gamma - L_9\cos\varphi - u_{50} - u_A$ y, con $\psi = \varphi + \beta$, $s_Y = 198 - \big(a\cos\psi \pm \sqrt{L_{12}^2 - (c_h - a\sin\psi)^2} - c_{u0}\big)$. De las combinaciones posibles se acepta la que reproduce la rama de montaje real, respeta los recorridos de 0 a 170~mm y no choca con la mesa; en este mecanismo la solución resulta única para cada $\theta$. La tabla~\ref{tab:fk_ik} comprueba la ida y vuelta con el mismo código que usan la página y el gemelo.
-
+Si el radicando es negativo, la biela no alcanza.
+\item \textbf{Selección.} De las hasta $3\times2\times2$ combinaciones ($\theta$, rama de $\varphi$ y signo $\pm$) vale la que reproduce la rama de montaje (se recalcula $\psi$ con la directa y debe coincidir), cumple $0 \le s_X, s_Y \le 170$~mm y $\theta$ en rango, y no choca con la mesa (la pinza y el TCP quedan sobre $z = 0$). La rama $\varphi_2$ nunca cumple la primera condición en este mecanismo, así que la solución es única para cada $\theta$. Si ninguna vale, la función devuelve el motivo (por ejemplo, «carro X fuera de recorrido»).
+\end{enumerate}
+La tabla~\ref{tab:ik_pasos} aplica estos pasos a la posición calculada en la tabla~\ref{tab:fk_pasos}: de las dos soluciones de $g$, una da $s_Y = -374{,}9$~mm (fuera de recorrido y de la rama de montaje) y la otra recupera exactamente $s_Y = 85$~mm.
+\input{desarrollo_cinematica_lab04_ik}
+La tabla~\ref{tab:fk_ik} repite la ida y vuelta en seis posturas repartidas por todo el espacio de trabajo, incluidas dos con la base girada.
 \input{tabla_cinematica_lab04}
 
-\paragraph{Linealización: matriz $C$.} Alrededor de un punto de operación $q_0$, $\Delta\mathbf{p} = J(q_0)\,\Delta\mathbf{x}$ con el jacobiano
+\subsubsection{Jacobiano y matriz $C$}
+\paragraph{Derivada del carro Y al brazo.} Se escribe el cierre de la biela como $f(\psi, g) = |a\,\mathbf{e}(\psi) - (\mathbf{C}-\mathbf{A})|^2 - L_{12}^2 = 0$, con $\mathbf{e} = (\cos\psi, \sin\psi)$ y $\mathbf{e}_\perp = (-\sin\psi, \cos\psi)$. Derivando implícitamente:
+\[
+\frac{\partial f}{\partial \psi} = 2a\,(\mathbf{B}-\mathbf{C})\cdot\mathbf{e}_\perp,\qquad
+\frac{\partial f}{\partial g} = -2\,(B-C)_u,\qquad
+\frac{d\psi}{dg} = -\frac{\partial f/\partial g}{\partial f/\partial\psi} .
+\]
+Como $g = S_Y - s_Y$ y $\varphi = \psi - \beta$:
+\[
+\varphi' \equiv \frac{d\varphi}{ds_Y} = -\frac{d\psi}{dg} = -\frac{(B-C)_u}{a\,(\mathbf{B}-\mathbf{C})\cdot\mathbf{e}_\perp} .
+\]
+\paragraph{Derivada de la pinza.} Del mismo modo, derivando el cierre de la varilla 13 respecto de $\varphi$ se obtiene $\gamma' = d\gamma/d\varphi$. Entonces
+\[
+\rho = \frac{\partial r}{\partial\varphi} = -L_9\sin\varphi + (-d_g\sin\gamma + h_g\cos\gamma)\,\gamma',\qquad
+\zeta = \frac{\partial z}{\partial\varphi} = L_9\cos\varphi + (d_g\cos\gamma + h_g\sin\gamma)\,\gamma' .
+\]
+\paragraph{Jacobiano.} Con la regla de la cadena sobre $X = r\cos\theta$, $Y = r\sin\theta$, $Z = z$:
 \[
 J = \frac{\partial(X,Y,Z)}{\partial(\theta, s_X, s_Y)} =
 \begin{bmatrix}
@@ -147,24 +261,77 @@ J = \frac{\partial(X,Y,Z)}{\partial(\theta, s_X, s_Y)} =
  r\cos\theta & \sin\theta & \sin\theta\, \rho\,\varphi'\\
  0 & 0 & \zeta\,\varphi'
 \end{bmatrix},\qquad
-\rho = \frac{\partial r}{\partial\varphi},\ \zeta = \frac{\partial z}{\partial\varphi},\ \varphi' = \frac{d\varphi}{ds_Y}.
+\det J = -r\,\zeta\,\varphi' .
 \]
-En el centro del espacio de trabajo $q_0 = (0°, 85, 85)$ ($\theta$ en radianes):
+El código evalúa $J$ por diferencias centradas ($h = 10^{-4}$) para no repetir las derivadas de los dos lazos; la tabla~\ref{tab:jac_pasos} muestra que las expresiones analíticas dan los mismos valores.
+\input{desarrollo_cinematica_lab04_jac}
+
+\paragraph{Matriz $C$.} En $q_0 = (0°, 85, 85)$, con $\theta$ en radianes:
 \[
 C = J(q_0) = \begin{bmatrix} 0 & 1 & -0{,}412\\ 578{,}8 & 0 & 0\\ 0 & 0 & 2{,}760\end{bmatrix}, \qquad D = 0,\qquad |\det C| = 1597~\text{mm}^2/\text{rad}.
 \]
-Cada columna tiene lectura física: la base mueve la garra de costado ($\partial Y/\partial\theta = r$), el carro X la lleva hacia adelante 1~mm por mm, y el carro Y la sube 2,76~mm por mm y de paso la retrae 0,41~mm.
+Cada columna tiene lectura física: la base mueve la garra de costado ($\partial Y/\partial\theta = r = 578{,}8$~mm/rad); el carro X la adelanta 1~mm por mm (traslación pura); el carro Y la sube 2,76~mm por mm y de paso la retrae 0,41~mm, porque el brazo está inclinado 8,6° hacia arriba ($\rho < 0$).
 
-\paragraph{Singularidades.} Recorriendo todo el rango de carreras (1225 puntos), $|\det J|$ queda entre 707 y 2151~mm$^2$/rad y el ángulo de transmisión de la biela 12 entre 30° y 91°: \textbf{no hay singularidades dentro del recorrido}, así que $C$ es invertible en cualquier punto de operación y la salida es observable desde el estado.
+\paragraph{Singularidades.} $\det J = 0$ cuando:
+\begin{itemize}
+\item $r = 0$: el TCP sobre el eje de giro. Imposible, porque $r \ge 399$~mm.
+\item $\zeta = 0$: la garra no cambia de altura con el brazo. No ocurre, porque $\varphi \in [-44{,}5°, 47{,}0°]$ y $\gamma$ es pequeño.
+\item $\varphi' = 0$: la biela 12 vertical, el carro Y no mueve el brazo.
+\item $\varphi' \to \infty$: punto muerto, con la biela alineada con $A$--$B$.
+\end{itemize}
+Recorriendo todo el rango de carreras (1225 puntos con \codigo{cinematica\_salida.py} y 3721 con \codigo{pruebas\_cinematica.js}), $|\det J|$ queda entre 707 y 2151~mm$^2$/rad y el ángulo de transmisión de la biela 12 entre 30° y 91°: \textbf{no hay singularidades dentro del recorrido}, así que $C$ es invertible en cualquier punto de operación y la salida se puede reconstruir desde el estado.
 
-\paragraph{Validez del modelo lineal.} La figura~\ref{fig:lineal} y la tabla~\ref{tab:error_lineal} comparan la salida linealizada con la directa no lineal. En $s_X$ el modelo es exacto (traslación pura). En $s_Y$ y $\theta$ el error crece rápido: menos de 1~mm solo en $\pm 7$~mm de $s_Y$ y $\pm 2°$ de base. Por eso el gemelo y la página usan la cinemática no lineal completa, y $C = J(q_0)$ sirve para el análisis local (controlabilidad, observabilidad, diseño en el Laboratorio 6); un control en coordenadas de la garra tendría que recalcular $J$ en cada punto.
+\subsubsection{Relación motor $\rightarrow$ articulación}
+El estado está en unidades físicas; el PLC trabaja en pulsos. Con 1000 pulsos por vuelta en los drivers (micropasos leídos en los DIP):
+\[
+\Delta s = \frac{p}{N_{rev}}\,N_p = \frac{5~\text{mm}}{1000}\,N_p = 0{,}005~\text{mm/pulso}\ (\text{SUPUESTO: husillo de 5 mm}),\qquad
+\Delta\theta = \frac{N_p}{190{,}3~\text{pulsos/°}}\ (\text{medido}).
+\]
+La resolución de la base se midió con transportador el 26/10/2026. \codigo{cinematica.js} todavía trae una reducción de base supuesta de 5:1 (0,072~°/pulso, la «resolución» que imprime su prueba); ese valor está marcado como SUPUESTO en el código y no se usa en el modelo de estado, que toma la calibración medida. La conversión de la cinemática no cambia: solo afecta cuántos pulsos se mandan a la base.
 
+\subsubsection{Espacio de trabajo}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.56\linewidth]{espacio_trabajo_rz.png}\hfill
+\includegraphics[width=0.42\linewidth]{espacio_trabajo_superior.png}
+\caption{Espacio de trabajo del TCP: corte $r$--$z$ (imagen del rectángulo de carreras $[0,170]\times[0,170]$) y vista superior.}
+\end{figure}
+Los bordes $s_Y$ = constante son segmentos horizontales (solo $s_X$ cambia $r$); los bordes $s_X$ = constante son casi arcos de radio $L_9 = 300$~mm (no exactos porque la pinza se inclina). El TCP alcanza $r \in [399, 667]$~mm y $z \in [61, 518]$~mm, unos 457~mm de recorrido vertical; en planta es una corona de $\pm175°$.
+
+\subsubsection{Validez del modelo lineal}
+La figura~\ref{fig:lineal} y la tabla~\ref{tab:error_lineal} comparan la salida linealizada $\mathbf{p} \approx \mathbf{p}_0 + C(\mathbf{x} - \mathbf{x}_0)$ con la directa no lineal, moviendo una variable de estado por vez. En $s_X$ el modelo es exacto (traslación pura). En $s_Y$ y $\theta$ el error crece rápido: menos de 1~mm solo en $\pm 7$~mm de $s_Y$ y $\pm 2°$ de base. Por eso el gemelo y la página usan la cinemática no lineal completa, y $C = J(q_0)$ sirve para el análisis local (controlabilidad, observabilidad, diseño en el Laboratorio 6); un control en coordenadas de la garra tendría que recalcular $J$ en cada punto.
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{../../../../laboratorios/lab04_identificacion_y_ddl/datos/linealizacion_salida.png}
 \caption{Salida linealizada (trazos) frente a la cinemática directa (continuo), moviendo un eje por vez desde $q_0$; en rojo, el error. Generada por \codigo{cinematica\_salida.py}.}
 \label{fig:lineal}
 \end{figure}
+\input{tabla_error_lineal_lab04}
+
+\subsubsection{Implementación y verificación computacional}
+La cinemática está programada una sola vez, en \codigo{web/js/cinematica.js} (JavaScript, 384 líneas), y la usan la página, la app del gemelo y los scripts de Python y MATLAB (estos últimos leen \codigo{parametros.json}, que la misma prueba exporta). Sus funciones son:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{3.2cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Función} & \textbf{Qué hace (pasos de esta sección)}\\
+\midrule
+\codigo{derivar} & cotas derivadas: $u_{50}$, $h_A$, $c_{u0}$, $c_h$, carrera libre\\
+\codigo{psiDe}, \codigo{gammaDe} & cierre del lazo $A$--$B$--$C$ (paso 2) y de la varilla 13 (paso 4)\\
+\codigo{directa} & pasos 1 a 5; devuelve $\varphi$, $\psi$, $\gamma$, $r$, $z$, $X$, $Y$, $Z$ y los pivotes\\
+\codigo{inversa} & base, bisección de $\varphi$, $s_X$, las dos soluciones de $g$ y la selección\\
+\codigo{jacobiano} & $J$ por diferencias centradas, $\det J$, $\varphi'$ y ángulo de transmisión\\
+\codigo{limites}, \codigo{colision} & recorridos de 0 a 170~mm, $\pm175°$ y choque con la mesa\\
+\codigo{aPulsos}, \codigo{dePulsos} & conversión entre unidades físicas y pulsos del PLC\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Se verificó con tres programas, cuyo código completo está en el anexo~\ref{anx:codigo}:
+\begin{enumerate}
+\item \codigo{modelo-3d/cinematica/pruebas\_cinematica.js}: directa $\rightarrow$ inversa $\rightarrow$ directa en una grilla de $21\times21$ carreras y 5 ángulos de base (2205 puntos), el jacobiano frente a diferencias finitas independientes y los rangos. Su salida completa:
+\lstinputlisting[style=salida]{../../../../modelo-3d/cinematica/salida_pruebas_cinematica.txt}
+\item \codigo{desarrollo\_cinematica.py}: los pasos de las tablas~\ref{tab:fk_pasos}, \ref{tab:ik_pasos} y~\ref{tab:jac_pasos}, recalculados en Python con los parámetros que exporta el código del gemelo; comprueba que su $r$, $z$ y $\varphi$ coinciden con \codigo{directa} hasta $10^{-9}$.
+\item \codigo{cinematica\_salida.py}: la ida y vuelta de la tabla~\ref{tab:fk_ik}, $C = J(q_0)$, el barrido de singularidades y el error de la linealización.
+\end{enumerate}
 
 \subsection{Función de transferencia}
 Cada eje es un integrador puro:
@@ -172,6 +339,28 @@ Cada eje es un integrador puro:
 \frac{\Theta(s)}{F_0(s)} = \frac{9{,}17\cdot10^{-5}}{s}~\frac{\text{rad}}{\text{Hz}}, \qquad \frac{S_X(s)}{F_1(s)} = \frac{0{,}005}{s}~\frac{\text{mm}}{\text{Hz}} .
 \]
 No tiene la forma $Ke^{-t_ds}/(\tau s + 1)$ de la guía porque no hay polo estable: la dinámica de primer orden del conjunto motor--carro (si existe, de milisegundos) solo se podría ver con un sensor continuo.
+
+\subsection{Cálculo de las matrices: a mano, en Python y en MATLAB}
+\paragraph{A mano.} Las constantes de $B$ salen de las resoluciones de la sección anterior:
+\[
+b_\theta = \frac{1}{k_\theta} = \frac{1}{190{,}3~\tfrac{\text{pulsos}}{°}\cdot\tfrac{180°}{\pi~\text{rad}}} = \frac{1}{10\,903~\text{pulsos/rad}} = 9{,}1715\cdot10^{-5}~\frac{\text{rad}}{\text{pulso}},\qquad
+b_{XY} = \frac{1}{k_{XY}} = \frac{1}{200~\text{pulsos/mm}} = 0{,}005~\frac{\text{mm}}{\text{pulso}} .
+\]
+Como la entrada es una frecuencia (pulsos/s), $b$ queda en rad/s por Hz o mm/s por Hz. Con los relés en cada estado posible:
+\[
+B(1,0) = \begin{bmatrix} b_\theta & 0\\ 0 & b_{XY}\\ 0 & 0\end{bmatrix},\quad
+B(0,1) = \begin{bmatrix} b_\theta & 0\\ 0 & 0\\ 0 & b_{XY}\end{bmatrix},\quad
+B(1,1) = \begin{bmatrix} b_\theta & 0\\ 0 & b_{XY}\\ 0 & b_{XY}\end{bmatrix},\quad
+B(0,0) = \begin{bmatrix} b_\theta & 0\\ 0 & 0\\ 0 & 0\end{bmatrix}.
+\]
+$A = 0_{3\times3}$ (sin pulsos nada se mueve) y $D = 0_{3\times2}$ (la frecuencia no aparece instantáneamente en la posición). $C = J(q_0)$ es la de la sección anterior.
+
+\paragraph{En Python.} \codigo{laboratorios/lab05\_gemelo\_y\_triggers/espacio\_estados\_brazo.py} (NumPy y SciPy, anexo~\ref{anx:codigo}) arma las mismas matrices, calcula los rangos de controlabilidad y observabilidad, discretiza con \codigo{scipy.signal.cont2discrete(\ldots, method='zoh')} y escribe las funciones de transferencia por eje. Su salida, sin editar:
+\lstinputlisting[style=salida]{../../../../laboratorios/lab05_gemelo_y_triggers/salida_espacio_estados.txt}
+
+\paragraph{En MATLAB.} \codigo{espacio\_estados\_brazo.m} hace lo mismo con el Control System Toolbox (\codigo{ss}, \codigo{ctrb}, \codigo{obsv}, \codigo{c2d}, \codigo{tf}). Se ejecutó en MATLAB Online R2026b el 04/12/2026 con la cuenta del equipo: los archivos se bajaron del repositorio con \codigo{websave} desde GitHub, se corrió el script con \codigo{diary} activo y se descargó el registro. Las dos herramientas dan los mismos rangos y las mismas matrices discretas ($2{,}293\cdot10^{-6}$ para la base y $1{,}25\cdot10^{-4}$ para los carros con $T_s = 25$~ms). Registro de MATLAB:
+\lstinputlisting[style=salida, lastline=21]{../../../../laboratorios/lab05_gemelo_y_triggers/matlab/salida_espacio_estados_MATLAB.txt}
+\noindent El resto del registro (funciones de transferencia continuas y $G(z)$ de un carro) está en \codigo{matlab/salida\_espacio\_estados\_MATLAB.txt}.
 
 \subsection{Ecuaciones de torque e inercia de las articulaciones}
 La guía pone como ejemplo las ecuaciones de torque e inercia de las articulaciones. Para el brazo quedan así, con parámetros simbólicos (no se midieron).
@@ -290,5 +479,34 @@ Matrices del espacio de estados & \cumple & sección 4 ($A$, $B(\kappa)$ y $C = 
 \item La salida del modelo es la cinemática directa del brazo. Linealizada en el centro del espacio de trabajo da $C = J(q_0)$, invertible en todo el recorrido (sin singularidades, $|\det J| \ge 707$~mm$^2$/rad). Solo es exacta para el carro X; para Y y la base el gemelo debe usar la directa no lineal.
 \item El esquema físico de la base está completo, con integridad referencial explícita, y se ejecutó sin errores en PostgreSQL 16.2; queda repetirlo en la PC del laboratorio.
 \end{enumerate}
+
+\appendix
+\section{Código fuente}\label{anx:codigo}
+Todo el código está en el repositorio del equipo; aquí se reproduce sin cambios lo que produce los resultados de este informe. Las rutas son relativas a \codigo{semestres/2026\_II/} salvo \codigo{web/js/}, que está en la raíz del repositorio.
+
+\subsection{Cinemática del gemelo: \codigo{web/js/cinematica.js} (líneas 124 a 290)}
+Derivados, cierres de los lazos, directa, límites, colisión, inversa y jacobiano. Las líneas 1 a 123 son la tabla de parámetros (tabla~\ref{tab:parametros_l4}) y las siguientes a la 290, la conversión a pulsos y el espacio de trabajo.
+\lstinputlisting[style=js, firstline=124, lastline=290, firstnumber=124]{../../../../../../web/js/cinematica.js}
+
+\subsection{Pruebas de la cinemática: \codigo{modelo-3d/cinematica/pruebas\_cinematica.js}}
+\lstinputlisting[style=js]{../../../../modelo-3d/cinematica/pruebas_cinematica.js}
+
+\subsection{Desarrollo numérico paso a paso: \codigo{laboratorios/lab04\_identificacion\_y\_ddl/desarrollo\_cinematica.py}}
+\lstinputlisting[style=py]{../../../../laboratorios/lab04_identificacion_y_ddl/desarrollo_cinematica.py}
+
+\subsection{Ecuación de salida y linealización: \codigo{laboratorios/lab04\_identificacion\_y\_ddl/cinematica\_salida.py}}
+\lstinputlisting[style=py]{../../../../laboratorios/lab04_identificacion_y_ddl/cinematica_salida.py}
+
+\subsection{Matrices del espacio de estados (Python): \codigo{laboratorios/lab05\_gemelo\_y\_triggers/espacio\_estados\_brazo.py}}
+\lstinputlisting[style=py]{../../../../laboratorios/lab05_gemelo_y_triggers/espacio_estados_brazo.py}
+
+\subsection{Matrices del espacio de estados (MATLAB): \codigo{laboratorios/lab05\_gemelo\_y\_triggers/espacio\_estados\_brazo.m}}
+\lstinputlisting[style=mat]{../../../../laboratorios/lab05_gemelo_y_triggers/espacio_estados_brazo.m}
+
+\subsection{Análisis del ensayo escalón: \codigo{prueba\_escalon.py} (funciones \codigo{leer} y \codigo{analizar})}
+\lstinputlisting[style=py, firstline=118, lastline=166, firstnumber=118]{../../../../laboratorios/lab04_identificacion_y_ddl/prueba_escalon.py}
+
+\subsection{Movimientos reales del 28/11: \codigo{laboratorios/lab04\_identificacion\_y\_ddl/analisis\_planta.py}}
+\lstinputlisting[style=py]{../../../../laboratorios/lab04_identificacion_y_ddl/analisis_planta.py}
 
 \end{document}

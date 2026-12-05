@@ -69,7 +69,41 @@ Con un recorrido de 170~mm, el error máximo de 1,35~mm equivale a un ajuste del
 \subsection{Modelo de Simulink e índice de fidelidad}
 \paragraph{Simulink.} \codigo{crear\_gemelo\_simulink.m} construye por comandos el modelo \codigo{gemelo\_brazo.slx}: un bloque \emph{From Workspace} con las frecuencias del ensayo escalón (laboratorio 4), el bloque \emph{State-Space} continuo y el \emph{Discrete State-Space} con $G = I$, $H = T_sB$ y $T_s = 25$~ms, y los compara con la posición que informa el PLC. El modelo se genera al ejecutar el script en MATLAB; se ejecutó en MATLAB Online el 04/12/2026 (párrafo siguiente).
 
-\paragraph{Ejecución en MATLAB (04/12/2026).} El script se ejecutó en MATLAB Online R2026b con Simulink y generó \codigo{gemelo\_brazo.slx}, versionado en la carpeta del laboratorio. La primera ejecución mostró dos detalles del script, que se escribió sin MATLAB, y se corrigieron: el bloque \emph{From Workspace} ahora mantiene el último valor al terminar los datos (\emph{Holding final value}), y cada salida se compara con su propio eje de tiempo, porque la discreta se registra cada 25~ms.
+\paragraph{Construcción del modelo, bloque por bloque.} El modelo no se dibujó a mano: \codigo{crear\_gemelo\_simulink.m} (anexo~\ref{anx:codigo5}) lo arma con \codigo{new\_system}, \codigo{add\_block}, \codigo{add\_line} y \codigo{set\_param}, para que cualquiera lo regenere igual. Los parámetros salen del Laboratorio 4:
+\[
+b_\theta = \frac{1}{190{,}3\cdot180/\pi} = 9{,}1715\cdot10^{-5}~\tfrac{\text{rad}}{\text{pulso}},\quad
+b_{XY} = \frac{1}{200} = 0{,}005~\tfrac{\text{mm}}{\text{pulso}},\quad
+B = \operatorname{diag}(b_\theta, b_{XY}, b_{XY}),\quad G = I,\quad H = T_sB .
+\]
+En el modelo de Simulink la entrada ya trae el estado de los relés, $\mathbf{u} = (f_0,\ \kappa_1 f_1,\ \kappa_2 f_1)$, así $B$ es diagonal y el bloque es lineal e invariante; la conmutación queda en cómo se arma la entrada.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{3.4cm} >{\raggedright}p{4.6cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Bloque} & \textbf{Parámetros} & \textbf{Función}\\
+\midrule
+From Workspace «Frecuencias» & \codigo{entrada} = [t, u1, u2, u3]; sin interpolar; mantiene el último valor & entrega las frecuencias del ensayo, retenidas entre lecturas\\
+State-Space «Brazo continuo» & $A = 0$, $B = \operatorname{diag}(b)$, $C = I$, $D = 0$, $x_0$ del ensayo & integra la frecuencia: modelo continuo del Laboratorio 4\\
+Discrete State-Space «Brazo discreto (ZOH)» & $G = I$, $H = T_sB$, $T_s = 0{,}025$~s & ecuación de diferencias $x(k+1) = x(k) + T_sB\,u(k)$\\
+To Workspace ×2 & formato \emph{Structure With Time} & guardan cada salida con su propio vector de tiempo\\
+Scope «Posiciones» & 2 entradas & comparación visual continua--discreta\\
+\bottomrule
+\end{tabularx}
+\end{center}
+La entrada se arma desde el CSV del ensayo: $f = f_{ordenada}\cdot\text{bandera de movimiento}$ (el tren solo existe mientras el PLC informa movimiento), en la columna del eje ensayado y con el signo del recorrido; el estado inicial es la posición del primer registro, $x_0 = N_0/200$. El solver es \codigo{ode45} con paso máximo de 10~ms y el tiempo final es el del último registro. Después de simular, el script calcula el índice de ajuste de cada salida contra la posición del PLC y dibuja la comparación.
+
+\paragraph{Procedimiento en MATLAB Online (04/12/2026).} El script se había escrito sin tener MATLAB a mano; se ejecutó en MATLAB Online R2026b (Simulink y Control System Toolbox) con la cuenta del equipo:
+\begin{enumerate}
+\item Se creó la carpeta \codigo{brazo\_fase2} en MATLAB Drive y se bajaron del repositorio, con \codigo{websave} desde GitHub, el script y los cuatro CSV del ensayo.
+\item Se ejecutó \codigo{crear\_gemelo\_simulink} para cada CSV con \codigo{diary} activo, se exportaron el diagrama y la figura de 4000~Hz y se descargaron los resultados.
+\item La primera corrida mostró tres errores del script, que se corrigieron en el repositorio:
+\begin{itemize}
+\item \emph{From Workspace} fallaba cuando la simulación pasaba el último dato $\rightarrow$ se agregó el parámetro\\ \codigo{'OutputAfterFinalValue', 'Holding final value'}.
+\item El índice de ajuste comparaba vectores de distinto largo, porque la salida discreta se registra cada 25~ms y la continua con el paso del solver $\rightarrow$ las salidas se guardan con \codigo{'SaveFormat', 'StructureWithTime'} y cada una se compara contra la medición interpolada en su propio tiempo.
+\item \codigo{interp1(\ldots, 'previous')} devolvía \codigo{NaN} antes del primer registro $\rightarrow$ se limita el tiempo con \codigo{max(tt, t(1))}.
+\end{itemize}
+\item Con las correcciones, el script generó \codigo{gemelo\_brazo.slx} (versionado en la carpeta del laboratorio) y los índices de la tabla siguiente.
+\end{enumerate}
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.62\linewidth]{../../../../laboratorios/lab05_gemelo_y_triggers/matlab/gemelo_brazo_diagrama.png}
@@ -96,20 +130,57 @@ Ensayo & Gemelo continuo & Gemelo discreto (ZOH, $T_s$ = 25~ms)\\
 \aviso{El NRMSE compara Simulink con la posición estimada por conteo PLC en las cuatro corridas del 18/11. Su procedencia física fue confirmada por el equipo; los archivos originales tienen un rótulo discrepante. El ajuste todavía requiere contraste con una medición independiente para certificar fidelidad física.}
 En MATLAB también se ejecutó \codigo{espacio\_estados\_brazo.m} (Control System Toolbox): da los mismos rangos de controlabilidad y observabilidad que la sección siguiente, $G = I$, $H = T_sB$ y $G(z) = 0{,}000125/(z-1)$ para un carro (\codigo{matlab/salida\_espacio\_estados\_MATLAB.txt}).
 
-\paragraph{Equivalente en Python.} \codigo{indice\_fidelidad.py --ensayo} hace la misma simulación (continua y discreta ZOH) y calcula el índice de ajuste NRMSE $= 100\,(1 - \lVert y - \hat y\rVert / \lVert y - \bar y\rVert)$, como \codigo{compare} de MATLAB. Con los cuatro registros del 18/11 da entre 99,5 y 99,9~\% (error máximo 0,5~mm, por la resolución de 25~ms). Igual que el 99,2~\% anterior, compara contra la cuenta de pulsos.
+\paragraph{Equivalente en Python.} \codigo{indice\_fidelidad.py -{}-ensayo} (anexo~\ref{anx:codigo5}) repite la simulación sin Simulink, para que se pueda verificar en cualquier PC:
+\begin{enumerate}
+\item \textbf{Continuo}: integral exacta de la entrada escalonada, $x(t_i) = x_0 + \sum_{j<i} \operatorname{signo}\cdot f_j\,(t_{j+1} - t_j)/200$.
+\item \textbf{Discreto ZOH}: la entrada se muestrea cada $T_s = 25$~ms ($u_k$ = último valor anterior a $kT_s$) y se itera $x_{k+1} = x_k + T_s\,u_k/200$; el resultado se interpola a los tiempos de la medición.
+\item \textbf{Índice}: $\text{NRMSE} = 100\,(1 - \lVert y - \hat y\rVert / \lVert y - \bar y\rVert)$, la misma definición que \codigo{goodnessOfFit}/\codigo{compare} de MATLAB, y el error máximo en mm.
+\end{enumerate}
+Salida con los cuatro registros del 18/11:
+\lstinputlisting[style=salida]{../../../../laboratorios/lab05_gemelo_y_triggers/salida_indice_fidelidad.txt}
+\begin{center}\small
+\begin{tabular}{c cc cc}
+\toprule
+& \multicolumn{2}{c}{Simulink (MATLAB R2026b)} & \multicolumn{2}{c}{Python}\\
+Ensayo & continuo & discreto & continuo & discreto\\
+\midrule
+1000~Hz & 99,83~\% & 99,85~\% & 99,90~\% & 99,90~\%\\
+2000~Hz & 99,74~\% & 99,72~\% & 99,60~\% & 99,50~\%\\
+3000~Hz & 99,60~\% & 99,46~\% & 99,70~\% & 99,67~\%\\
+4000~Hz & 99,39~\% & 99,40~\% & 99,63~\% & 99,58~\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+Las diferencias (de 0,05 a 0,25 puntos) vienen de cómo se trata la medición entre registros: Simulink integra con \codigo{ode45} y compara contra la medición retenida en sus propios pasos; Python integra exacto y compara solo en los instantes medidos. Las dos herramientas quedan por encima del 95~\% en todos los ensayos.
 
-\paragraph{Medición independiente (la que pide la firma).} \codigo{indice\_fidelidad.py --calibre medicion\_calibre.csv} compara la posición de la garra que calcula el gemelo con la medida a mano en 11 poses (distancia horizontal $r$ desde el eje de giro y altura $z$ sobre la mesa) e informa el error máximo y el índice $100\,(1 - e_{rms}/268~\text{mm})$. La plantilla ya tiene las poses y la predicción del gemelo; falta medirlas en la planta.
+\paragraph{Medición independiente (la que pide la firma).} \codigo{indice\_fidelidad.py -{}-calibre medicion\_calibre.csv} compara la posición de la garra que calcula el gemelo con la medida a mano en 11 poses (distancia horizontal $r$ desde el eje de giro y altura $z$ sobre la mesa) e informa el error máximo y el índice $100\,(1 - e_{rms}/268~\text{mm})$. La plantilla ya tiene las poses y la predicción del gemelo; falta medirlas en la planta.
 
 \subsection{Discretización con retención de orden cero}
-Del laboratorio 4, cada eje es un integrador: $G(s) = b/s$, con $b = 9{,}17\cdot10^{-5}$~rad/Hz en la base y $b = 0{,}005$~mm/Hz en los carros. Con ZOH:
+Del Laboratorio 4, cada eje es un integrador: $G(s) = b/s$, con $b = 9{,}1715\cdot10^{-5}$~rad/Hz en la base y $b = 0{,}005$~mm/Hz en los carros.
+
+\paragraph{Función de transferencia discreta, paso a paso.} La fórmula de la guía es $G(z) = (1 - z^{-1})\,\mathcal{Z}\{G(s)/s\}$.
+\begin{enumerate}
+\item $G(s)/s = b/s^2$, la transformada de Laplace de la rampa $b\,t$.
+\item Muestreando la rampa: $b\,t \big|_{t = kT_s} = b\,T_s\,k$, y por tabla $\mathcal{Z}\{k\} = z/(z-1)^2$, así que $\mathcal{Z}\{b/s^2\} = \dfrac{b\,T_s\,z}{(z-1)^2}$.
+\item Multiplicando por $(1 - z^{-1}) = (z-1)/z$:
 \[
-G(z) = (1 - z^{-1})\,\mathcal{Z}\left\{\frac{b}{s^2}\right\} = (1 - z^{-1})\frac{b\,T_s\,z}{(z-1)^2} = \frac{b\,T_s}{z - 1}.
+G(z) = \frac{z-1}{z}\cdot\frac{b\,T_s\,z}{(z-1)^2} = \frac{b\,T_s}{z-1} .
 \]
-En espacio de estados, como $A = 0$: $G = e^{AT_s} = I$ y $H = \int_0^{T_s} e^{A\tau}d\tau\,B = T_s B$, es decir
+\end{enumerate}
+Con $T_s = 25$~ms: $G(z) = 2{,}293\cdot10^{-6}/(z-1)$ para la base y $1{,}25\cdot10^{-4}/(z-1)$ para un carro, que es lo que da \codigo{c2d(G\_carro, 0.025, 'zoh')} en MATLAB (\codigo{0.000125/(z - 1)}). El polo queda en $z = 1$, la imagen exacta del polo continuo en $s = 0$ ($z = e^{sT_s}$).
+
+\paragraph{En espacio de estados.} Las matrices discretas con ZOH son $G = e^{AT_s}$ y $H = \left(\int_0^{T_s} e^{A\tau}d\tau\right)B$. Con $A = 0$ la serie de la exponencial se corta en el primer término:
 \[
-\mathbf{x}(k+1) = \mathbf{x}(k) + T_s\,B(\kappa)\,\mathbf{u}(k),
+e^{AT_s} = I + AT_s + \frac{(AT_s)^2}{2!} + \cdots = I,\qquad
+\int_0^{T_s} e^{A\tau}\,d\tau = \int_0^{T_s} I\,d\tau = T_s I,
 \]
-que es exactamente la ecuación de diferencias que ejecuta el estimador del gemelo: la posición nueva es la anterior más los pulsos del periodo divididos entre los pulsos por unidad.
+y queda
+\[
+\mathbf{x}(k+1) = \mathbf{x}(k) + T_s\,B(\kappa)\,\mathbf{u}(k),\qquad
+H(1,1) = T_s\begin{bmatrix} b_\theta & 0\\ 0 & b_{XY}\\ 0 & b_{XY}\end{bmatrix}
+= \begin{bmatrix} 2{,}293\cdot10^{-6} & 0\\ 0 & 1{,}25\cdot10^{-4}\\ 0 & 1{,}25\cdot10^{-4}\end{bmatrix}\ (T_s = 25~\text{ms}).
+\]
+Con $T_s = 155$~ms los términos son $1{,}42\cdot10^{-5}$ y $7{,}75\cdot10^{-4}$. Python (\codigo{cont2discrete}) y MATLAB (\codigo{c2d}) dan estas mismas matrices (registros en el informe 4, sección 4). Es exactamente la ecuación de diferencias que ejecuta el estimador del gemelo: la posición nueva es la anterior más los pulsos del periodo divididos entre los pulsos por unidad. Como $A = 0$, la discretización es exacta para entradas constantes en cada periodo, que es el caso del PLC (frecuencia fija por paquete).
 
 \subsection{Selección del periodo de muestreo}
 La regla $\tau/10 \le T_s \le \tau/4$ supone un polo con constante de tiempo $\tau$. El modelo identificable del brazo no tiene polo (integrador) y la dinámica mecánica no se pudo medir (laboratorio 4), así que \textbf{no se puede aplicar la regla todavía}. Los límites reales del sistema son:
@@ -148,6 +219,19 @@ sensores reales (finales, inductivo) & -- & salidas binarias: no observable en c
 \bottomrule
 \end{tabular}
 \end{center}
+
+\paragraph{Desarrollo de las matrices.} Con $n = 3$ estados, $M_C = [B\;\;AB\;\;A^2B]$. Como $A = 0$, $AB = A^2B = 0$ y $M_C = [B\;\;0\;\;0]$: su rango es el de $B$. Para cada modo de los relés:
+\[
+M_C(\text{K1}) = \begin{bmatrix} b_\theta & 0 & 0 & 0 & 0 & 0\\ 0 & b_{XY} & 0 & 0 & 0 & 0\\ 0 & 0 & 0 & 0 & 0 & 0\end{bmatrix}
+\Rightarrow \operatorname{rango} = 2,\qquad
+M_C(\text{K1 y K2}) = \begin{bmatrix} b_\theta & 0 & 0 & \cdots\\ 0 & b_{XY} & 0 & \cdots\\ 0 & b_{XY} & 0 & \cdots\end{bmatrix}
+\Rightarrow \operatorname{rango} = 2 .
+\]
+Con K1 la tercera fila es nula (el carro Y no recibe pulsos); con K2, la segunda. Con los dos relés cerrados las filas 2 y 3 son iguales: el subespacio alcanzable es el plano $s_X = s_Y + \text{cte}$, y el modo $s_X - s_Y$ no se puede cambiar. Sin relés solo queda la base (rango 1). Conmutando, los estados alcanzables son el espacio generado por las columnas de $B(1,0)$ y $B(0,1)$ juntas:
+\[
+\operatorname{rango}\,[B(1,0)\ \ B(0,1)] = \operatorname{rango}\begin{bmatrix} b_\theta & 0 & b_\theta & 0\\ 0 & b_{XY} & 0 & 0\\ 0 & 0 & 0 & b_{XY}\end{bmatrix} = 3 .
+\]
+Para la observabilidad, $M_O = [C;\ CA;\ CA^2] = [C;\ 0;\ 0]$ y su rango es el de $C$. Con $C = J(q_0)$, $\det C = -1597~\text{mm}^2/\text{rad} \ne 0$ (informe 4), así que $\operatorname{rango} M_O = 3$: el estado se podría reconstruir si se midiera la posición de la garra. Con los sensores reales (finales de carrera e inductivo) la salida es binaria y no hay $C$ lineal. Los rangos se calcularon también con \codigo{numpy.linalg.matrix\_rank} y con \codigo{rank(ctrb(A,B))} y \codigo{rank(obsv(A,C))} en MATLAB; los registros completos están en el informe 4 (sección 4) y en \codigo{matlab/salida\_espacio\_estados\_MATLAB.txt}.
 
 \paragraph{Interpretación.} Con $A = 0$, $M_C$ se reduce a $[B\;0\;0]$ y su rango es el de $B$. Como X e Y comparten la salida Q0.1, en ningún modo fijo se pueden mover los tres ejes de forma independiente: el sistema \emph{no es apto para realimentación de estados} con la estructura actual. Se vuelve completamente alcanzable conmutando los relés (así trabaja el programa \codigo{brazo\_gemelo}: un tramo común y luego el resto del eje más largo). Para el control avanzado de la fase 3 hace falta: (1) un segundo tren de pulsos o un driver por salida, para que $B$ tenga rango 3, y (2) un sensor continuo de posición, para que la planta sea observable.
 
@@ -239,5 +323,21 @@ Firma del escudo de seguridad del docente & \falta & pendiente de la revisión d
 \item El análisis estructural muestra el límite de la planta: con un solo tren de pulsos para X e Y y sin sensores continuos, el sistema no es controlable en ningún modo fijo ni observable. El control por realimentación de estados de la fase 3 requiere cambios de hardware.
 \item El trigger de seguridad cumple la lógica que pide la guía (desviar, alertar y detener) y se comprobó en PostgreSQL 16.2 con inyecciones de datos erróneos.
 \end{enumerate}
+
+\appendix
+\section{Código fuente y registros}\label{anx:codigo5}
+Código sin cambios del repositorio del equipo (rutas relativas a \codigo{semestres/2026\_II/laboratorios/lab05\_gemelo\_y\_triggers/}). La cinemática, el desarrollo de la ecuación de salida y \codigo{espacio\_estados\_brazo.py} están en el anexo del informe 4.
+
+\subsection{Gemelo en Simulink: \codigo{crear\_gemelo\_simulink.m}}
+\lstinputlisting[style=mat]{../../../../laboratorios/lab05_gemelo_y_triggers/crear_gemelo_simulink.m}
+
+\subsection{Registro de MATLAB Online R2026b (04/12/2026): \codigo{matlab/salida\_simulink\_MATLAB.txt}}
+\lstinputlisting[style=salida]{../../../../laboratorios/lab05_gemelo_y_triggers/matlab/salida_simulink_MATLAB.txt}
+
+\subsection{Rangos y discretización (MATLAB): \codigo{espacio\_estados\_brazo.m}}
+\lstinputlisting[style=mat]{../../../../laboratorios/lab05_gemelo_y_triggers/espacio_estados_brazo.m}
+
+\subsection{Índice de fidelidad (Python): \codigo{indice\_fidelidad.py}}
+\lstinputlisting[style=py]{../../../../laboratorios/lab05_gemelo_y_triggers/indice_fidelidad.py}
 
 \end{document}

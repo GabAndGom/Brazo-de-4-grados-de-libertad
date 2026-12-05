@@ -1,0 +1,14 @@
+$ node semestres/2026_II/modelo-3d/cinematica/pruebas_cinematica.js   (05/12/2026, Node v24.18.1)
+1. Ida y vuelta: 2205 puntos, error máximo en articulaciones = 2.84e-13
+2. Jacobiano frente a diferencias finitas independientes: error máximo = 8.98e-7
+3. Rangos:
+   φ brazo:  -44.5° (sY = 0) a 47.0° (sY = 170)
+   r TCP:    399.3 a 667.4 mm
+   z TCP:    60.9 a 518.0 mm
+   |det J| mínimo: 707 mm²/rad (sin singularidades si > 0)
+   transmisión biela 12: 30.4° a 91.3°
+   puntos con choque con la mesa: 0 de 3721
+   resolución: 0.005 mm/pulso (X, Y), 0.072 °/pulso (base)
+4. Escritos parametros.json y tabla_cinematica.csv
+
+Todas las pruebas pasaron

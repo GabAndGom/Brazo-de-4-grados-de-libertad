@@ -1,0 +1,18 @@
+% Generado por laboratorios/lab04_identificacion_y_ddl/desarrollo_cinematica.py (no editar a mano)
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}rlll@{}}\toprule
+Paso & Cálculo & Fórmula & Valor\\\midrule
+1 & posición del bloque 1 & $g = S_Y - s_Y = 198 - 85$ & 113{,}0 mm\\
+  & $C - A$ & $(g + c_{u0},\ c_h)$ & ($-$160{,}5; 109{,}4) mm\\
+2 & distancia $A$--$C$ & $d = \sqrt{(g+c_{u0})^2 + c_h^2}$ & 194{,}24 mm\\
+  & ángulo en $A$ (cosenos) & $\alpha = \arccos\frac{a^2+d^2-L_{12}^2}{2ad}$ & 86{,}91°\\
+  & ángulo de $A$--$B$ & $\psi = \operatorname{atan2}(c_h, g+c_{u0}) - \alpha$ & 58{,}81°\\
+3 & ángulo del brazo & $\varphi = \psi - \beta = \psi - 50{,}2°$ & 8{,}61°\\
+4 & $\mathbf{w} = A' - E$ & $(-L_9\cos\varphi,\ L_{14} - L_9\sin\varphi)$ & ($-$296{,}6; 11{,}1) mm\\
+  & inclinación de la pinza & ec.\ de $\gamma$ (cierre de la varilla 13) & 6{,}11°\\
+5 & pivote $A$ en el bastidor & $u_{50} + s_X + u_A = 53{,}55 + 85 + 23{,}5$ & 162{,}05 mm\\
+  & alcance de la garra & $r = u_A^{abs} + L_9\cos\varphi + d_g\cos\gamma$ & 578{,}78 mm\\
+  & altura de la garra & $z = h_A + L_9\sin\varphi + d_g\sin\gamma$ & 328{,}69 mm\\
+\bottomrule\end{tabular}
+\caption{Cinemática directa paso a paso en $q_0 = (0°, 85, 85)$. Con $\theta = 0$: $X = r$, $Y = 0$, $Z = z$.}
+\label{tab:fk_pasos}\end{table}

@@ -23,6 +23,7 @@ Guía: [`guia_laboratorio_4.pdf`](../../guias/guia_laboratorio_4.pdf) · entrega
 | Herramienta CASE (pgModeler): modelo físico, DDL regenerado, diagrama y diccionario | [`brazo_4gdl.dbm`](../../database/modelo/pgmodeler/brazo_4gdl.dbm) · [`brazo_4gdl_pgmodeler.sql`](../../database/scripts/brazo_4gdl_pgmodeler.sql) · [diagrama](../../database/modelo/pgmodeler/diagrama_fisico_pgmodeler.png) · [verificación](../../database/scripts/registro_case_pgmodeler.txt) |
 | Registro de ejecución del script SQL | [`registro_ejecucion.txt`](../../database/scripts/registro_ejecucion.txt) |
 | Ecuación de salida: cinemática directa e inversa, C = J(q0), singularidades y error de la linealización ([figura](datos/linealizacion_salida.png)) | [`cinematica_salida.py`](cinematica_salida.py) (usa `web/js/cinematica.js`) |
+| Desarrollo numérico paso a paso de la directa, la inversa y el jacobiano en q0 (tablas del informe) | [`desarrollo_cinematica.py`](desarrollo_cinematica.py) |
 | Cálculo de las matrices (Python) | [`espacio_estados_brazo.py`](../lab05_gemelo_y_triggers/espacio_estados_brazo.py) |
 
 Las fuentes LaTeX del informe están en [`../../desarrollo/fuentes/laboratorios/`](../../desarrollo/fuentes/laboratorios/) y se compilan con `python3 desarrollo/compilar_documentos.py`.

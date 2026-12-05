@@ -1,0 +1,16 @@
+% Generado por laboratorios/lab04_identificacion_y_ddl/desarrollo_cinematica.py (no editar a mano)
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lll@{}}\toprule
+Magnitud & Expresión & Valor en $q_0$\\\midrule
+$\varphi' = d\varphi/ds_Y$ & cierre de la biela 12 (derivada implícita) & 8{,}841$\cdot10^{-3}$ rad/mm (0{,}507 °/mm)\\
+$\gamma' = d\gamma/d\varphi$ & cierre de la varilla 13 & 0{,}1293\\
+$\rho = \partial r/\partial\varphi$ & $-L_9\sin\varphi - d_g\sin\gamma\,\gamma'$ & $-$46{,}60 mm/rad\\
+$\zeta = \partial z/\partial\varphi$ & $L_9\cos\varphi + d_g\cos\gamma\,\gamma'$ & 312{,}15 mm/rad\\
+$J_{13} = \cos\theta\,\rho\,\varphi'$ & alcance por mm de carro Y & $-$0{,}412 (código: $-$0{,}412)\\
+$J_{33} = \zeta\,\varphi'$ & altura por mm de carro Y & 2{,}760 (código: 2{,}760)\\
+$J_{21} = r\cos\theta$ & desplazamiento lateral por rad de base & 578{,}8 (código: 578{,}8)\\
+$|\det J| = r\,\zeta\,\varphi'$ & & 1597 mm²/rad (código: 1597)\\
+ángulo de transmisión $\mu$ & entre la biela 12 y $A$--$B$ & 57{,}5°\\
+\bottomrule\end{tabular}
+\caption{Jacobiano en $q_0$: los valores analíticos coinciden con las diferencias centradas del código.}
+\label{tab:jac_pasos}\end{table}

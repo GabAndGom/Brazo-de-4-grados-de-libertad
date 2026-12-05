@@ -1,0 +1,9 @@
+$ python3 indice_fidelidad.py --ensayo ../lab04_identificacion_y_ddl/datos/escalon_X_*SIMULADO*.csv   (05/12/2026)
+escalon_X_1000Hz_SIMULADO_20261118_222823.csv  (brazo XK-JS1-1, eje X, escalón 0 -> 1000 Hz, destino 170.0 mm, PLC SIMULADO (no son datos de la planta))
+  ajuste NRMSE continuo  99.90 %   discreto (Ts = 25 ms)  99.90 %   error máx. 0.12 mm
+escalon_X_2000Hz_SIMULADO_20261118_222849.csv  (brazo XK-JS1-1, eje X, escalón 0 -> 2000 Hz, destino 170.0 mm, PLC SIMULADO (no son datos de la planta))
+  ajuste NRMSE continuo  99.60 %   discreto (Ts = 25 ms)  99.50 %   error máx. 0.43 mm
+escalon_X_3000Hz_SIMULADO_20261118_222910.csv  (brazo XK-JS1-1, eje X, escalón 0 -> 3000 Hz, destino 170.0 mm, PLC SIMULADO (no son datos de la planta))
+  ajuste NRMSE continuo  99.70 %   discreto (Ts = 25 ms)  99.67 %   error máx. 0.40 mm
+escalon_X_4000Hz_SIMULADO_20261118_222928.csv  (brazo XK-JS1-1, eje X, escalón 0 -> 4000 Hz, destino 170.0 mm, PLC SIMULADO (no son datos de la planta))
+  ajuste NRMSE continuo  99.63 %   discreto (Ts = 25 ms)  99.58 %   error máx. 0.50 mm

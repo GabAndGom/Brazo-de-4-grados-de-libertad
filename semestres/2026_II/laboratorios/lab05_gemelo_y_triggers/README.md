@@ -21,6 +21,7 @@ Guía: [`guia_laboratorio_5.pdf`](../../guias/guia_laboratorio_5.pdf) · entrega
 | Espacio de estados en Python y su salida | [`espacio_estados_brazo.py`](espacio_estados_brazo.py) |
 | Salida del cálculo | [`salida_espacio_estados.txt`](salida_espacio_estados.txt) |
 | Índice de fidelidad del gemelo | [`indice_fidelidad.py`](indice_fidelidad.py) |
+| Salida del índice de fidelidad (Python) con los cuatro ensayos | [`salida_indice_fidelidad.txt`](salida_indice_fidelidad.txt) |
 | Plantilla de medición con calibre | [`medicion_calibre.csv`](medicion_calibre.csv) |
 | Pruebas de inyección de datos erróneos | [`prueba_reglas.sql`](../../database/scripts/prueba_reglas.sql) |
 | Datos reales de la planta (28/11) para cargar en otra PC | [`datos_planta_20261128.sql`](../../database/datos/datos_planta_20261128.sql) · [cómo cargarlos](../../database/datos/LEEME.md) |

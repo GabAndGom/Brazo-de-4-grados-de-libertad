@@ -131,8 +131,9 @@ def main():
           '\\bottomrule\\end{tabular}',
           '\\caption{Error de la ecuación de salida linealizada frente a la cinemática directa, moviendo una '
           'variable de estado por vez desde $q_0 = (0°, 85, 85)$.}', '\\label{tab:error_lineal}\\end{table}', '']
-    with open(TEX, 'w') as f:
-        f.write('\n'.join(L))
+    texto = '\n'.join(L[1:]).strip().split('\n\n')       # tabla de ida y vuelta | tabla del error lineal
+    open(TEX, 'w').write(L[0] + '\n' + texto[0].strip() + '\n')
+    open(TEX.replace('tabla_cinematica', 'tabla_error_lineal'), 'w').write(L[0] + '\n' + texto[1].strip() + '\n')
     print('J(q0) =\n', np.array2string(J, precision=3, suppress_small=True), '\n|det| =', round(abs(d['det0']), 1))
     print('error lineal:', json.dumps(e))
     print('rango:', json.dumps(rg))
