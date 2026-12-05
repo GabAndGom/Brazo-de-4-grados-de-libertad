@@ -74,10 +74,10 @@ Ensayo & Gemelo continuo & Gemelo discreto (ZOH, $T_s$ = 25~ms)\\
 \includegraphics[width=0.6\linewidth]{../../../../laboratorios/lab05_gemelo_y_triggers/matlab/gemelo_vs_plc_4000Hz.png}
 \caption{Ensayo de 4000~Hz: cuenta de pulsos del PLC frente al gemelo continuo y discreto (Simulink).}
 \end{figure}
-\aviso{Los cuatro ensayos son del \textbf{PLC simulado} (laboratorio 4): el índice valida que el gemelo de Simulink reproduce el modelo y la discretización, no la fidelidad frente a la planta, que se obtiene con la medición con calibre.}
+\aviso{El NRMSE compara Simulink con la posición estimada por conteo PLC en las cuatro corridas del 18/11. Su procedencia física fue confirmada por el equipo; los archivos originales tienen un rótulo discrepante. El ajuste todavía requiere contraste con una medición independiente para certificar fidelidad física.}
 En MATLAB también se ejecutó \codigo{espacio\_estados\_brazo.m} (Control System Toolbox): da los mismos rangos de controlabilidad y observabilidad que la sección siguiente, $G = I$, $H = T_sB$ y $G(z) = 0{,}000125/(z-1)$ para un carro (\codigo{matlab/salida\_espacio\_estados\_MATLAB.txt}).
 
-\paragraph{Equivalente en Python.} \codigo{indice\_fidelidad.py --ensayo} hace la misma simulación (continua y discreta ZOH) y calcula el índice de ajuste NRMSE $= 100\,(1 - \lVert y - \hat y\rVert / \lVert y - \bar y\rVert)$, como \codigo{compare} de MATLAB. Con los cuatro ensayos del PLC simulado da entre 99,5 y 99,9~\% (error máximo 0,5~mm, por la resolución de 25~ms). Igual que el 99,2~\% anterior, compara contra la cuenta de pulsos.
+\paragraph{Equivalente en Python.} \codigo{indice\_fidelidad.py --ensayo} hace la misma simulación (continua y discreta ZOH) y calcula el índice de ajuste NRMSE $= 100\,(1 - \lVert y - \hat y\rVert / \lVert y - \bar y\rVert)$, como \codigo{compare} de MATLAB. Con los cuatro registros del 18/11 da entre 99,5 y 99,9~\% (error máximo 0,5~mm, por la resolución de 25~ms). Igual que el 99,2~\% anterior, compara contra la cuenta de pulsos.
 
 \paragraph{Medición independiente (la que pide la firma).} \codigo{indice\_fidelidad.py --calibre medicion\_calibre.csv} compara la posición de la garra que calcula el gemelo con la medida a mano en 11 poses (distancia horizontal $r$ desde el eje de giro y altura $z$ sobre la mesa) e informa el error máximo y el índice $100\,(1 - e_{rms}/268~\text{mm})$. La plantilla ya tiene las poses y la predicción del gemelo; falta medirlas en la planta.
 

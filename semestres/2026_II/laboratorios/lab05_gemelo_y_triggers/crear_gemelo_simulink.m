@@ -10,7 +10,7 @@
 %   continua   State-Space            (integradores)
 %   discreta   Discrete State-Space   G = I, H = Ts*B, Ts = 25 ms (retención de orden cero, laboratorio 5)
 % Requiere Simulink. Probado en MATLAB Online R2026b (04/12/2026): genera gemelo_brazo.slx y da un ajuste
-% de 99,4 a 99,9 % con los cuatro ensayos del PLC simulado.
+% de 99,4 a 99,9 % frente al conteo PLC de las cuatro corridas del 18/11.
 function crear_gemelo_simulink(csv)
 aqui = fileparts(mfilename('fullpath'));
 if nargin < 1

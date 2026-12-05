@@ -33,12 +33,12 @@ Columnas del CSV: tiempo desde la orden, frecuencia ordenada, posición y pulsos
 
 \paragraph{Qué se mide de verdad.} El PLC suma los pulsos del tramo al terminarlo: la posición intermedia que muestra la app es una interpolación con la frecuencia ordenada, no una medición. Por eso el análisis usa solo lo que informa el PLC: el instante en que empieza a moverse ($t_d$, tiempo muerto: latencia PPI más el ciclo del PLC) y el instante en que termina (velocidad media y ganancia $K = v/f$). La constante $\tau$ del conjunto motor--carro no se puede medir sin un sensor continuo.
 
-\subsection{Resultados con el PLC simulado}
-\aviso{Los datos de esta sección son del \textbf{PLC simulado} de la app (archivos \codigo{datos/escalon\_X\_*\_SIMULADO\_*.csv}): validan el procedimiento y el análisis, no la planta. La corrida de este ensayo en la planta queda pendiente, con el mismo comando y la app en «Operación local»; los movimientos reales registrados el 28/11/2026 están en la sección siguiente.}
+\subsection{Cuatro escalones del eje X del 18/11/2026}
+\aviso{El equipo confirma que las cuatro corridas se hicieron con el brazo físico. Los archivos originales conservan el nombre y la cabecera de PLC simulado. La discrepancia y la lista de archivos se documentan en \codigo{procedencia\_escalon\_20261118.md}. La salida de la tabla es posición calculada con pulsos, con 200 pulsos/mm nominales.}
 \begin{center}\small
 \begin{tabular}{c c c c c c}
 \toprule
-$f$ [Hz] & $t_d$ [s] & duración [s] & $d$ [mm] & $v$ [mm/s] & $K/K_{nom}$\\
+$f$ [Hz] & bandera [s] & duración [s] & $d$ [mm] & $v$ [mm/s] & $K/K_{nom}$\\
 \midrule
 1000 & 0,027 & 34,008 & 170 & 5,00 & 1,000\\
 2000 & 0,050 & 17,012 & 170 & 9,99 & 0,999\\
@@ -50,9 +50,9 @@ $f$ [Hz] & $t_d$ [s] & duración [s] & $d$ [mm] & $v$ [mm/s] & $K/K_{nom}$\\
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.75\linewidth]{../../../../laboratorios/lab04_identificacion_y_ddl/datos/escalon_respuesta.png}
-\caption{Respuesta al escalón de frecuencia (PLC simulado): posición informada por el PLC.}
+\caption{Escalones del 18/11: posición estimada a partir de los pulsos registrados.}
 \end{figure}
-Modelo identificado por eje: $S(s)/F(s) = K e^{-t_d s}/s$, un integrador con tiempo muerto ($K_{nom} = 0{,}005$~mm/(Hz$\cdot$s)). Con la planta real se espera un $t_d$ mayor (cada lectura PPI tarda $\approx$155~ms) y, si el motor pierde pasos, una diferencia entre la posición contada y la real que solo revela una medición independiente (finales de carrera o calibre, laboratorio 5). Con un encoder o una regla lineal la curva completa permitiría aplicar los métodos de Smith o Sundaresan.
+Modelo identificado por eje: $S(s)/F(s) = K e^{-t_d s}/s$, un integrador con tiempo muerto ($K_{nom} = 0{,}005$~mm/(Hz$\cdot$s)). La primera bandera de movimiento se registra a 27--50~ms; este tiempo depende de la adquisición. Las filas están separadas por unos 23~ms en los cuatro archivos, frente a los 155~ms reportados para una lectura PPI. Se debe contrastar el modo y la cadencia de adquisición antes de interpretar ese tiempo como retardo mecánico. El conteo tampoco detecta pérdida de pasos sin una medición independiente. Con un encoder o una regla lineal la curva completa permitiría aplicar los métodos de Smith o Sundaresan.
 
 \subsection{Movimientos reales de la planta (28/11/2026)}
 \aviso{Estos datos son de la \textbf{planta real}, pero de operación normal registrada por la telemetría de la app, no del ensayo escalón de la guía. Se agregaron el 01/12/2026 como resultado \textbf{preliminar}.}
@@ -85,7 +85,7 @@ base & 9 & 2188--23026 & 2500 & 2308 (2038--2815) & 0,04 ($-$1,00--1,43)\\
 \item El resultado es una frecuencia de pulsos. Pasarla a velocidad en los carros usa el paso del husillo (5~mm, SUPUESTO); en la base se usa la calibración con transportador del 26/10/2026 (190,3~pulsos/$^\circ$). No es una medición de velocidad independiente.
 \end{itemize}
 
-\subsection{Ensayo escalón}
+\subsection{Referencia sintética del ensayo escalón}
 \input{tabla_escalon_planta}
 
 \section{ETN-1034: modelo analítico en espacio de estados}
@@ -187,15 +187,15 @@ La guía pide el nombre \codigo{estructura\_telemetria.sql}; en el repositorio e
 \section{Entregables (Definition of Done)}
 \begin{dod}
 Script SQL ejecutable (.sql) & \cumple & \codigo{database/scripts/brazo\_4gdl.sql} ejecutado sin errores en PostgreSQL 16.2; registro en \codigo{registro\_ejecucion.txt}; falta repetirlo en la PC del laboratorio\\
-Archivo de telemetría cruda del escalón (.csv) & \parcial & \codigo{prueba\_escalon.py} y 4 ensayos con el PLC simulado; de la planta, 26 movimientos reales del 28/11/2026 (\codigo{datos/tramos\_PLANTA\_20261128.csv}); falta el ensayo escalón en la planta (la sección 3.5 tiene datos sintéticos de relleno, rotulados, hasta entonces)\\
-Función de transferencia parametrizada & \parcial & $K e^{-t_d s}/s$ con $K$ y $t_d$ del análisis automático (simulado); con los movimientos reales, $f_{ef}$ coincide con la ordenada y $t_d$ queda acotado; falta el ensayo en la planta\\
+Archivo de telemetría cruda del escalón (.csv) & \parcial & Cuatro corridas del 18/11 con procedencia física declarada por el equipo; falta corroborar el modo de adquisición que discrepa de las cabeceras. Los 26 movimientos de operación del 28/11 y el ejemplo sintético se presentan aparte.\\
+Función de transferencia parametrizada & \parcial & Integrador con $K$ del conteo de pulsos y tiempo de inicio según bandera del PLC. Queda pendiente la identificación dinámica con posición independiente.\\
 Matrices del espacio de estados & \cumple & sección 4 y \codigo{laboratorios/lab05\_gemelo\_y\_triggers/espacio\_estados\_brazo.py}\\
 \end{dod}
 
 \section{Conclusiones}
 \begin{enumerate}
 \item El brazo, en lazo abierto con motores paso a paso, es un integrador por eje: su modelo en espacio de estados tiene $A = 0$ y una matriz $B$ que conmuta con los relés K1 y K2. Esta estructura explica por qué X e Y no pueden moverse a velocidades distintas.
-\item La identificación por caja negra choca con la falta de un sensor continuo: sin medir la salida no hay curva de reacción completa. La prueba automatizada obtiene lo que sí es medible ($K$ y $t_d$ a partir de las banderas del PLC) y queda lista para correrla en la planta. Los movimientos reales del 28/11/2026 son coherentes con el integrador, pero con 1~s de resolución no sustituyen ese ensayo.
+\item La identificación por caja negra choca con la falta de un sensor continuo: sin medir la salida no hay curva de reacción completa. Las cuatro corridas del 18/11 permiten calcular la ganancia basada en pulsos y el instante de la bandera de movimiento. Queda por corroborar el modo de captura y medir la posición de manera independiente. Los 26 movimientos del 28/11 aportan un contraste de operación a 1~s de resolución.
 \item El esquema físico de la base está completo, con integridad referencial explícita, y se ejecutó sin errores en PostgreSQL 16.2; queda repetirlo en la PC del laboratorio.
 \end{enumerate}
 

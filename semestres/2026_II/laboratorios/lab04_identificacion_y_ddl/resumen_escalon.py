@@ -6,7 +6,9 @@
 
 Si en datos/ hay ensayos de la planta (escalon_X_<f>Hz_<fecha>.csv, los que guarda prueba_escalon.py) usa esos, el más
 reciente de cada frecuencia. Si no hay, usa datos/sintetico/: datos SINTÉTICOS de relleno, NO medidos, calculados con el
-modelo, que este script genera. El rótulo de la tabla y de la figura cambia solo según el origen.
+modelo, que este script genera. El rótulo de la tabla y de la figura cambia solo según el origen. Los cuatro archivos
+del 18/11 conservan el rótulo SIMULADO, incompatible con la procedencia declarada
+por el equipo. Se analizan en la sección 3.3; véase procedencia_escalon_20261118.md.
 
 Modelo del relleno: N = 34000 pulsos a la frecuencia ordenada; arranque 0,19 s y alargamiento 0,95 s (estimaciones
 puntuales del eje X en los 26 movimientos reales del 28/11/2026, sección 3.4); lecturas cada 155 ms +- 10 ms.
@@ -50,7 +52,7 @@ def main():
     if reales: aviso = r'Ensayo escalón en la \textbf{planta real} (\codigo{datos/escalon\_X\_*.csv}).'; pieF = 'Ensayo escalón en la planta real.'
     else:
         aviso = (r'\textbf{Datos SINTÉTICOS, no medidos.} Son valores de relleno calculados con el modelo (\codigo{datos/sintetico/}) para mostrar el resultado '
-                 r'esperado; \textbf{no son un ensayo de la planta} y se reemplazan al hacerlo. Se suponen 34\,000 pulsos a la frecuencia ordenada, arranque de 0,19~s y '
+                 r'esperado; \textbf{no son un ensayo de la planta}; la evidencia del 18/11 se presenta en la sección 3.3. Se suponen 34\,000 pulsos a la frecuencia ordenada, arranque de 0,19~s y '
                  r'alargamiento de 0,95~s (estimaciones del eje X de la sección anterior) y lecturas cada 155~ms. Como salen del modelo, no lo validan.')
         pieF = r'\textbf{Datos sintéticos} (modelo), no medidos.'
     open(TEX, 'w', encoding='utf-8').write('% generado por resumen_escalon.py; no editar\n\\aviso{' + aviso + '}\n\\begin{center}\\small\n\\begin{tabular}{c c c c c c}\n\\toprule\n'

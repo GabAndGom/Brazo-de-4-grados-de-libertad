@@ -27,7 +27,7 @@ El porcentaje mide cuánto del objetivo está hecho y comprobado en la planta o 
 \item Gemelo digital propio (Python + navegador), que además de simular se conecta al PLC real por PPI, y gemelo de Simulink \codigo{gemelo\_brazo.slx}.
 \item Tres partes: modelo 3D con las piezas de Inventor y la cinemática directa e inversa; PLC simulado que reproduce el programa \codigo{brazo\_gemelo}; y estimador de posición a partir de los pulsos.
 \item Validación: estimador frente al PLC con 1,35 mm de error máximo en 170 mm de recorrido (99,2 \%); la cinemática reproduce la pose del ensamble de Inventor a menos de 0,4 mm.
-\item Simulink: \codigo{crear\_gemelo\_simulink.m} generó \codigo{gemelo\_brazo.slx} (State-Space continuo y Discrete State-Space con ZOH, Ts = 25 ms) en MATLAB Online R2026b el 04/12/2026, alimentado con el CSV del ensayo escalón. Ajuste NRMSE de 99,39 a 99,85 \% con los cuatro ensayos del PLC simulado; equivalente en Python \codigo{indice\_fidelidad.py}.
+\item Simulink: \codigo{crear\_gemelo\_simulink.m} generó \codigo{gemelo\_brazo.slx} (State-Space continuo y Discrete State-Space con ZOH, Ts = 25 ms) en MATLAB Online R2026b el 04/12/2026, alimentado con el CSV del ensayo escalón. Ajuste NRMSE de 99,39 a 99,85 \% con los cuatro registros de conteo PLC del 18/11; equivalente en Python \codigo{indice\_fidelidad.py}.
 \item Medición independiente preparada: \codigo{indice\_fidelidad.py --calibre} y la plantilla \codigo{medicion\_calibre.csv} con 11 poses y la predicción del gemelo.
 \end{itemize}
 \paragraph{Qué es y por qué importa.} Un gemelo digital es una copia en software que se comporta como la planta: permite probar órdenes, límites y secuencias sin arriesgar el hardware. La guía lo usa como filtro: nadie carga código en el PLC sin un gemelo con más de 95 \% de fidelidad.
@@ -38,7 +38,7 @@ El porcentaje mide cuánto del objetivo está hecho y comprobado en la planta o 
 \item \codigo{gemelo-digital/app/}
 \item \url{https://brazo-4gdl.pages.dev}
 \end{itemize}
-\paragraph{Lo que falta.} Medir las 11 poses con calibre (índice frente a la planta real); los ensayos usados en Simulink son del PLC simulado.
+\paragraph{Lo que falta.} Medir las 11 poses con calibre (índice frente a la planta real); Simulink se contrastó contra el conteo del 18/11.
 \paragraph{Estado:} \parcial~(85\%).
 \subsubsection{Discretización matemática}
 \paragraph{Qué pide la guía.} Pasar el modelo continuo al plano Z y elegir Ts con Nyquist-Shannon y $\tau$/10 $\le$ Ts $\le$ $\tau$/4.
@@ -112,18 +112,18 @@ La guía asigna al docente el papel de auditor: en cada hito revisa el trabajo d
 \paragraph{Qué tiene la escuadra para esa revisión.}
 \begin{itemize}
 \item Gemelo 3D con PLC simulado; geometría tomada del modelo de Inventor y estimador con 1,35 mm de error máximo frente al PLC.
-\item \codigo{gemelo\_brazo.slx} generado en MATLAB R2026b: ajuste de 99,4 a 99,9 \% con los ensayos del PLC simulado.
+\item \codigo{gemelo\_brazo.slx} generado en MATLAB R2026b: ajuste de 99,4 a 99,9 \% frente al conteo PLC del 18/11.
 \item Demostración en vivo de la app en modo simulado y con la planta.
 \end{itemize}
-\paragraph{Lo que falta para que el docente lo apruebe.} Medición independiente de la garra, Simulink y firma.
+\paragraph{Lo que falta para que el docente lo apruebe.} Medición independiente de la garra y firma. El archivo de Simulink ya está generado.
 \paragraph{Estado:} \parcial~(50\%).
 \subsection{Hito de la fase}
-\textbf{Hito de la fase 2 (fin de la semana 13):} gemelos digitales validados en simulación al 95 \% y bases locales creadas, vacías pero probadas con datos sintéticos. La base está cumplida (creada y probada con 18 000 muestras sintéticas). El gemelo existe y funciona (app y Simulink, este último ejecutado en MATLAB R2026b con 99,4 a 99,9 \% de ajuste), pero sus índices comparan contra la cuenta de pulsos o el PLC simulado y no contra una medición independiente; falta esa medición y la firma del docente.
+\textbf{Hito de la fase 2 (fin de la semana 13):} gemelos digitales validados en simulación al 95 \% y bases locales creadas, vacías pero probadas con datos sintéticos. La base está cumplida (creada y probada con 18 000 muestras sintéticas). El gemelo existe y funciona (app y Simulink, este último ejecutado en MATLAB R2026b con 99,4 a 99,9 \% de ajuste), pero sus índices comparan contra la cuenta de pulsos y no contra una medición independiente; falta esa medición y la firma del docente.
 \section{Conclusión}
 Cumplidos: Seguridad funcional por software. Con avance parcial: Modelado computacional y simulación (gemelo digital), Discretización matemática, Programación del servidor (lógica de negocios).
 \par\smallskip Pendientes principales:
 \begin{enumerate}
-\item Medir las 11 poses con calibre (índice frente a la planta real); los ensayos usados en Simulink son del PLC simulado.
+\item Medir las 11 poses con calibre (índice frente a la planta real); Simulink se contrastó contra el conteo del 18/11.
 \item Medir $\tau$ con un sensor continuo y comprobar 25 ms $\le$ $\tau$/4; sin $\tau$ la regla de la guía no se puede aplicar.
 \item Procedimientos almacenados de uso (por ejemplo, abrir y cerrar un ciclo) si el docente los pide.
 \end{enumerate}
