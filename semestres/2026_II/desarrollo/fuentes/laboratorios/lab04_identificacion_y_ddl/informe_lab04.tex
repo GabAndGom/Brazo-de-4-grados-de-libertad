@@ -109,11 +109,62 @@ con $k_\theta = 190{,}3$~pulsos/° $= 10\,903$~pulsos/rad (medido), $k_{XY} = 20
 \item $B$ depende de los relés: es un \textbf{sistema conmutado}. La salida Q0.1 es una sola, por eso X e Y comparten la misma frecuencia.
 \end{itemize}
 
-\subsection{Ecuación de salida}
-Lo que interesa es la posición de la garra $\mathbf{p} = (X, Y, Z)$. La cinemática directa es no lineal; alrededor de un punto de operación $q_0$ se linealiza con el jacobiano (manual técnico, capítulo 8): $\Delta\mathbf{p} = J(q_0)\,\Delta\mathbf{x}$. En el centro del espacio de trabajo $(0°, 85, 85)$, con las cotas del modelo de Inventor del equipo:
+\subsection{Ecuación de salida: cinemática directa, inversa y jacobiano}
+El estado $\mathbf{x} = (\theta, s_X, s_Y)$ son las posiciones de los ejes, pero lo que interesa controlar es la posición de la garra $\mathbf{y} = \mathbf{p} = (X, Y, Z)$. La relación entre los dos es la \textbf{cinemática directa} $\mathbf{p} = f(\mathbf{x})$, que es no lineal porque el carro Y mueve el brazo a través de un mecanismo de bielas. Su desarrollo completo está en el manual técnico (capítulo 8); aquí se resume lo que entra en el modelo de estado.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\linewidth]{esquema_cinematico.png}\hfill
+\includegraphics[width=0.49\linewidth]{posturas_mecanismo.png}
+\caption{Esquema cinemático en el plano $r$--$z$ (izquierda) y posturas del mecanismo para tres valores de $s_Y$ (derecha).}
+\end{figure}
+
+\paragraph{Grados de libertad.} En el plano del brazo hay 7 eslabones y 8 pares de un grado de libertad (2 prismáticos y 6 revolutas). Por Grübler--Kutzbach, $M = 3(7-1) - 2\cdot 8 = 2$: las coordenadas independientes son $s_X$ y $s_Y$. Con el giro de la base y la garra ON/OFF se completan los 4 GDL.
+
+\paragraph{Cinemática directa.} Con $g = 198 - s_Y$ (distancia del bloque 1 a su tope), el cierre del triángulo $A$--$B$--$C$ por la ley de cosenos da el ángulo del brazo:
 \[
-C = J(q_0) = \begin{bmatrix} 0 & 1 & -0{,}412\\ 578{,}8 & 0 & 0\\ 0 & 0 & 2{,}760\end{bmatrix}, \qquad D = 0 .
+d = \sqrt{(g + c_{u0})^2 + c_h^2},\quad
+\psi = \operatorname{atan2}(c_h,\, g + c_{u0}) - \arccos\frac{a^2 + d^2 - L_{12}^2}{2ad},\quad
+\varphi = \psi - \beta ,
 \]
+y la posición de la garra, con $\gamma(\varphi)$ la inclinación de la pinza que impone la varilla 13:
+\[
+r = u_{50} + s_X + u_A + L_9\cos\varphi + d_g\cos\gamma,\qquad
+z = h_A + L_9\sin\varphi + d_g\sin\gamma,\qquad
+X = r\cos\theta,\ Y = r\sin\theta,\ Z = z .
+\]
+El carro X solo traslada en $r$; el carro Y mueve la garra sobre un arco de radio $L_9 = 300$~mm, cambiando a la vez $r$ y $z$. Con las cotas del modelo de Inventor, $\varphi$ va de $-44{,}5°$ ($s_Y = 0$) a $47{,}0°$ ($s_Y = 170$~mm), $r$ de 399 a 667~mm y $z$ de 61 a 518~mm.
+
+\paragraph{Cinemática inversa.} Dado $(X, Y, Z)$: $\theta = \operatorname{atan2}(Y, X)$ (se elige la vuelta más cercana a la posición actual dentro de $\pm175°$); $\varphi$ se obtiene por bisección de $z(\varphi) = Z$ (no hay fórmula cerrada por $\gamma(\varphi)$); luego $s_X = r - d_g\cos\gamma - L_9\cos\varphi - u_{50} - u_A$ y, con $\psi = \varphi + \beta$, $s_Y = 198 - \big(a\cos\psi \pm \sqrt{L_{12}^2 - (c_h - a\sin\psi)^2} - c_{u0}\big)$. De las combinaciones posibles se acepta la que reproduce la rama de montaje real, respeta los recorridos de 0 a 170~mm y no choca con la mesa; en este mecanismo la solución resulta única para cada $\theta$. La tabla~\ref{tab:fk_ik} comprueba la ida y vuelta con el mismo código que usan la página y el gemelo.
+
+\input{tabla_cinematica_lab04}
+
+\paragraph{Linealización: matriz $C$.} Alrededor de un punto de operación $q_0$, $\Delta\mathbf{p} = J(q_0)\,\Delta\mathbf{x}$ con el jacobiano
+\[
+J = \frac{\partial(X,Y,Z)}{\partial(\theta, s_X, s_Y)} =
+\begin{bmatrix}
+-r\sin\theta & \cos\theta & \cos\theta\, \rho\,\varphi'\\
+ r\cos\theta & \sin\theta & \sin\theta\, \rho\,\varphi'\\
+ 0 & 0 & \zeta\,\varphi'
+\end{bmatrix},\qquad
+\rho = \frac{\partial r}{\partial\varphi},\ \zeta = \frac{\partial z}{\partial\varphi},\ \varphi' = \frac{d\varphi}{ds_Y}.
+\]
+En el centro del espacio de trabajo $q_0 = (0°, 85, 85)$ ($\theta$ en radianes):
+\[
+C = J(q_0) = \begin{bmatrix} 0 & 1 & -0{,}412\\ 578{,}8 & 0 & 0\\ 0 & 0 & 2{,}760\end{bmatrix}, \qquad D = 0,\qquad |\det C| = 1597~\text{mm}^2/\text{rad}.
+\]
+Cada columna tiene lectura física: la base mueve la garra de costado ($\partial Y/\partial\theta = r$), el carro X la lleva hacia adelante 1~mm por mm, y el carro Y la sube 2,76~mm por mm y de paso la retrae 0,41~mm.
+
+\paragraph{Singularidades.} Recorriendo todo el rango de carreras (1225 puntos), $|\det J|$ queda entre 707 y 2151~mm$^2$/rad y el ángulo de transmisión de la biela 12 entre 30° y 91°: \textbf{no hay singularidades dentro del recorrido}, así que $C$ es invertible en cualquier punto de operación y la salida es observable desde el estado.
+
+\paragraph{Validez del modelo lineal.} La figura~\ref{fig:lineal} y la tabla~\ref{tab:error_lineal} comparan la salida linealizada con la directa no lineal. En $s_X$ el modelo es exacto (traslación pura). En $s_Y$ y $\theta$ el error crece rápido: menos de 1~mm solo en $\pm 7$~mm de $s_Y$ y $\pm 2°$ de base. Por eso el gemelo y la página usan la cinemática no lineal completa, y $C = J(q_0)$ sirve para el análisis local (controlabilidad, observabilidad, diseño en el Laboratorio 6); un control en coordenadas de la garra tendría que recalcular $J$ en cada punto.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{../../../../laboratorios/lab04_identificacion_y_ddl/datos/linealizacion_salida.png}
+\caption{Salida linealizada (trazos) frente a la cinemática directa (continuo), moviendo un eje por vez desde $q_0$; en rojo, el error. Generada por \codigo{cinematica\_salida.py}.}
+\label{fig:lineal}
+\end{figure}
 
 \subsection{Función de transferencia}
 Cada eje es un integrador puro:
@@ -122,15 +173,55 @@ Cada eje es un integrador puro:
 \]
 No tiene la forma $Ke^{-t_ds}/(\tau s + 1)$ de la guía porque no hay polo estable: la dinámica de primer orden del conjunto motor--carro (si existe, de milisegundos) solo se podría ver con un sensor continuo.
 
-\nota{\textbf{Modelo dinámico completo.} Si se quiere incluir la mecánica, cada eje agrega dos estados (ángulo y velocidad del rotor): $J_m\ddot\phi = T_m(\phi, \phi_{ref}) - b\dot\phi - T_{carga}$, con el par del motor paso a paso dependiente del error entre el ángulo ordenado y el real. Las inercias, la fricción y la carga no se han medido; por eso este informe se queda en el modelo cinemático, que es el que usa el gemelo digital y está validado con los finales de carrera.}
+\subsection{Ecuaciones de torque e inercia de las articulaciones}
+La guía pone como ejemplo las ecuaciones de torque e inercia de las articulaciones. Para el brazo quedan así, con parámetros simbólicos (no se midieron).
+
+\paragraph{Motor paso a paso.} Con $\phi$ el ángulo del rotor, $\phi_{ref}$ el ángulo que ordena el tren de pulsos ($\dot\phi_{ref} = 2\pi f / N_{rev}$, $N_{rev} = 1000$ pulsos/vuelta) y $N_r = 50$ dientes del rotor (motor de 1,8°), el par electromagnético es aproximadamente
+\[
+T_m = -k_T\, I \,\sin\!\big(N_r(\phi - \phi_{ref})\big) .
+\]
+
+\paragraph{Carros X e Y (husillo de paso $p$).} Con la masa del carro reflejada al eje del motor,
+\[
+J_{eq}\,\ddot\phi = T_m - b\,\dot\phi - T_c,\qquad J_{eq} = J_m + J_h + m\Big(\frac{p}{2\pi}\Big)^2,\qquad s = \frac{p}{2\pi}\,\phi ,
+\]
+donde $J_m$ y $J_h$ son las inercias del rotor y del husillo, $m$ la masa que mueve el carro, $b$ la fricción viscosa y $T_c$ el par de carga. Para el carro Y, $T_c$ incluye el peso del brazo llevado por la biela, que depende de la postura a través de la cinemática: $T_c = \frac{p}{2\pi}\, F_{biela}(s_Y)$.
+
+\paragraph{Base (reducción $i_\theta$).}
+\[
+J_\theta\,\ddot\phi = T_m - b_\theta\dot\phi,\qquad J_\theta = J_m + \frac{J_{base} + J_{brazo}(s_X, s_Y)}{i_\theta^2},\qquad \theta = \phi / i_\theta ,
+\]
+con $J_{brazo}$ la inercia del brazo respecto del eje vertical, que crece con el alcance $r$.
+
+\paragraph{Linealización y relación con el modelo cinemático.} Mientras el motor no pierde pasos, el error $\delta = \phi - \phi_{ref}$ es pequeño y $\sin(N_r\delta) \approx N_r\delta$. Cada eje queda como un oscilador de segundo orden que sigue a la referencia:
+\[
+J\,\ddot\delta + b\,\dot\delta + K_s\,\delta = -J\,\ddot\phi_{ref} - b\,\dot\phi_{ref} - T_c,\qquad K_s = k_T I N_r,\qquad \omega_n = \sqrt{K_s/J} .
+\]
+Por eje hay dos estados ($\delta$, $\dot\delta$) además de la posición. Si $\omega_n$ es mucho mayor que la velocidad a la que cambia la orden, $\delta \to 0$ y $\phi = \phi_{ref}$: se recupera el integrador $\dot s = f/k_{XY}$ de la sección anterior. Esa es la justificación física del modelo de tres estados. Los parámetros $k_T$, $J_m$ y la corriente $I$ se pueden tomar de la hoja de datos del motor y del ajuste de los drivers. En cambio, $m$, $J_{base}$, $J_{brazo}$, $b$ y $F_{biela}$ requieren medirse (balanza, ensayo de deceleración), y la dinámica resultante, de milisegundos, solo se observa con un sensor continuo. Por eso el modelo que usan el gemelo y el análisis de los laboratorios 4 y 5 es el de tres estados, validado con los finales de carrera.
 
 \section{ETN-1000: estructura física de la base de datos}
 \subsection{Script DDL}
-El script \codigo{database/scripts/brazo\_4gdl.sql} crea, en una sola transacción, las 15 tablas del modelo lógico del laboratorio 3, sus índices, el trigger de seguridad, dos vistas y los datos fijos de la planta. Uso:
+El script \codigo{database/scripts/brazo\_4gdl.sql} crea, en una sola transacción, las 15 tablas del modelo lógico del laboratorio 3, sus índices, el trigger de seguridad, cuatro vistas y los datos fijos de la planta. Uso:
 \begin{lstlisting}[language=bash]
 createdb brazo4gdl
 psql -d brazo4gdl -f database/scripts/brazo_4gdl.sql
 \end{lstlisting}
+
+\subsection{Herramienta CASE: pgModeler}
+La guía pide usar una herramienta CASE (pgModeler o MySQL Workbench) para generar el script. El primer \codigo{brazo\_4gdl.sql} (12/11/2026) se escribió a mano a partir del modelo lógico. El 05/12/2026 se llevó a \textbf{pgModeler 1.1.0} y se cerró el ciclo modelo $\leftrightarrow$ script:
+\begin{enumerate}
+\item \textbf{Ingeniería inversa}: se creó una base temporal con el script y pgModeler la importó como modelo físico (\codigo{database/modelo/pgmodeler/brazo\_4gdl.dbm}), con las tablas ordenadas por tema (configuración de la planta, usuarios y ciclos, telemetría y alarmas, vistas).
+\item \textbf{Generación del DDL desde el modelo}: pgModeler exportó el script \codigo{database/scripts/brazo\_4gdl\_pgmodeler.sql} para PostgreSQL 16, el diagrama físico (figura~\ref{fig:pgmodeler}) y el diccionario de datos en HTML.
+\item \textbf{Verificación}: una segunda base, creada \emph{solo} con el script generado por pgModeler, se ejecutó sin errores. Su estructura se comparó con la del script original en columnas, tipos, NOT NULL, valores por defecto, PK, FK con sus reglas ON DELETE / ON UPDATE, UNIQUE, CHECK, trigger e índices: 185 elementos en cada una, \textbf{cero diferencias}, las mismas 18 FK y las 4 vistas (\codigo{database/scripts/registro\_case\_pgmodeler.txt}).
+\end{enumerate}
+A partir de aquí el modelo \codigo{.dbm} es la fuente para cambios de estructura: se edita en pgModeler y se regenera el DDL. Los datos de catálogo (ejes, puntos de E/S, variables y alarmas) siguen en \codigo{brazo\_4gdl.sql}, porque pgModeler modela la estructura, no los datos.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{pgmodeler/diagrama_fisico_pgmodeler.png}
+\caption{Modelo físico de \codigo{brazo4gdl} en pgModeler (exportado con \codigo{pgmodeler-cli}). En amarillo, las vistas; las líneas son las 18 claves foráneas.}
+\label{fig:pgmodeler}
+\end{figure}
 
 \subsection{Tipos de datos}
 \begin{center}\small
@@ -186,16 +277,17 @@ La guía pide el nombre \codigo{estructura\_telemetria.sql}; en el repositorio e
 
 \section{Entregables (Definition of Done)}
 \begin{dod}
-Script SQL ejecutable (.sql) & \cumple & \codigo{database/scripts/brazo\_4gdl.sql} ejecutado sin errores en PostgreSQL 16.2; registro en \codigo{registro\_ejecucion.txt}; falta repetirlo en la PC del laboratorio\\
+Script SQL ejecutable (.sql) & \cumple & \codigo{database/scripts/brazo\_4gdl.sql} ejecutado sin errores en PostgreSQL 16.2; modelo en pgModeler y DDL regenerado por la herramienta CASE con estructura idéntica (\codigo{registro\_case\_pgmodeler.txt}); registro en \codigo{registro\_ejecucion.txt}; falta repetirlo en la PC del laboratorio\\
 Archivo de telemetría cruda del escalón (.csv) & \parcial & Cuatro corridas del 18/11 con procedencia física declarada por el equipo; falta corroborar el modo de adquisición que discrepa de las cabeceras. Los 26 movimientos de operación del 28/11 y el ejemplo sintético se presentan aparte.\\
 Función de transferencia parametrizada & \parcial & Integrador con $K$ del conteo de pulsos y tiempo de inicio según bandera del PLC. Queda pendiente la identificación dinámica con posición independiente.\\
-Matrices del espacio de estados & \cumple & sección 4 y \codigo{laboratorios/lab05\_gemelo\_y\_triggers/espacio\_estados\_brazo.py}\\
+Matrices del espacio de estados & \cumple & sección 4 ($A$, $B(\kappa)$ y $C = J(q_0)$ de la cinemática directa, con inversa y jacobiano verificados por \codigo{cinematica\_salida.py}) y \codigo{laboratorios/lab05\_gemelo\_y\_triggers/espacio\_estados\_brazo.py}\\
 \end{dod}
 
 \section{Conclusiones}
 \begin{enumerate}
 \item El brazo, en lazo abierto con motores paso a paso, es un integrador por eje: su modelo en espacio de estados tiene $A = 0$ y una matriz $B$ que conmuta con los relés K1 y K2. Esta estructura explica por qué X e Y no pueden moverse a velocidades distintas.
 \item La identificación por caja negra choca con la falta de un sensor continuo: sin medir la salida no hay curva de reacción completa. Las cuatro corridas del 18/11 permiten calcular la ganancia basada en pulsos y el instante de la bandera de movimiento. Queda por corroborar el modo de captura y medir la posición de manera independiente. Los 26 movimientos del 28/11 aportan un contraste de operación a 1~s de resolución.
+\item La salida del modelo es la cinemática directa del brazo. Linealizada en el centro del espacio de trabajo da $C = J(q_0)$, invertible en todo el recorrido (sin singularidades, $|\det J| \ge 707$~mm$^2$/rad). Solo es exacta para el carro X; para Y y la base el gemelo debe usar la directa no lineal.
 \item El esquema físico de la base está completo, con integridad referencial explícita, y se ejecutó sin errores en PostgreSQL 16.2; queda repetirlo en la PC del laboratorio.
 \end{enumerate}
 

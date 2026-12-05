@@ -85,4 +85,22 @@ EXCEPTION WHEN foreign_key_violation THEN
     RAISE NOTICE 'prueba 7 correcta: %', SQLERRM;
 END $$;
 
+-- 8. con los nombres de la guía 5: INSERT fuera de rango sobre historico_telemetria
+--    (base a 400°). El BEFORE INSERT lo desvía y la alerta aparece en registro_alertas en UTC.
+DO $$
+DECLARE
+    n_hist BIGINT; n_alert BIGINT; ult TEXT;
+BEGIN
+    SELECT count(*) INTO n_hist FROM historico_telemetria;
+    SELECT count(*) INTO n_alert FROM registro_alertas;
+    INSERT INTO historico_telemetria (ciclo_id, variable_id, instante, valor)
+    SELECT (SELECT id FROM prueba_ciclo), id, now(), 400.0 FROM variable WHERE tag_isa = 'ZI-101';
+    SELECT instante_utc::text || ' UTC · ' || detalle INTO ult FROM registro_alertas ORDER BY id DESC LIMIT 1;
+    IF (SELECT count(*) FROM historico_telemetria) = n_hist AND (SELECT count(*) FROM registro_alertas) = n_alert + 1 THEN
+        RAISE NOTICE 'prueba 8 correcta: historico_telemetria no guardó el dato; registro_alertas: %', ult;
+    ELSE
+        RAISE NOTICE 'prueba 8 FALLÓ';
+    END IF;
+END $$;
+
 ROLLBACK;

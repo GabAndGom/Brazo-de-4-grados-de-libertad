@@ -192,6 +192,20 @@ $$ LANGUAGE plpgsql;
 CREATE TRIGGER muestra_en_rango BEFORE INSERT OR UPDATE ON muestra
     FOR EACH ROW EXECUTE FUNCTION verificar_limites_variables();
 
+-- Nombres que usa la guía 5 (tareas 21 y 22). En el modelo ER de la Fase 1 el histórico de
+-- telemetría es la tabla muestra y el registro de alertas es evento_alarma; estas vistas exponen
+-- los nombres de la guía sin duplicar datos:
+--   historico_telemetria: vista simple, actualizable. Un INSERT sobre ella entra en muestra y
+--     dispara el mismo BEFORE INSERT verificar_limites_variables().
+--   registro_alertas: alertas con su estampa de tiempo en UTC (microsegundos), solo lectura.
+CREATE VIEW historico_telemetria AS
+SELECT id, ciclo_id, variable_id, instante, valor FROM muestra;
+
+CREATE VIEW registro_alertas AS
+SELECT e.id, a.codigo AS alarma, e.ciclo_id,
+       e.instante AT TIME ZONE 'UTC' AS instante_utc, e.activa, e.detalle
+FROM evento_alarma e JOIN alarma a ON a.id = e.alarma_id;
+
 -- Vista: duración de cada ciclo (se calcula, no se guarda: 3FN)
 CREATE VIEW v_ciclo AS
 SELECT c.id, c.modo, p.nombre AS programa, c.inicio, c.fin,
