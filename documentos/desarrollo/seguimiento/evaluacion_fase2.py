@@ -30,7 +30,7 @@ LABS = {
         ],
         tareas=[
             ('1', 'ETN-902', 'Prueba estímulo-respuesta (escalón)', 'prueba\\_escalon.py en la planta real', C),
-            ('2', 'ETN-902', 'Captura de datos de planta en CSV', '4 CSV «planta real» + 26 movimientos del 28/11', C),
+            ('2', 'ETN-902', 'Captura de datos de planta en CSV', '4 CSV «planta real» + 26 movimientos reales', C),
             ('3', 'ETN-902', 'Identificación clásica (Smith / Sundaresan)', 'integrador: no hay curva que se estabilice; $K$ y $t_d$ identificados', N),
             ('4', 'ETN-1034', 'Ecuaciones de estado analíticas', 'motor paso a paso, torque e inercia', C),
             ('5', 'ETN-1034', 'Matrices $\\dot x = Ax + Bu$ y significado de $x$', '$A$, $B(\\kappa)$, $C = J(q_0)$, $D$', C),
