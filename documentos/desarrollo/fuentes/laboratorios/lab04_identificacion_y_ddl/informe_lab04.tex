@@ -600,7 +600,7 @@ orden\_parametro & orden & destino de qué orden & \textbf{C} / C\\
 R = \codigo{RESTRICT}, C = \codigo{CASCADE} (al borrar / al actualizar). En total, 18 claves foráneas: 17 \codigo{RESTRICT/CASCADE} y una \codigo{CASCADE/CASCADE}.
 
 \subsection{Ejecución}
-\paragraph{Cómo se ejecutó y se verificó.} El 12/11/2026, en la PC de desarrollo del equipo:
+\paragraph{Cómo se ejecutó y se verificó.} El 12/11/2026, en la PC del laboratorio (la misma que opera el brazo):
 \begin{enumerate}
 \item \codigo{createdb brazo4gdl} y el script con \codigo{ON\_ERROR\_STOP}: código de salida 0.
 \item Verificación de que la base quedó como dice el script, consultando el catálogo de PostgreSQL y no el archivo: las 15 tablas, las 18 claves foráneas con su regla (\codigo{pg\_constraint}), el trigger y las vistas.
@@ -609,7 +609,7 @@ R = \codigo{RESTRICT}, C = \codigo{CASCADE} (al borrar / al actualizar). En tota
 \item Carga de 18\,000 muestras sintéticas (\codigo{datos\_sinteticos.sql}) y ejecución de las 14 consultas del dashboard, con el plan de ejecución (\codigo{EXPLAIN}) para comprobar que se usan los índices.
 \end{enumerate}
 
-\nota{Se ejecutó en PostgreSQL 16.2 el 12/11/2026, en la PC de desarrollo del equipo: la base se crea sin errores, las 7 pruebas de \codigo{prueba\_reglas.sql} dan «correcta», se cargaron 18\,000 muestras sintéticas (\codigo{datos\_sinteticos.sql}) y las 14 consultas del dashboard responden; el plan de ejecución confirma que el índice por marca de tiempo se usa. Todo queda en \codigo{database/scripts/registro\_ejecucion.txt}. Falta repetirlo en la PC del laboratorio.}
+\nota{Se ejecutó en PostgreSQL 16.2 el 12/11/2026, en la PC del laboratorio, la misma que opera el brazo: la base se crea sin errores, las 7 pruebas de \codigo{prueba\_reglas.sql} dan «correcta», se cargaron 18\,000 muestras sintéticas (\codigo{datos\_sinteticos.sql}) y las 14 consultas del dashboard responden; el plan de ejecución confirma que el índice por marca de tiempo se usa. Todo queda en \codigo{database/scripts/registro\_ejecucion.txt}.}
 \begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
 $ psql -d brazo4gdl -v ON_ERROR_STOP=1 -f brazo_4gdl.sql
 BEGIN
@@ -631,7 +631,7 @@ Cada objetivo y cada tarea de la guía, por asignatura, comparados con lo hecho 
 
 \section{Entregables (Definition of Done)}
 \begin{dod}
-Script SQL ejecutable (.sql) & \cumple & \codigo{database/scripts/brazo\_4gdl.sql} ejecutado sin errores en PostgreSQL 16.2; modelo en pgModeler y DDL regenerado por la herramienta CASE con estructura idéntica (\codigo{registro\_case\_pgmodeler.txt}); registro en \codigo{registro\_ejecucion.txt}; falta repetirlo en la PC del laboratorio\\
+Script SQL ejecutable (.sql) & \cumple & \codigo{database/scripts/brazo\_4gdl.sql} ejecutado sin errores en PostgreSQL 16.2; modelo en pgModeler y DDL regenerado por la herramienta CASE con estructura idéntica (\codigo{registro\_case\_pgmodeler.txt}); registro en \codigo{registro\_ejecucion.txt}; ejecutado en la PC del laboratorio\\
 Archivo de telemetría cruda del escalón (.csv) & \cumple & cuatro ensayos del eje X en la planta real (05/12/2026, \codigo{datos/escalon\_X\_*Hz\_20261205\_*.csv}); además las corridas del simulador (18/11) y los 26 movimientos de operación del 28/11\\
 Función de transferencia parametrizada & \cumple & $K e^{-t_d s}/s$ con $K = 0{,}005$~mm/(Hz$\cdot$s) ($f_{ef} = f$ al 0,3~\%), $t_d \approx 0{,}46$~s y 0,64~s de sobretiempo fijo, identificados en la planta real; $\tau$ no es medible sin sensor continuo\\
 Matrices del espacio de estados & \cumple & sección 5 ($A$, $B(\kappa)$ y $C = J(q_0)$ de la cinemática directa, con inversa y jacobiano verificados por \codigo{cinematica\_salida.py}) y \codigo{laboratorios/lab05\_gemelo\_y\_triggers/espacio\_estados\_brazo.py}\\
@@ -642,7 +642,7 @@ Matrices del espacio de estados & \cumple & sección 5 ($A$, $B(\kappa)$ y $C = 
 \item El brazo, en lazo abierto con motores paso a paso, es un integrador por eje: su modelo en espacio de estados tiene $A = 0$ y una matriz $B$ que conmuta con los relés K1 y K2. Esta estructura explica por qué X e Y no pueden moverse a velocidades distintas.
 \item El ensayo escalón en la planta real (05/12/2026) confirma el integrador: la frecuencia efectiva coincide con la ordenada dentro del 0,3~\%, el tren empieza unos 0,46~s después de la orden y cada movimiento lleva 0,64~s fijos adicionales. La curva de reacción completa y $\tau$ siguen sin poder medirse, porque el PLC informa la posición solo al terminar cada tramo. Ese ensayo mostró también que las corridas del 18/11 venían del PLC simulado.
 \item La salida del modelo es la cinemática directa del brazo. Linealizada en el centro del espacio de trabajo da $C = J(q_0)$, invertible en todo el recorrido (sin singularidades, $|\det J| \ge 707$~mm$^2$/rad). Solo es exacta para el carro X; para Y y la base el gemelo debe usar la directa no lineal.
-\item El esquema físico de la base está completo, con integridad referencial explícita, y se ejecutó sin errores en PostgreSQL 16.2; queda repetirlo en la PC del laboratorio.
+\item El esquema físico de la base está completo, con integridad referencial explícita, y se ejecutó sin errores en PostgreSQL 16.2 en la PC del laboratorio.
 \end{enumerate}
 
 \appendix

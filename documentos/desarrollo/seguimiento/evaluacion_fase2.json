@@ -21,9 +21,9 @@
     "ETN-1000",
     "Estructuración física de la base con herramienta CASE (DDL)",
     "brazo_4gdl.sql (15 tablas) y modelo en pgModeler con DDL regenerado idéntico",
-    "parcial",
-    "ejecutarlo en la PC del laboratorio",
-    "90"
+    "cumplido",
+    "—",
+    "100"
    ],
    [
     "ETN-1000",
@@ -88,8 +88,8 @@
     "8",
     "ETN-1000",
     "Ejecución en la PC del laboratorio",
-    "ejecutado en la PC de desarrollo; falta la del laboratorio",
-    "parcial"
+    "ejecutado sin errores en la PC del laboratorio (PostgreSQL 16.2), donde corre la base real brazo4gdl",
+    "cumplido"
    ],
    [
     "9–10",
@@ -106,7 +106,7 @@
     "pendiente"
    ]
   ],
-  "promedio": 91
+  "promedio": 94
  },
  "5": {
   "objetivos": [

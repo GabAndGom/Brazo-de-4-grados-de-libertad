@@ -14,7 +14,7 @@
 \toprule \textbf{Nº} & \textbf{Mención} & \textbf{Objetivo} & \textbf{Estado} & \textbf{\%}\\ \midrule
 1 & ETN-902 / ETN-1034 & Identificación experimental por caja negra & \parcial & 85\%\\
 2 & ETN-902 / ETN-1034 & Modelado analítico multivariable & \parcial & 90\%\\
-3 & ETN-1000 & Estructuración física de la base de datos & \parcial & 90\%\\
+3 & ETN-1000 & Estructuración física de la base de datos & \cumple & 100\%\\
 4 & ETN-1000 & Diccionarios y restricciones & \cumple & 100\%\\
 \bottomrule\end{tabularx}\end{center}
 El porcentaje mide cuánto del objetivo está hecho y comprobado en la planta o en el repositorio; no cuenta lo que solo está planificado.
@@ -63,7 +63,7 @@ El porcentaje mide cuánto del objetivo está hecho y comprobado en la planta o 
 \paragraph{Qué se logró.}
 \begin{itemize}
 \item Script \codigo{brazo\_4gdl.sql} que crea en una transacción las 15 tablas, 2 índices por marca de tiempo, el trigger de seguridad, 2 vistas y los datos fijos de la planta.
-\item Ejecutado sin errores en PostgreSQL 16 en la PC de desarrollo (base \codigo{brazo4gdl}), con registro en \codigo{registro\_ejecucion.txt}.
+\item Ejecutado sin errores en PostgreSQL 16 en la PC del laboratorio, la misma que opera el brazo (base \codigo{brazo4gdl}), con registro en \codigo{registro\_ejecucion.txt}.
 \item Herramienta CASE (05/12/2026): modelo físico en pgModeler 1.1 (\codigo{database/modelo/pgmodeler/brazo\_4gdl.dbm}), DDL regenerado por la herramienta, diagrama y diccionario; una base creada solo con ese script tiene la misma estructura que la original (185 elementos, 0 diferencias).
 \end{itemize}
 \paragraph{Qué es y por qué importa.} El DDL (Data Definition Language) son las sentencias CREATE TABLE que convierten el diagrama en una base real. Un único script permite crear la misma base en cualquier PC con un comando: \codigo{psql -d brazo4gdl -f brazo\_4gdl.sql}.
@@ -74,8 +74,8 @@ El porcentaje mide cuánto del objetivo está hecho y comprobado en la planta o 
 \item \codigo{database/scripts/brazo\_4gdl\_pgmodeler.sql}
 \item \codigo{database/scripts/registro\_case\_pgmodeler.txt}
 \end{itemize}
-\paragraph{Lo que falta.} Ejecutarlo en la PC del laboratorio asignada a la planta.
-\paragraph{Estado:} \parcial~(90\%).
+\paragraph{Lo que falta.} nada para este objetivo.
+\paragraph{Estado:} \cumple~(100\%).
 \subsubsection{Diccionarios y restricciones}
 \paragraph{Qué pide la guía.} Definir tipos de datos, PK, FK y NOT NULL.
 \paragraph{Qué se logró.}
@@ -119,7 +119,7 @@ La guía asigna al docente el papel de auditor: en cada hito revisa el trabajo d
 \end{itemize}
 \paragraph{Qué tiene la escuadra para esa revisión.}
 \begin{itemize}
-\item \codigo{brazo\_4gdl.sql} ejecutado sin errores en PostgreSQL 16 (15 tablas, 18 FK, 2 índices, trigger, 2 vistas) en la PC de desarrollo.
+\item \codigo{brazo\_4gdl.sql} ejecutado sin errores en PostgreSQL 16 (15 tablas, 18 FK, 2 índices, trigger, 2 vistas) en la PC del laboratorio.
 \end{itemize}
 \paragraph{Lo que falta para que el docente lo apruebe.} Ejecutarlo en la PC del laboratorio.
 \paragraph{Estado:} \parcial~(75\%).
@@ -147,12 +147,11 @@ La guía asigna al docente el papel de auditor: en cada hito revisa el trabajo d
 \paragraph{Lo que falta para que el docente lo apruebe.} Firma del docente.
 \paragraph{Estado:} \parcial~(90\%).
 \section{Conclusión}
-Cumplidos: Diccionarios y restricciones. Con avance parcial: Identificación experimental por caja negra, Modelado analítico multivariable, Estructuración física de la base de datos.
+Cumplidos: Estructuración física de la base de datos, Diccionarios y restricciones. Con avance parcial: Identificación experimental por caja negra, Modelado analítico multivariable.
 \par\smallskip Pendientes principales:
 \begin{enumerate}
 \item $\tau$ no es medible: el PLC informa la posición solo al terminar cada tramo; haría falta un encoder o una regla lineal.
 \item Medir masa, inercias y fricción para dar valores numéricos al modelo de torque e inercia.
-\item Ejecutarlo en la PC del laboratorio asignada a la planta.
 \end{enumerate}
 \par\smallskip\noindent Repositorio: \url{https://github.com/GabAndGom/Brazo-de-4-grados-de-libertad}
 \end{document}

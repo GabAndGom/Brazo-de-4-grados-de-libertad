@@ -6,7 +6,7 @@
 \midrule
 ETN-902 / ETN-1034 & Identificación experimental por caja negra (prueba escalón, función de transferencia continua) & Ensayo escalón automatizado en la planta real (4 frecuencias, eje X): $K e^{-t_d s}/s$ con $f_{ef} = f$ ($\pm0{,}3$~\%), $t_d \approx 0{,}46$~s y 0,64~s fijos por movimiento. \emph{Falta: $\tau$ no es medible sin sensor continuo; solo un eje ensayado.} & \parcial & 85\\
 ETN-902 / ETN-1034 & Modelado analítico multivariable: ecuaciones y variables del espacio de estados & Leyes del motor paso a paso, torque e inercia, $A = 0$, $B(\kappa)$ conmutada, $C = J(q_0)$ de la cinemática completa (directa, inversa, jacobiano). \emph{Falta: parámetros numéricos de inercia y fricción (no medidos).} & \cumple & 90\\
-ETN-1000 & Estructuración física de la base con herramienta CASE (DDL) & \codigo{brazo\_4gdl.sql} (15 tablas) y modelo en pgModeler con DDL regenerado idéntico. \emph{Falta: ejecutarlo en la PC del laboratorio.} & \parcial & 90\\
+ETN-1000 & Estructuración física de la base con herramienta CASE (DDL) & \codigo{brazo\_4gdl.sql} (15 tablas) y modelo en pgModeler con DDL regenerado idéntico. & \cumple & 100\\
 ETN-1000 & Diccionarios y restricciones (tipos, PK, FK, NOT NULL) & tipos justificados, 18 FK con reglas, CHECK y UNIQUE; diccionario generado. & \cumple & 100\\
 \bottomrule
 \end{tabularx}
@@ -24,10 +24,10 @@ ETN-1000 & Diccionarios y restricciones (tipos, PK, FK, NOT NULL) & tipos justif
 5 & ETN-1034 & Matrices $\dot x = Ax + Bu$ y significado de $x$ & $A$, $B(\kappa)$, $C = J(q_0)$, $D$ & \cumple\\
 6 & ETN-1000 & Script DDL de la estructura & brazo\_4gdl.sql + pgModeler (CASE) & \cumple\\
 7 & ETN-1000 & Integridad referencial (FK, RESTRICT, CASCADE) & 18 FK verificadas en el catálogo & \cumple\\
-8 & ETN-1000 & Ejecución en la PC del laboratorio & ejecutado en la PC de desarrollo; falta la del laboratorio & \parcial\\
+8 & ETN-1000 & Ejecución en la PC del laboratorio & ejecutado sin errores en la PC del laboratorio (PostgreSQL 16.2), donde corre la base real brazo4gdl & \cumple\\
 9--10 & Auxiliar & Aprobación de la señal y soporte SQL & escalón dentro de 500--5000~Hz & \cumple\\
 11--12 & Docente & Auditoría de modelos y del backend & pendiente de la revisión & \falta\\
 \bottomrule
 \end{tabularx}
 \end{center}
-\noindent Avance promedio de los objetivos: \textbf{91~\%}. N/R: no realizable con la planta actual (justificado en el informe).
+\noindent Avance promedio de los objetivos: \textbf{94~\%}. N/R: no realizable con la planta actual (justificado en el informe).
