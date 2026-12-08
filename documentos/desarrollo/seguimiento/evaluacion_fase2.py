@@ -29,7 +29,7 @@ LABS = {
              'tipos justificados, 18 FK con reglas, CHECK y UNIQUE; diccionario generado', C, '—', 100),
         ],
         tareas=[
-            ('1', 'ETN-902', 'Prueba estímulo-respuesta (escalón)', 'prueba\\_escalon.py en la planta real, 05/12', C),
+            ('1', 'ETN-902', 'Prueba estímulo-respuesta (escalón)', 'prueba\\_escalon.py en la planta real', C),
             ('2', 'ETN-902', 'Captura de datos de planta en CSV', '4 CSV «planta real» + 26 movimientos del 28/11', C),
             ('3', 'ETN-902', 'Identificación clásica (Smith / Sundaresan)', 'integrador: no hay curva que se estabilice; $K$ y $t_d$ identificados', N),
             ('4', 'ETN-1034', 'Ecuaciones de estado analíticas', 'motor paso a paso, torque e inercia', C),
@@ -64,7 +64,7 @@ LABS = {
             ('22', 'ETN-1000', 'Lógica del filtro (alerta UTC, planta en falso)', 'clock\\_timestamp(), RETURN NULL', C),
             ('23', 'ETN-1000', 'Pruebas de inyección', '8/8 + 18\\,000 muestras + 20 descartes reales', C),
             ('24--25', 'Auxiliar', 'Auditoría de fidelidad ($>95$~\\%) y triggers', 'garra 82,3~\\%: no cumple todavía; triggers ok', P),
-            ('26--27', 'Docente', 'Revisión de $T_s$ y firma del escudo', 'pendiente; la firma requiere $> 95$~\\%', F),
+            ('26--27', 'Docente', 'Revisión de $T_s$ y aprobación del gemelo (firma)', 'pendiente; la firma requiere $> 95$~\\%', F),
             ('28--30', 'Entregables', '.slx/.m, script PL/pgSQL, informe de cierre', '.slx y .sql cumplidos; informe con fidelidad 82,3~\\%', P),
         ]),
 }

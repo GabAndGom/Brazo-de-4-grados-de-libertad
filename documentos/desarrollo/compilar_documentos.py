@@ -24,6 +24,7 @@ LABS = ['lab01_auditoria', 'lab02_planos_e_interfaces', 'lab03_git_y_modelo_er',
 DOCUMENTOS = {f'laboratorios/{l}/informe_{l[:5]}.tex': f'documentos/laboratorios/{l}/informe_{l[:5]}.pdf' for l in LABS}
 DOCUMENTOS.update({
     'laboratorios/lab03_git_y_modelo_er/informe_cierre_fase1.tex': 'documentos/laboratorios/lab03_git_y_modelo_er/informe_cierre_fase1.pdf',
+    'laboratorios/lab05_gemelo_y_triggers/informe_cierre_fase2.tex': 'documentos/laboratorios/lab05_gemelo_y_triggers/informe_cierre_fase2.pdf',
     'gemelo-digital/manual/tecnico/manual_tecnico.tex': 'programas/gemelo-digital/manual/manual_tecnico.pdf',
     'gemelo-digital/manual/guia_completa_brazo.tex': 'programas/gemelo-digital/manual/guia_completa_brazo.pdf',
     'gemelo-digital/manual/arquitectura_gemelo_digital.tex': 'programas/gemelo-digital/manual/arquitectura_gemelo_digital.pdf',

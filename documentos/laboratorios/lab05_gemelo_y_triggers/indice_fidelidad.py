@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Índice de fidelidad del gemelo digital (guía 5: más del 95 % para firmar el escudo de seguridad).
+"""Índice de fidelidad del gemelo digital (guía 5: más del 95 % para que el docente apruebe el gemelo).
 
 Dos comparaciones, de menos a más exigente:
 

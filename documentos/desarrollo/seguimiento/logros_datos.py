@@ -394,7 +394,7 @@ LABS = [
                           'Que G(z) esté bien calculada con ZOH (40 % de la defensa junto con la fidelidad).'],
                  presenta=['G(z) = b·Ts/(z − 1) y x(k+1) = x(k) + Ts·B·u(k).',
                            'Ts de 25 ms (control en el PLC) y 155 ms (supervisión por PPI), justificados por actuación y comunicación y verificados con Nyquist–Shannon y con la regla aplicada al lazo cerrado.']),
-            dict(num=18, tarea='Firma del escudo de seguridad',
+            dict(num=18, tarea='Aprobación del gemelo por el docente',
                  guia='Firmar la conformidad del gemelo digital (más de 95 % de fidelidad) y habilitar la fase 3.',
                  cuando='martes 27 de octubre de 2026 (cierre de fase 2)',
                  revisar=['Índice de ajuste entre el gemelo y la planta real superior al 95 %, medido con datos independientes.',

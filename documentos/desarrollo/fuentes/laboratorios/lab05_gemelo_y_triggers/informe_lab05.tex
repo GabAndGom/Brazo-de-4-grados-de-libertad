@@ -464,13 +464,13 @@ Cada objetivo y cada tarea de la guía, por asignatura, comparados con lo hecho 
 Archivos de simulación (.slx / .m) con el gemelo y el rango de matrices & \cumple & gemelo en la app, \codigo{espacio\_estados\_brazo.m}/\codigo{.py}, \codigo{crear\_gemelo\_simulink.m} y \codigo{gemelo\_brazo.slx} (ejecutados en MATLAB R2026b el 04/12/2026, ajuste de 99,4 a 99,9~\%) e \codigo{indice\_fidelidad.py}\\
 Índice de fidelidad frente a la planta (más de 95~\%) & \falta & medido el 05/12/2026 en 11 poses: \textbf{82,3~\%} (con las poses dudosas repetidas), por debajo del umbral. El carro X y la base coinciden; la altura (carro Y) no. Hay que corregir la cinemática del carro Y y volver a medir\\
 Script SQL de lógica de servidor (PL/pgSQL) & \cumple & \codigo{database/scripts/brazo\_4gdl.sql} (función, trigger y vistas \codigo{historico\_telemetria} y \codigo{registro\_alertas}) y \codigo{prueba\_reglas.sql}: 8 de 8 pruebas (\codigo{registro\_ejecucion.txt}, \codigo{registro\_ejecucion\_guia5.txt}); en la operación real del 28/11 el trigger descartó 20 muestras fuera de rango\\
-Informe de cierre de fase 2 & \cumple & este informe, con el del laboratorio 4\\
-Firma del escudo de seguridad del docente & \falta & pendiente de la revisión del docente\\
+Informe de cierre de fase 2 & \parcial & \codigo{informe\_cierre\_fase2.pdf}: certifica el modelo y el backend; la fidelidad física sigue pendiente\\
+Aprobación del gemelo por el docente (firma, tarea 27) & \falta & pendiente de la revisión del docente\\
 \end{dod}
 
 \section{Conclusiones}
 \begin{enumerate}
-\item El estimador sigue al PLC con 1,2 a 1,7~mm de error y la velocidad del modelo coincide con la planta real (con un sobretiempo fijo de 0,64~s por movimiento), pero la medición independiente de la garra da 82,3~\% de fidelidad, por debajo del 95~\% que exige la guía. El error está en la altura que produce el carro Y; mientras no se corrija, el gemelo no habilita el escudo de seguridad para la fase 3.
+\item El estimador sigue al PLC con 1,2 a 1,7~mm de error y la velocidad del modelo coincide con la planta real (con un sobretiempo fijo de 0,64~s por movimiento), pero la medición independiente de la garra da 82,3~\% de fidelidad, por debajo del 95~\% que exige la guía. El error está en la altura que produce el carro Y; mientras no se corrija, el docente no puede aprobar el gemelo ni habilitar la fase 3.
 \item La cinemática directa e inversa del Laboratorio 4 es el puente entre el estado del modelo (pulsos y carreras) y lo que ve y ordena el operador (posición de la garra); está en un solo archivo compartido por la página, la aplicación y los scripts, y sus pruebas automáticas no muestran error de ida y vuelta ni singularidades.
 \item La discretización con ZOH de un integrador da $\mathbf{x}(k+1) = \mathbf{x}(k) + T_sB\mathbf{u}(k)$, la misma ecuación que ya ejecuta el estimador.
 \item El análisis estructural muestra el límite de la planta: con un solo tren de pulsos para X e Y y sin sensores continuos, el sistema no es controlable en ningún modo fijo ni observable. El control por realimentación de estados de la fase 3 requiere cambios de hardware.
