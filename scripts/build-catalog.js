@@ -12,6 +12,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT_DIR = path.join(ROOT, 'web', 'data');
@@ -174,6 +175,29 @@ function clasificar(partes, ext) {
   return 'otro';
 }
 
+// Historial de versiones (sección «Versiones» de la página): merges de pull requests y últimos commits.
+// Necesita el historial de git; si el clon es superficial o no hay git, la página lo pide a la API de GitHub.
+function leerVersiones() {
+  const SEP = '\x1f';
+  const FIN = '\x1e';
+  const log = (...args) => execFileSync('git', ['log', ...args, `--format=%H${SEP}%aI${SEP}%an${SEP}%s${SEP}%b${FIN}`],
+    { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 16 * 1024 * 1024 })
+    .split(FIN).map(l => l.trim()).filter(Boolean).map(l => {
+      const [sha, fecha, autor, titulo, cuerpo] = l.split(SEP);
+      return { sha: sha.slice(0, 7), fecha, autor, titulo, detalle: (cuerpo || '').trim().split('\n')[0].slice(0, 200) };
+    });
+  try {
+    const superficial = execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    if (superficial === 'true') return null;
+    const total = Number(execFileSync('git', ['rev-list', '--count', 'HEAD'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim());
+    const merges = log('--merges', '-n', '50').map(m => {
+      const pr = /Merge pull request #(\d+) from [^/]+\/(\S+)/.exec(m.titulo);
+      return { ...m, pr: pr ? Number(pr[1]) : null, rama: pr ? pr[2] : null };
+    });
+    return { total, merges, commits: log('--no-merges', '-n', '40') };
+  } catch (e) { return null; }
+}
+
 function construir() {
   const semConfig = leerJson('config/semestres.json', { semestres: {} });
   const archConfig = leerJson('config/archivos.json', {});
@@ -262,6 +286,7 @@ function construir() {
     carpetas,
     semestres,
     videos,
+    versiones: leerVersiones(),
     archivos
   };
 

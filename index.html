@@ -40,11 +40,12 @@
       <nav class="menu" id="menu">
         <a href="#inicio">Inicio</a>
         <a href="#planta">Planta</a>
-        <a href="#modelo3d">Modelo 3D</a>
         <a href="#documentos">Documentos</a>
         <a href="#programas">Programas</a>
         <a href="#galeria">Galería</a>
         <a href="#explorador">Repositorio</a>
+        <a href="#equipo">Equipo</a>
+        <a href="#versiones">Versiones</a>
       </nav>
       <div class="barra-acciones">
         <button class="boton-icono" id="cambiar-tema" title="Cambiar tema" aria-label="Cambiar tema">
@@ -95,18 +96,26 @@
     <!-- PLANTA -->
     <section id="planta" class="seccion">
       <div class="encabezado">
-        <h2>La planta</h2>
+        <h2>La planta · descripción general</h2>
         <p>Ficha técnica del hardware, con fotos tomadas en la auditoría de II-2026</p>
       </div>
+      <nav class="subnav" aria-label="Partes de la sección Planta">
+        <a href="#planta">Descripción general</a>
+        <a href="#modelo3d">Modelo 3D</a>
+      </nav>
       <div class="rejilla-hardware" id="hardware"></div>
     </section>
 
     <!-- MODELO 3D -->
-    <section id="modelo3d" class="seccion">
+    <section id="modelo3d" class="seccion" data-menu="#planta">
       <div class="encabezado">
-        <h2>Modelo 3D</h2>
+        <h2>La planta · modelo 3D</h2>
         <p>Gemelo digital articulado: cinemática directa e inversa, pulsos del PLC y secuencias</p>
       </div>
+      <nav class="subnav" aria-label="Partes de la sección Planta">
+        <a href="#planta">Descripción general</a>
+        <a href="#modelo3d">Modelo 3D</a>
+      </nav>
 
       <div class="m3d">
         <div class="m3d-visor">
@@ -248,8 +257,8 @@
       <div class="m3d-telemetria" id="m3d-telemetria" aria-label="Telemetría"></div>
     </section>
 
-    <!-- SUBSISTEMAS -->
-    <section class="seccion">
+    <!-- SUBSISTEMAS (filtro de los documentos) -->
+    <section class="seccion" id="subsistemas-seccion" data-menu="#documentos">
       <div class="encabezado">
         <h2>Subsistemas</h2>
         <p>Elija uno para ver sus documentos</p>
@@ -257,20 +266,11 @@
       <div class="rejilla-subsistemas" id="subsistemas"></div>
     </section>
 
-    <!-- SEMESTRES -->
-    <section class="seccion">
-      <div class="encabezado">
-        <h2>Semestres</h2>
-        <p>Lo que se hizo en cada gestión</p>
-      </div>
-      <div class="lista-semestres" id="semestres"></div>
-    </section>
-
     <!-- DOCUMENTOS -->
     <section id="documentos" class="seccion">
       <div class="encabezado">
-        <h2>Documentos</h2>
-        <p>Informes, guías, planos, datasheets, manuales y normativas</p>
+        <h2 id="titulo-documentos">Documentos</h2>
+        <p>Entregables del semestre en curso: informes, guías y planos. Con «General» se suman datasheets, manuales y normativas de la planta; los semestres anteriores están en <a href="#explorador">Repositorio</a>.</p>
       </div>
       <div class="filtros">
         <input type="search" id="buscar-docs" placeholder="Buscar (ej. driver, P&ID, informe)" aria-label="Buscar documentos">
@@ -308,9 +308,12 @@
     <!-- EXPLORADOR -->
     <section id="explorador" class="seccion">
       <div class="encabezado">
-        <h2>Repositorio</h2>
-        <p>Carpetas del proyecto tal como están en GitHub</p>
+        <h2>Repositorio · semestres pasados</h2>
+        <p>Lo que hicieron los equipos anteriores y las carpetas del proyecto tal como están en GitHub</p>
       </div>
+      <div class="lista-semestres" id="semestres"></div>
+      <div id="docs-pasados"></div>
+      <h3 class="subtitulo">Carpetas del repositorio</h3>
       <div class="explorador">
         <div class="ruta" id="ruta-explorador"></div>
         <ul class="arbol" id="arbol"></ul>
@@ -325,6 +328,19 @@
         <p>Integrantes de cada semestre</p>
       </div>
       <div class="rejilla-equipo" id="lista-equipo"></div>
+    </section>
+
+    <!-- VERSIONES -->
+    <section id="versiones" class="seccion">
+      <div class="encabezado">
+        <h2>Versiones y revisión de merges</h2>
+        <p>Cada cambio entra por una rama y un pull request que se revisa antes de fusionarlo en main</p>
+      </div>
+      <div class="cifras" id="cifras-versiones"></div>
+      <h3 class="subtitulo">Pull requests fusionados</h3>
+      <div id="lista-merges"></div>
+      <h3 class="subtitulo">Últimos commits</h3>
+      <ol class="commits" id="lista-commits"></ol>
     </section>
 
   </main>
