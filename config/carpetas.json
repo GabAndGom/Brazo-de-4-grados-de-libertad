@@ -27,7 +27,7 @@
   "figuras": "Figuras del informe",
   "fotos": "Fotos y bocetos",
   "app": "App en Python",
-  "plc": "Programa del PLC",
+  "plc": "Programas del PLC",
   "manual": "Manual",
   "documentacion": "Documentación técnica",
   "planos_isa": "Planos ISA / IEC",
@@ -46,5 +46,14 @@
   "inventor": "Modelo de Inventor",
   "stl": "STL del ensamble",
   "descargas": "Descargas de la app",
-  "presentaciones": "Presentaciones"
+  "presentaciones": "Presentaciones",
+  "planta": "Planta",
+  "documentos": "Documentos II-2026",
+  "programas": "Programas",
+  "galeria": "Galería (fotos de la planta)",
+  "repositorio": "Repositorio · semestres pasados",
+  "2026_I": "I-2026",
+  "ingenieria-inversa": "Programa original (ingeniería inversa)",
+  "equipo": "Equipo",
+  "versiones": "Versiones"
 }

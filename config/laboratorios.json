@@ -1,0 +1,269 @@
+{
+  "_ayuda": "Avance de cada laboratorio para la sección «Laboratorios» de la página. estado del laboratorio: entregado | en curso | avance. estado de cada entregable: cumplido | parcial | pendiente. Las rutas son desde la raíz del repositorio; si una no existe, build-catalog.js avisa y la omite. Cifras solo medidas o calculadas: lo supuesto o simulado se dice en la nota.",
+  "laboratorios": [
+    {
+      "n": 1,
+      "fase": "Fase I",
+      "titulo": "Auditoría Kaizen y levantamiento de requerimientos",
+      "entrega": "18/08/2026",
+      "estado": "entregado",
+      "resumen": "Inspección física y medición pasiva del brazo: qué tiene, cómo está conectado y qué difiere de los planos heredados.",
+      "resultados": [
+        { "valor": "7", "texto": "discrepancias Kaizen entre la planta y la documentación heredada" },
+        { "valor": "3 capas", "texto": "esquema de arquitectura de datos de la escuadra (ETN-1000)" },
+        { "valor": "1", "texto": "ficha técnica unificada (marca, modelo, señal y rango de cada componente)" }
+      ],
+      "figuras": [
+        { "ruta": "documentos/documentacion/manuales_inversa/diagrama_bloques_fenomenologico.png", "titulo": "Diagrama de bloques fenomenológico" },
+        { "ruta": "galeria/brazo_vista_general.jpg", "titulo": "Brazo XK-JS1-1 en el laboratorio" }
+      ],
+      "entregables": [
+        { "texto": "Bitácora compilada en un único PDF", "estado": "cumplido" },
+        { "texto": "Ficha técnica unificada", "estado": "cumplido" },
+        { "texto": "Reporte de discrepancias Kaizen", "estado": "cumplido" },
+        { "texto": "Diagrama de bloques fenomenológico", "estado": "cumplido" },
+        { "texto": "Esquema de arquitectura de datos de 3 capas (ETN-1000)", "estado": "cumplido" }
+      ],
+      "evidencias": [
+        { "ruta": "documentos/documentacion/manuales_inversa/informe_1_auditoria_y_requerimientos.pdf", "titulo": "Informe en la carpeta que pide la guía 3" },
+        { "ruta": "programas/plc/ingenieria-inversa/", "titulo": "Programa original del PLC (ingeniería inversa)" }
+      ],
+      "informe": "documentos/laboratorios/lab01_auditoria/informe_lab01.pdf",
+      "guia": "documentos/guias/guia_laboratorio_1.pdf",
+      "carpeta": "documentos/laboratorios/lab01_auditoria/"
+    },
+    {
+      "n": 2,
+      "fase": "Fase I",
+      "titulo": "Planos v2.0 (ISA-5.1 / IEC 60617) e interfaces",
+      "entrega": "01/09/2026",
+      "estado": "entregado",
+      "resumen": "Los planos heredados se rehicieron con norma y cajetín formal, y se diseñaron las pantallas de operación y supervisión.",
+      "resultados": [
+        { "valor": "v2.0", "texto": "P&ID (ANSI/ISA-S5.1) en DWG, DXF y PDF" },
+        { "valor": "2 hojas", "texto": "plano eléctrico de potencia y mando (IEC 60617) con bornes al PLC" },
+        { "valor": "HMI + ERP", "texto": "mockups con paleta de colores y organigrama; prototipo navegable" }
+      ],
+      "figuras": [
+        { "ruta": "documentos/documentacion/planos_isa/pid/brazo_pid_v2_vista.png", "titulo": "P&ID versión 2.0" },
+        { "ruta": "documentos/documentacion/planos_isa/electrico/brazo_electrico_v2_vista.png", "titulo": "Plano eléctrico versión 2.0 (hoja 1)" },
+        { "ruta": "documentos/database/interfaz/interfaz_local_1.png", "titulo": "Interfaz local implementada" }
+      ],
+      "entregables": [
+        { "texto": "Informe técnico en PDF", "estado": "cumplido" },
+        { "texto": "P&ID versión 2.0 con cajetín formal (.dwg)", "estado": "cumplido" },
+        { "texto": "Plano eléctrico de potencia y mando (.dwg)", "estado": "cumplido" },
+        { "texto": "Prototipo de mockups con paleta y organigrama", "estado": "cumplido" },
+        { "texto": "Cuadro descriptivo de campos de almacenamiento", "estado": "cumplido" }
+      ],
+      "evidencias": [
+        { "ruta": "documentos/documentacion/planos_isa/pid/brazo_pid_v2.pdf", "titulo": "P&ID v2.0 (PDF)" },
+        { "ruta": "documentos/documentacion/planos_isa/electrico/brazo_electrico_v2.pdf", "titulo": "Plano eléctrico v2.0 (PDF)" },
+        { "ruta": "documentos/database/mockups/lab2_mockups_y_organigrama.pdf", "titulo": "Mockups y organigrama" }
+      ],
+      "informe": "documentos/laboratorios/lab02_planos_e_interfaces/informe_lab02.pdf",
+      "guia": "documentos/guias/guia_laboratorio_2.pdf",
+      "carpeta": "documentos/laboratorios/lab02_planos_e_interfaces/"
+    },
+    {
+      "n": 3,
+      "fase": "Fase I",
+      "titulo": "Git/GitHub y modelo relacional (cierre de la fase I)",
+      "entrega": "15/09/2026",
+      "estado": "entregado",
+      "resumen": "Repositorio único del equipo con ramas por componente, y la base de datos normalizada en tercera forma normal.",
+      "resultados": [
+        { "valor": "3FN", "texto": "modelo E-R y lógico con PK, FK, tipos y cardinalidades" },
+        { "valor": "4 ramas", "texto": "una por componente, integradas a main con historial verificable" },
+        { "valor": "Fase I", "texto": "informe de cierre de los laboratorios 1 a 3 con hoja de firmas" }
+      ],
+      "figuras": [
+        { "ruta": "documentos/database/modelo/er_operacion_atributos.png", "titulo": "Diagrama E-R de la operación" },
+        { "ruta": "documentos/database/modelo/modelo_er_preliminar.png", "titulo": "Diagrama E-R preliminar" }
+      ],
+      "entregables": [
+        { "texto": "Enlace al repositorio de GitHub", "estado": "cumplido" },
+        { "texto": "Diagrama E-R y lógico en 3FN", "estado": "cumplido" },
+        { "texto": "Historial de cambios (git log --graph)", "estado": "cumplido" },
+        { "texto": "Informe de cierre de la fase I con hoja de firmas", "estado": "cumplido" },
+        { "texto": "Informe del laboratorio 3", "estado": "cumplido" }
+      ],
+      "evidencias": [
+        { "ruta": "documentos/database/documentacion/base_datos_brazo.pdf", "titulo": "Documento de la base de datos" },
+        { "ruta": "documentos/laboratorios/lab03_git_y_modelo_er/git_log.txt", "titulo": "git log del repositorio" },
+        { "ruta": "documentos/laboratorios/lab03_git_y_modelo_er/informe_cierre_fase1.pdf", "titulo": "Informe de cierre de la fase I" }
+      ],
+      "informe": "documentos/laboratorios/lab03_git_y_modelo_er/informe_lab03.pdf",
+      "guia": "documentos/guias/guia_laboratorio_3.pdf",
+      "carpeta": "documentos/laboratorios/lab03_git_y_modelo_er/"
+    },
+    {
+      "n": 4,
+      "fase": "Fase II",
+      "titulo": "Identificación, espacio de estados y estructura física de la base",
+      "entrega": "29/09/2026",
+      "estado": "entregado",
+      "resumen": "Ensayo escalón en la planta real, modelo de cada eje como integrador, cinemática como ecuación de salida y DDL de la base ejecutado.",
+      "resultados": [
+        { "valor": "0,35–0,59 s", "texto": "tiempo muerto t_d medido en el escalón del eje X (1 a 4 kHz)", "nota": "incluye la latencia PPI (~155 ms por lectura)" },
+        { "valor": "0,93–0,98", "texto": "K/K_nom: velocidad medida frente a la nominal del eje X", "nota": "K_nom = 0,005 mm/(s·Hz) sale del paso de husillo de 5 mm, SUPUESTO" },
+        { "valor": "190,3 pulsos/°", "texto": "constante de la base, medida con transportador" },
+        { "valor": "|det J| ≥ 706", "texto": "sin singularidades en 1225 poses del rango de trabajo; C = J(q₀)" }
+      ],
+      "figuras": [
+        { "ruta": "documentos/laboratorios/lab04_identificacion_y_ddl/datos/escalon_planta.png", "titulo": "Escalón de frecuencia en la planta real (eje X)" },
+        { "ruta": "documentos/laboratorios/lab04_identificacion_y_ddl/datos/tramos_PLANTA_20261128.png", "titulo": "Movimientos reales del 28/11: duración frente a pulsos" },
+        { "ruta": "documentos/laboratorios/lab04_identificacion_y_ddl/datos/linealizacion_salida.png", "titulo": "Error de la salida linealizada al alejarse de q₀" },
+        { "ruta": "documentos/database/modelo/pgmodeler/diagrama_fisico_pgmodeler.png", "titulo": "Modelo físico (pgModeler)" }
+      ],
+      "entregables": [
+        { "texto": "Informe (bitácora de la fase II, parte 1)", "estado": "cumplido" },
+        { "texto": "Script SQL ejecutable", "estado": "cumplido" },
+        { "texto": "Telemetría cruda del escalón (.csv)", "estado": "parcial", "nota": "los CSV del 18/11 tienen el rótulo SIMULADO; los del 05/12 son de la planta real" },
+        { "texto": "Modelo continuo identificado y matrices de estado", "estado": "parcial", "nota": "τ no se puede identificar sin un sensor de posición" }
+      ],
+      "evidencias": [
+        { "ruta": "documentos/laboratorios/lab04_identificacion_y_ddl/prueba_escalon.py", "titulo": "Prueba escalón automatizada (Python)" },
+        { "ruta": "documentos/laboratorios/lab04_identificacion_y_ddl/analisis_planta.py", "titulo": "Análisis de los movimientos reales" },
+        { "ruta": "documentos/laboratorios/lab04_identificacion_y_ddl/cinematica_salida.py", "titulo": "Ecuación de salida y jacobiano" },
+        { "ruta": "documentos/laboratorios/lab04_identificacion_y_ddl/datos/", "titulo": "CSV de los ensayos" },
+        { "ruta": "documentos/database/scripts/brazo_4gdl.sql", "titulo": "DDL de la base" },
+        { "ruta": "documentos/laboratorios/lab04_identificacion_y_ddl/procedencia_escalon_20261118.md", "titulo": "Procedencia de los CSV del 18/11" }
+      ],
+      "informe": "documentos/laboratorios/lab04_identificacion_y_ddl/informe_lab04.pdf",
+      "guia": "documentos/guias/guia_laboratorio_4.pdf",
+      "carpeta": "documentos/laboratorios/lab04_identificacion_y_ddl/"
+    },
+    {
+      "n": 5,
+      "fase": "Fase II",
+      "titulo": "Gemelo digital, discretización y triggers (cierre de la fase II)",
+      "entrega": "27/10/2026",
+      "estado": "entregado",
+      "resumen": "Modelo de estado discretizado con ZOH, gemelo en Simulink y en la app, fidelidad medida contra la planta y reglas de validación en PostgreSQL.",
+      "resultados": [
+        { "valor": "82,3 %", "texto": "índice de fidelidad de la posición de la garra (11 poses medidas a mano)", "nota": "por debajo del 95 % que pide la guía: e_rms = 47,3 mm, sobre todo en z", "alerta": true },
+        { "valor": "+1,6 a +6,8 %", "texto": "diferencia entre la duración medida y el modelo N/f (escalón en la planta, 05/12)" },
+        { "valor": "rango 2 → 3", "texto": "controlabilidad: 2 con un solo relé activo, 3 conmutando K1 ↔ K2" },
+        { "valor": "8 de 8", "texto": "pruebas de inyección de datos erróneos rechazadas por el trigger" }
+      ],
+      "figuras": [
+        { "ruta": "documentos/laboratorios/lab05_gemelo_y_triggers/matlab/gemelo_vs_plc_4000Hz.png", "titulo": "Gemelo (Simulink) frente al conteo del PLC, 4000 Hz (CSV del 18/11, rótulo SIMULADO en discusión)" },
+        { "ruta": "documentos/laboratorios/lab05_gemelo_y_triggers/matlab/gemelo_brazo_diagrama.png", "titulo": "Diagrama del gemelo en Simulink" },
+        { "ruta": "documentos/laboratorios/img_toma_datos/f6_las_11_poses.png", "titulo": "Las 11 poses de la medición con calibre" }
+      ],
+      "entregables": [
+        { "texto": "Archivos de simulación (.slx / .m) y cálculo de rangos", "estado": "cumplido" },
+        { "texto": "Script SQL de funciones y triggers", "estado": "cumplido" },
+        { "texto": "Informe de cierre de la fase II", "estado": "parcial", "nota": "falta la firma del docente; fidelidad 82,3 % < 95 %" }
+      ],
+      "evidencias": [
+        { "ruta": "documentos/laboratorios/lab05_gemelo_y_triggers/salida_calibre.txt", "titulo": "Medición con calibre: gemelo frente a planta" },
+        { "ruta": "documentos/laboratorios/lab05_gemelo_y_triggers/salida_indice_fidelidad_planta.txt", "titulo": "Escalón en la planta frente al modelo" },
+        { "ruta": "documentos/laboratorios/lab05_gemelo_y_triggers/salida_espacio_estados.txt", "titulo": "Matrices, controlabilidad y ZOH (Python)" },
+        { "ruta": "documentos/laboratorios/lab05_gemelo_y_triggers/matlab/salida_espacio_estados_MATLAB.txt", "titulo": "Lo mismo en MATLAB" },
+        { "ruta": "documentos/laboratorios/lab05_gemelo_y_triggers/indice_fidelidad.py", "titulo": "Índice de fidelidad (Python)" },
+        { "ruta": "documentos/laboratorios/lab05_gemelo_y_triggers/gemelo_brazo.slx", "titulo": "Gemelo en Simulink" },
+        { "ruta": "documentos/database/scripts/registro_ejecucion_guia5.txt", "titulo": "Registro de las pruebas del trigger" }
+      ],
+      "informe": "documentos/laboratorios/lab05_gemelo_y_triggers/informe_lab05.pdf",
+      "guia": "documentos/guias/guia_laboratorio_5.pdf",
+      "carpeta": "documentos/laboratorios/lab05_gemelo_y_triggers/"
+    },
+    {
+      "n": 6,
+      "fase": "Fase III",
+      "titulo": "Control discreto en el PLC y middleware de telemetría",
+      "entrega": "24/11/2026",
+      "estado": "en curso",
+      "resumen": "PI discreto diseñado por ubicación de polos y middleware que lleva la telemetría del PLC a PostgreSQL en JSON.",
+      "resultados": [
+        { "valor": "z = 0,9 (doble)", "texto": "polos de lazo cerrado del PI discreto, constante de tiempo 0,24 s", "nota": "diseño en simulación" },
+        { "valor": "JSON → SQL", "texto": "middleware de telemetría funcionando", "nota": "probado con el PLC simulado" },
+        { "valor": "—", "texto": "lazo cerrado en la planta: pendiente, no hay sensor de posición", "alerta": true }
+      ],
+      "figuras": [
+        { "ruta": "documentos/laboratorios/lab06_control_discreto_y_middleware/pi_respuesta_simulada.png", "titulo": "Respuesta del PI discreto (simulada)" }
+      ],
+      "entregables": [
+        { "texto": "Programa del PLC con interrupción y ecuación de diferencias", "estado": "parcial", "nota": "escrito, sin cargar en el PLC" },
+        { "texto": "Middleware Python con JSON e inserción en PostgreSQL", "estado": "cumplido" },
+        { "texto": "Bitácora lazo abierto frente a lazo cerrado", "estado": "pendiente" },
+        { "texto": "Informe del laboratorio", "estado": "cumplido" }
+      ],
+      "evidencias": [
+        { "ruta": "documentos/laboratorios/lab06_control_discreto_y_middleware/pi_discreto.py", "titulo": "Diseño del PI (Python)" },
+        { "ruta": "documentos/laboratorios/lab06_control_discreto_y_middleware/lazo_flotante_EMULADO.csv", "titulo": "Prueba de lazo flotante (emulador)" },
+        { "ruta": "programas/gemelo-digital/app/telemetria.py", "titulo": "Middleware de telemetría" },
+        { "ruta": "programas/gemelo-digital/plc/", "titulo": "Programa del PLC" }
+      ],
+      "informe": "documentos/laboratorios/lab06_control_discreto_y_middleware/informe_lab06.pdf",
+      "guia": "documentos/guias/guia_laboratorio_6.pdf",
+      "carpeta": "documentos/laboratorios/lab06_control_discreto_y_middleware/"
+    },
+    {
+      "n": 7,
+      "fase": "Fase III",
+      "titulo": "LQR, dashboard y control de acceso por roles",
+      "entrega": "08/12/2026",
+      "estado": "avance",
+      "resumen": "Diseño LQR sobre el modelo discreto, dashboard del ERP sobre PostgreSQL y certificación de los permisos por rol.",
+      "resultados": [
+        { "valor": "18 de 18", "texto": "pruebas de seguridad RBAC aprobadas (sin token, token alterado, rol sin permiso)" },
+        { "valor": "z = 1", "texto": "con el hardware actual queda un polo sin mover: no hay LQR de 3 ejes", "nota": "X e Y comparten el mismo tren de pulsos", "alerta": true },
+        { "valor": "0,72–0,73", "texto": "polos de lazo cerrado del LQR con un tren de pulsos por eje (hardware propuesto)", "nota": "simulación" }
+      ],
+      "figuras": [
+        { "ruta": "documentos/database/interfaz/dashboard_erp.png", "titulo": "Dashboard del ERP" },
+        { "ruta": "documentos/laboratorios/lab07_lqr_dashboard_y_rbac/lqr_respuesta_simulada.png", "titulo": "Respuesta del LQR (simulada)" }
+      ],
+      "entregables": [
+        { "texto": "Código LQR en el PLC", "estado": "pendiente", "nota": "no viable con el hardware actual; K calculada en simulación" },
+        { "texto": "Dashboard ERP conectado a PostgreSQL", "estado": "cumplido" },
+        { "texto": "Certificado de seguridad RBAC", "estado": "parcial", "nota": "falta la firma del auxiliar" },
+        { "texto": "Informe del laboratorio", "estado": "parcial" }
+      ],
+      "evidencias": [
+        { "ruta": "documentos/laboratorios/lab07_lqr_dashboard_y_rbac/certificado_rbac_20261118_2234.md", "titulo": "Certificado RBAC (18 pruebas)" },
+        { "ruta": "documentos/laboratorios/lab07_lqr_dashboard_y_rbac/salida_lqr.txt", "titulo": "Salida del cálculo LQR" },
+        { "ruta": "documentos/laboratorios/lab07_lqr_dashboard_y_rbac/lqr_brazo.py", "titulo": "LQR (Python)" },
+        { "ruta": "programas/gemelo-digital/app/ui/dashboard.html", "titulo": "Dashboard (código)" }
+      ],
+      "informe": "documentos/laboratorios/lab07_lqr_dashboard_y_rbac/informe_lab07.pdf",
+      "guia": "documentos/guias/guia_laboratorio_7.pdf",
+      "carpeta": "documentos/laboratorios/lab07_lqr_dashboard_y_rbac/"
+    },
+    {
+      "n": 8,
+      "fase": "Fase III",
+      "titulo": "Modbus, API REST y cierre del proyecto",
+      "entrega": "22/12/2026",
+      "estado": "avance",
+      "resumen": "Pasarela Modbus TCP, API REST de históricos con autenticación y el manual técnico del ciclo de vida.",
+      "resultados": [
+        { "valor": "1000 / 1000", "texto": "peticiones Modbus TCP correctas, 0 % de error de CRC", "nota": "con el PLC simulado" },
+        { "valor": "500 / 500", "texto": "respuestas JSON válidas con 10 clientes simultáneos (228 peticiones/s)" },
+        { "valor": "—", "texto": "demostración física en lazo cerrado: pendiente (sensor de posición y red física)", "alerta": true }
+      ],
+      "figuras": [
+        { "ruta": "documentos/database/interfaz/gemelo_interfaz_brazo.png", "titulo": "Interfaz del gemelo digital" }
+      ],
+      "entregables": [
+        { "texto": "Repositorio GitHub unificado final", "estado": "parcial" },
+        { "texto": "Manual técnico del ciclo de vida y Kaizen con ORCID", "estado": "parcial", "nota": "faltan ORCID y firmas" },
+        { "texto": "Demostración física en lazo cerrado con Modbus", "estado": "pendiente" },
+        { "texto": "Informe del laboratorio", "estado": "parcial" }
+      ],
+      "evidencias": [
+        { "ruta": "documentos/laboratorios/lab08_modbus_api_y_cierre/salida_modbus_tcp.txt", "titulo": "Prueba Modbus TCP" },
+        { "ruta": "documentos/laboratorios/lab08_modbus_api_y_cierre/salida_api_concurrente.txt", "titulo": "Auditoría de la API concurrente" },
+        { "ruta": "programas/gemelo-digital/app/modbus.py", "titulo": "Pasarela Modbus" },
+        { "ruta": "programas/gemelo-digital/app/api_erp.py", "titulo": "API REST" },
+        { "ruta": "programas/gemelo-digital/manual/manual_tecnico.pdf", "titulo": "Manual técnico" }
+      ],
+      "informe": "documentos/laboratorios/lab08_modbus_api_y_cierre/informe_lab08.pdf",
+      "guia": "documentos/guias/guia_laboratorio_8.pdf",
+      "carpeta": "documentos/laboratorios/lab08_modbus_api_y_cierre/"
+    }
+  ]
+}

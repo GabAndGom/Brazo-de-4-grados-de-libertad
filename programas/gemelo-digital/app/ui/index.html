@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es" class="app">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gemelo digital · Brazo XK-JS1-1</title>
+  <meta name="theme-color" content="#111318">
+  <link rel="icon" href="icono.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icono-192.png">
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/sistema.css">
+  <link rel="stylesheet" href="css/app.css">
+  <!-- three.js 0.160.0 incluido en lib/three: la app funciona sin internet -->
+  <script type="importmap">
+  { "imports": { "three": "./lib/three/three.module.js", "three/addons/": "./lib/three/addons/" } }
+  </script>
+  <script>window.RUTA_GLB_BRAZO = 'modelo/brazo_xk-js1-1.glb'; window.GEMELO_CONTROL = true;</script>
+</head>
+<body class="sd">
+  <header class="sd-barra">
+    <a class="sd-marca" href="./"><img src="icono.svg" alt=""><span><strong>Gemelo digital · Brazo XK-JS1-1</strong><small>PLC S7-200 · UMSA · II/2026</small></span></a>
+    <span class="sd-derecha">
+      <span class="sd-pastilla" id="app-conexion">Conectando…</span>
+      <span class="sd-pastilla" id="app-mando" hidden></span>
+      <button class="sd-boton chico fantasma app-boton-barra" id="instalar" hidden>Instalar app</button>
+      <a class="sd-boton chico fantasma app-boton-barra" href="dashboard.html" style="color:inherit">Dashboard</a>
+      <span class="app-usuario" id="app-usuario" hidden></span>
+      <a class="sd-boton chico primario" id="app-menu" href="menu" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span id="app-menu-texto">Menú</span>
+      </a>
+    </span>
+  </header>
+  <main id="app" class="app-principal">
+    <section id="modelo3d" class="seccion">
+      <div class="encabezado">
+        <h2>Modelo 3D</h2>
+        <p>Gemelo digital articulado: cinemática directa e inversa, pulsos del PLC y secuencias</p>
+      </div>
+
+      <div class="m3d">
+        <div class="m3d-visor">
+          <div class="m3d-lienzo" id="m3d-lienzo">
+            <div class="m3d-carga" id="m3d-carga">
+              <button class="boton boton-primario" id="m3d-cargar" type="button">Cargar visor 3D</button>
+              <small id="m3d-estado-carga">El visor (three.js) se descarga al llegar a esta sección.</small>
+            </div>
+          </div>
+          <div class="m3d-barra">
+            <div class="m3d-vistas" role="group" aria-label="Vistas rápidas de la cámara">
+              <button type="button" class="boton boton-chico" data-vista="iso">Isométrica</button>
+              <button type="button" class="boton boton-chico" data-vista="frontal">Frontal</button>
+              <button type="button" class="boton boton-chico" data-vista="lateral">Lateral</button>
+              <button type="button" class="boton boton-chico" data-vista="superior">Superior</button>
+            </div>
+            <div class="m3d-vistas" role="group" aria-label="Capas del visor">
+              <button type="button" class="boton boton-chico" id="m3d-ver-espacio" aria-pressed="false">Espacio de trabajo</button>
+              <button type="button" class="boton boton-chico" id="m3d-ver-traza" aria-pressed="true">Trayectoria</button>
+            </div>
+          </div>
+          <div class="m3d-chips" id="m3d-chips" aria-live="polite"></div>
+        </div>
+
+        <div class="m3d-panel">
+          <div class="pestanas" role="tablist" aria-label="Modo de control">
+            <button class="pestana" role="tab" id="tab-articular" aria-controls="m3d-articular" aria-selected="true">Articular</button>
+            <button class="pestana" role="tab" id="tab-cartesiano" aria-controls="m3d-cartesiano" aria-selected="false" tabindex="-1">Cartesiano</button>
+            <button class="pestana" role="tab" id="tab-secuencias" aria-controls="m3d-secuencias" aria-selected="false" tabindex="-1">Secuencias</button>
+            <button class="pestana" role="tab" id="tab-conexion" aria-controls="m3d-conexion" aria-selected="false" tabindex="-1">Conexión</button>
+          </div>
+
+          <div class="m3d-pagina" id="m3d-articular" role="tabpanel" aria-labelledby="tab-articular">
+            <div class="m3d-control">
+              <label for="m3d-theta">θ base <small>motor Z · NEMA 17</small></label>
+              <input type="range" id="m3d-theta" data-eje="theta" step="0.5">
+              <input type="number" class="m3d-num" id="m3d-theta-num" data-eje="theta" step="0.5" aria-label="θ base en grados">
+              <span class="m3d-unidad">°</span>
+            </div>
+            <div class="m3d-control">
+              <label for="m3d-sx">Carro X <small>husillo inferior · alcance</small></label>
+              <input type="range" id="m3d-sx" data-eje="sX" step="0.5">
+              <input type="number" class="m3d-num" id="m3d-sx-num" data-eje="sX" step="0.5" aria-label="Carro X en milímetros">
+              <span class="m3d-unidad">mm</span>
+            </div>
+            <div class="m3d-control">
+              <label for="m3d-sy">Carro Y <small>husillo superior · altura</small></label>
+              <input type="range" id="m3d-sy" data-eje="sY" step="0.5">
+              <input type="number" class="m3d-num" id="m3d-sy-num" data-eje="sY" step="0.5" aria-label="Carro Y en milímetros">
+              <span class="m3d-unidad">mm</span>
+            </div>
+            <p class="m3d-ayuda" id="m3d-aviso-mover" hidden>El programa cargado en el PLC no acepta posiciones desde la PC: aquí se ve el brazo real. Homing y secuencias: selector del panel en AUTOMÁTICO y botones Homing / Iniciar. Garra: selector en MANUAL. Para mover a cualquier posición cargue el programa del gemelo digital.</p>
+            <div class="m3d-botones">
+              <button type="button" class="boton" id="m3d-garra" aria-pressed="false">Cerrar garra</button>
+              <button type="button" class="boton" id="m3d-homing">Homing</button>
+              <button type="button" class="boton" id="m3d-detener">Detener</button>
+            </div>
+            <div class="m3d-control m3d-control-simple">
+              <label for="m3d-velocidad">Velocidad <small>de la simulación</small></label>
+              <input type="range" id="m3d-velocidad" min="10" max="100" step="5" value="40">
+              <output id="m3d-velocidad-txt" for="m3d-velocidad">40 mm/s</output>
+            </div>
+            <label class="m3d-check"><input type="checkbox" id="m3d-pto" checked> Imitar el tren de pulsos compartido de la planta (relés K1 y K2): X e Y avanzan juntos y el de menor recorrido se detiene antes</label>
+          </div>
+
+          <div class="m3d-pagina" id="m3d-cartesiano" role="tabpanel" aria-labelledby="tab-cartesiano" hidden>
+            <p class="m3d-ayuda">Posición objetivo de la garra (TCP). Origen en el eje de giro sobre la mesa; X hacia el sensor inductivo (θ = 0) y Z hacia arriba. La zona que alcanza la garra es estrecha (los dos carros se mueven en diagonal): parta de «Usar posición actual» y cambie los valores de a poco; si un punto queda fuera, la página propone el más cercano.</p>
+            <form id="m3d-form-xyz" class="m3d-xyz">
+              <label>X <input type="number" id="m3d-x" step="1" required> <span>mm</span></label>
+              <label>Y <input type="number" id="m3d-y" step="1" required> <span>mm</span></label>
+              <label>Z <input type="number" id="m3d-z" step="1" required> <span>mm</span></label>
+              <div class="m3d-botones">
+                <button type="submit" class="boton boton-primario">Mover (trayectoria recta)</button>
+                <button type="button" class="boton" id="m3d-usar-actual">Usar posición actual</button>
+              </div>
+            </form>
+            <div class="m3d-mensaje" id="m3d-msg-xyz" role="status"></div>
+          </div>
+
+          <div class="m3d-pagina" id="m3d-secuencias" role="tabpanel" aria-labelledby="tab-secuencias" hidden>
+            <p class="m3d-ayuda">Grabe puntos (posición y garra), reprodúzcalos y expórtelos como tabla de pulsos para programar el PLC. Se guardan en este navegador.</p>
+            <div class="m3d-botones">
+              <button type="button" class="boton boton-primario" id="m3d-grabar">Grabar punto</button>
+              <button type="button" class="boton" id="m3d-reproducir">Reproducir</button>
+              <button type="button" class="boton" id="m3d-borrar">Borrar todo</button>
+            </div>
+            <ol class="m3d-lista" id="m3d-lista" aria-label="Puntos de la secuencia"></ol>
+            <div class="m3d-botones">
+              <button type="button" class="boton boton-chico" id="m3d-exp-json">Exportar JSON</button>
+              <button type="button" class="boton boton-chico" id="m3d-exp-csv">Exportar CSV de pulsos</button>
+              <label class="boton boton-chico" for="m3d-imp-json">Importar JSON</label>
+              <input type="file" id="m3d-imp-json" accept="application/json,.json" class="oculto-visual">
+            </div>
+            <div class="m3d-mensaje" id="m3d-msg-seq" role="status"></div>
+          </div>
+
+          <div class="m3d-pagina" id="m3d-conexion" role="tabpanel" aria-labelledby="tab-conexion" hidden>
+            <p class="m3d-ayuda">Con la app del gemelo digital (<span class="codigo-inline">programas/gemelo-digital/app/gemelo_brazo.py</span>) esta vista sigue al brazo real conectado al PLC y, si el programa del PLC lo permite, lo mueve.</p>
+            <div class="m3d-xyz">
+              <label>Modo
+                <select id="m3d-modo">
+                  <option value="simulacion">Simulación (sin PLC)</option>
+                  <option value="planta" selected>Brazo real (app del gemelo)</option>
+                </select>
+              </label>
+              <label>URL de la app <input type="url" id="m3d-url" placeholder="este mismo servidor" value=""></label>
+              <div class="m3d-botones"><button type="button" class="boton" id="m3d-probar">Leer estado</button></div>
+            </div>
+            <div class="m3d-planta" id="m3d-planta" hidden>
+              <div class="m3d-mensaje" id="m3d-planta-info" role="status"></div>
+              <p class="m3d-ayuda" id="m3d-solo-lectura" hidden><strong>Solo lectura.</strong> Esta página muestra el brazo real pero no puede moverlo. Para mandarlo use la app del gemelo en la PC conectada al PLC; aquí puede volver al modo Simulación para probar movimientos.</p>
+              <label class="m3d-check" id="m3d-mando-fila"><input type="checkbox" id="m3d-mando"> Habilitar el mando del brazo real desde esta página (con alguien junto a la parada de emergencia)</label>
+              <div class="m3d-botones" id="m3d-planta-ordenes">
+                <button type="button" class="boton" data-orden="iniciar">Iniciar (homing o secuencia siguiente)</button>
+                <button type="button" class="boton" data-orden="rearmar">Rearmar</button>
+                <button type="button" class="boton boton-peligro" data-orden="emergencia">Paro de emergencia (PC)</button>
+              </div>
+              <div class="m3d-control m3d-control-simple" id="m3d-planta-vel">
+                <label for="m3d-hz">Pulsos <small>X/Y y base</small></label>
+                <input type="range" id="m3d-hz" min="500" max="5000" step="250" value="4000">
+                <output id="m3d-hz-txt" for="m3d-hz">4000 Hz</output>
+              </div>
+              <details class="m3d-calibrar" id="m3d-cal-base">
+                <summary>Calibrar la base (pulsos por grado)</summary>
+                <p class="m3d-ayuda">1) Haga homing o pase la base por el sensor inductivo (θ = 0). 2) Gírela con el panel hasta un ángulo que pueda medir (por ejemplo 90°). 3) Escriba el ángulo medido, positivo si giró como I1.0 y negativo si giró como I1.1, y pulse Calibrar.</p>
+                <div class="m3d-xyz">
+                  <label>Ángulo medido <input type="number" id="m3d-cal-ang" step="0.5" placeholder="90"> <span>°</span></label>
+                  <div class="m3d-botones"><button type="button" class="boton" id="m3d-cal-btn">Calibrar</button></div>
+                </div>
+              </details>
+              <div class="m3d-mensaje" id="m3d-msg-planta" role="status"></div>
+            </div>
+            <pre class="m3d-respuesta" id="m3d-respuesta" aria-live="polite"></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="m3d-telemetria" id="m3d-telemetria" aria-label="Telemetría"></div>
+    </section>
+
+  </main>
+  <script src="js/cinematica.js"></script>
+  <script src="js/conexion-plc.js"></script>
+  <script type="module" src="js/modelo3d.js"></script>
+  <script>
+    // Barra superior: conexión, mando, usuario, menú e instalación
+    (function () {
+      const $ = id => document.getElementById(id);
+      const yo = window.GEMELO_USUARIO || { usuario: 'local', rol: 'operador', local: true };
+      if (yo.menu) { $('app-menu').hidden = false; if (yo.modo) $('app-menu-texto').textContent = 'Menú · ' + yo.modo; }
+      if (!yo.local) {
+        const us = $('app-usuario');
+        us.hidden = false;
+        us.append(yo.usuario + ' · ' + yo.rol + ' ');
+        const a = document.createElement('a'); a.href = 'salir'; a.className = 'sd-boton chico fantasma app-boton-barra'; a.textContent = 'Salir'; us.append(a);
+      }
+      async function ver() {
+        const con = $('app-conexion'), man = $('app-mando');
+        try {
+          const r = await fetch('api/estado', { cache: 'no-store' });
+          if (r.status === 401) { location.href = 'login'; return; }
+          if (r.status === 503 && yo.menu) { location.href = 'menu'; return; }
+          const e = await r.json();
+          con.className = 'sd-pastilla ' + (e.conectado ? 'ok' : 'mal');
+          con.textContent = e.conectado ? 'PLC conectado · ' + e.perfil : 'Sin PLC' + (e.error ? ': ' + e.error : '');
+          con.title = e.error || '';
+          man.hidden = !e.conectado;
+          man.className = 'sd-pastilla ' + (e.mando && e.mando_de === yo.usuario ? 'ok' : e.mando ? 'aviso' : '');
+          man.textContent = !e.mando ? 'Sin mando' : e.mando_de === yo.usuario ? 'Usted tiene el mando' : 'Mando: ' + e.mando_de;
+        } catch (err) {
+          con.className = 'sd-pastilla mal';
+          con.textContent = 'La app no responde';
+          man.hidden = true;
+        }
+        setTimeout(ver, 1000);
+      }
+      ver();
+      let aviso = null;
+      window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); aviso = e; $('instalar').hidden = false; });
+      $('instalar').addEventListener('click', async () => { if (!aviso) return; aviso.prompt(); await aviso.userChoice; aviso = null; $('instalar').hidden = true; });
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    })();
+  </script>
+</body>
+</html>

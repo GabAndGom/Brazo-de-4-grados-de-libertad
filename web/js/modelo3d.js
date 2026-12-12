@@ -13,7 +13,7 @@ const PLC = window.ConexionPLC;
 const $ = s => document.querySelector(s);
 const P = K.parametros, T = K.transmision, D = K.derivados;
 const RAD = Math.PI / 180, M = 0.001;
-const RUTA_GLB = window.RUTA_GLB_BRAZO || 'global/modelo-3d/brazo_xk-js1-1.glb';   // la app de escritorio usa su copia
+const RUTA_GLB = window.RUTA_GLB_BRAZO || 'planta/modelo-3d/brazo_xk-js1-1.glb';   // la app de escritorio usa su copia
 const CLAVE_SEQ = 'brazo-xk-js1-1-secuencia';
 const LIMITES = {
   theta: [P.thetaMin, P.thetaMax],

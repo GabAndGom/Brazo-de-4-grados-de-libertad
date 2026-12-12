@@ -4,7 +4,7 @@
  * Dos modos:
  *  - "simulacion": la página mueve su propia simulación (sin hardware).
  *  - "planta": la página habla con la app del gemelo digital
- *    (semestres/2026_II/gemelo-digital/app/gemelo_brazo.py), que lee y escribe el S7-200
+ *    (programas/gemelo-digital/app/gemelo_brazo.py), que lee y escribe el S7-200
  *    por el cable USB-PPI. Si la página se abre desde la app (http://localhost:8050) el
  *    modo planta se activa solo.
  *

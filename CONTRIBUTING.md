@@ -6,24 +6,24 @@ Guía para el equipo: dónde poner cada archivo y cómo hacer que aparezca bien 
 
 | Qué es | Dónde va |
 |---|---|
-| Informe de laboratorio (PDF entregable) | `semestres/2026_II/laboratorios/labNN_.../` |
-| Fuente LaTeX de un informe o manual | `semestres/2026_II/desarrollo/fuentes/` (misma estructura; se compila con `desarrollo/compilar_documentos.py`) |
-| Material de trabajo no entregable (seguimiento, notas, levantamiento) | `semestres/2026_II/desarrollo/` |
-| Guía de laboratorio | `semestres/2026_II/guias/` |
-| Plano eléctrico (`.dwg`, `.pdf`) | `semestres/2026_II/documentacion/planos_isa/electrico/` |
-| P&ID (`.dwg`, `.pdf`) | `semestres/2026_II/documentacion/planos_isa/pid/` |
-| Programa del PLC (`.mwp`, `.awl`) | `semestres/2026_II/gemelo-digital/plc/` (el original, en `programas-plc/`) |
-| App del gemelo, middleware, API, dashboard | `semestres/2026_II/gemelo-digital/app/` |
-| Base de datos (modelo, `.sql`, mockups) | `semestres/2026_II/database/` |
-| Datos de ensayos de un laboratorio | `semestres/2026_II/laboratorios/labNN_.../` |
-| Cinemática e informe del modelo 3D | `semestres/2026_II/modelo-3d/` |
-| Modelo 3D (`.glb`) y su generador | `global/modelo-3d/` |
-| Foto de un componente de la planta | `global/fotos-planta/` (`.jpg`, máximo ~1600 px) |
-| Datasheet de un componente | `global/datasheets/` |
-| Manual | `global/manuales/` |
-| Norma | `global/normativas/` |
+| Informe de laboratorio (PDF entregable) | `documentos/laboratorios/labNN_.../` |
+| Fuente LaTeX de un informe o manual | `documentos/desarrollo/fuentes/` (misma estructura; se compila con `desarrollo/compilar_documentos.py`) |
+| Material de trabajo no entregable (seguimiento, notas, levantamiento) | `documentos/desarrollo/` |
+| Guía de laboratorio | `documentos/guias/` |
+| Plano eléctrico (`.dwg`, `.pdf`) | `documentos/documentacion/planos_isa/electrico/` |
+| P&ID (`.dwg`, `.pdf`) | `documentos/documentacion/planos_isa/pid/` |
+| Programa del PLC (`.mwp`, `.awl`) | `programas/gemelo-digital/plc/` (el original, en `programas/plc/ingenieria-inversa/`) |
+| App del gemelo, middleware, API, dashboard | `programas/gemelo-digital/app/` |
+| Base de datos (modelo, `.sql`, mockups) | `documentos/database/` |
+| Datos de ensayos de un laboratorio | `documentos/laboratorios/labNN_.../` |
+| Cinemática e informe del modelo 3D | `planta/modelo-3d/` |
+| Modelo 3D (`.glb`) y su generador | `planta/modelo-3d/` |
+| Foto de un componente de la planta | `galeria/` (`.jpg`, máximo ~1600 px) |
+| Datasheet de un componente | `planta/datasheets/` |
+| Manual | `planta/manuales/` |
+| Norma | `planta/normativas/` |
 
-Al empezar un nuevo semestre se crea su carpeta (por ejemplo `semestres/2027_I/`) y se cambia `"actual"` en `config/semestres.json`.
+Al cerrar la gestión, el contenido de `documentos/` (y lo propio del semestre en `programas/`) se mueve con `git mv` a `repositorio/<gestión>/` (por ejemplo `repositorio/2026_II/`), se cambia `"actual"` en `config/semestres.json` y se ajustan las rutas de `"rutas_actual"` en el mismo archivo. Lo que ya está en `repositorio/` no se modifica.
 
 GitHub no guarda carpetas vacías: para crear una carpeta nueva, subir junto con el primer archivo o con un `README.md` que explique qué va ahí. Ese README se muestra en el explorador de la página.
 
@@ -57,7 +57,7 @@ GitHub no guarda carpetas vacías: para crear una carpeta nueva, subir junto con
 
 ```bash
 git pull
-git add semestres/2026_II/laboratorios/lab02_planos_e_interfaces/informe_lab02.pdf
+git add documentos/laboratorios/lab02_planos_e_interfaces/informe_lab02.pdf
 git commit -m "Informe 2: modelado del brazo"
 git push
 ```
@@ -71,7 +71,7 @@ La página se actualiza sola en uno o dos minutos (el estado del despliegue de C
 Sin configurar nada, la página usa el nombre del archivo como título. Para ponerle un título y una descripción:
 
 ```json
-"semestres/2026_II/laboratorios/lab02_planos_e_interfaces/informe_lab02.pdf": {
+"documentos/laboratorios/lab02_planos_e_interfaces/informe_lab02.pdf": {
   "titulo": "Informe 2 - Modelado del brazo",
   "descripcion": "Cinemática directa e inversa y función de transferencia de los ejes.",
   "subsistemas": [1, 2]
@@ -110,9 +110,9 @@ Los valores marcados `SUPUESTO` todavía no se midieron en la planta. Al cambiar
 depende de él:
 
 ```bash
-node global/modelo-3d/generar_modelo.js                          # modelo 3D (.glb)
-node semestres/2026_II/modelo-3d/cinematica/pruebas_cinematica.js  # pruebas, parametros.json y tabla
-python3 semestres/2026_II/modelo-3d/cinematica/graficas_cinematica.py  # figuras del informe
+node planta/modelo-3d/generar_modelo.js                          # modelo 3D (.glb)
+node planta/modelo-3d/cinematica/pruebas_cinematica.js  # pruebas, parametros.json y tabla
+python3 planta/modelo-3d/cinematica/graficas_cinematica.py  # figuras del informe
 ```
 
 - No editar a mano `brazo_xk-js1-1.glb` ni `parametros.json`: se generan.

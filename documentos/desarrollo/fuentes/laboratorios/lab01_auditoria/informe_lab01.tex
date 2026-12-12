@@ -1,0 +1,620 @@
+% Informe del laboratorio 1: auditoría de la planta y levantamiento de requerimientos
+% Compilar desde esta carpeta: pdflatex informe_lab01.tex (tres veces) o con desarrollo/compilar_documentos.py
+\documentclass[a4paper,11pt]{article}
+\input{../informe_comun}
+\tikzset{
+  blq/.style={draw, rounded corners=2pt, fill=white, align=center, font=\scriptsize, minimum height=10mm, inner sep=3pt, text width=#1},
+  blq/.default=22mm,
+  sig/.style={-{Stealth[length=2mm]}, thick},
+  mec/.style={-{Stealth[length=2mm]}, line width=1.6pt, grisos},
+  dis/.style={-{Stealth[length=2mm]}, thick, dashed, verde},
+  per/.style={-{Stealth[length=2mm]}, thick, rojo},
+}
+
+\begin{document}
+\portada{1}{Auditoría de la planta y levantamiento de requerimientos}{martes 4 de agosto de 2026}{martes 18 de agosto de 2026}{semanas 1 y 2}
+
+\tableofcontents
+\newpage
+
+\section{Introducción}
+En la gestión II/2026 el laboratorio de pregrado funciona como centro de entrenamiento de la mención de Control y Sistemas: tres asignaturas concurrentes (Sistemas de Control II, ETN-902; Aplicación de Técnicas de Control, ETN-1034; y Bases de Datos, ETN-1000) trabajan sobre las mismas plantas físicas bajo el hilo conductor del Ciclo de Vida del Desarrollo de Sistemas (SDLC) y la filosofía Kaizen de mejora continua.
+
+A la escuadra le corresponde el \textbf{brazo robótico XK-JS1-1 de 4 grados de libertad}. Este primer laboratorio es la fase de requerimientos del ciclo de vida: se audita la planta cable por cable, se contrasta con el plano eléctrico heredado de la gestión anterior y se define qué datos deberá guardar el sistema de información. El informe reúne los cuatro entregables de la guía: la ficha técnica unificada, el reporte de discrepancias Kaizen, el diagrama de bloques fenomenológico y el esquema de arquitectura de datos de tres capas.
+
+\section{Objetivos}
+\subsection{Mención Control Automático (ETN-902 / ETN-1034)}
+\begin{itemize}
+\item \textbf{Abstracción y fenomenología}: identificar y clasificar las variables del brazo (posición de cada eje, estado de la garra, señales eléctricas de mando) como variables manipuladas, controladas y de perturbación.
+\item \textbf{Ingeniería inversa}: localizar y caracterizar físicamente el hardware (PLC, drivers, motores paso a paso, relés, sensores y botonera) sin depender de manuales de fábrica.
+\item \textbf{Análisis de causalidad}: diagramar el proceso con bloques funcionales, establecer la relación causa--efecto entre MV, PV y DV y determinar las limitaciones de la operación en lazo abierto.
+\end{itemize}
+\subsection{Mención Sistemas Computacionales (ETN-1000)}
+\begin{itemize}
+\item \textbf{Análisis de arquitectura}: describir la transferencia de datos entre el PLC y un entorno cliente--servidor de tres capas.
+\item \textbf{Evaluación de la infraestructura local}: contrastar la capacidad y la latencia del enlace con el PLC frente a la viabilidad de un backend en la PC del laboratorio.
+\end{itemize}
+
+\section{Punto de partida y plan del laboratorio}
+\paragraph{Qué se recibió.} La escuadra no partió de cero: recibió los \emph{activos históricos} de la gestión anterior, que son el punto de comparación de toda la auditoría:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{4.4cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Activo histórico} & \textbf{Para qué se usó en este laboratorio}\\
+\midrule
+plano eléctrico de la gestión I/2026 (\codigo{brazo\_electrico\_historico.dwg}) & documento que se contrasta cable por cable con la planta (sección~\ref{sec:discrepancias})\\
+P\&ID histórico (\codigo{brazo\_pid\_historico.dwg}) & referencia de los instrumentos declarados; base de la versión 2.0 del laboratorio 2\\
+manual del fabricante XK-JS1-1 (en inglés) & tabla de entradas y salidas de fábrica y descripción mecánica del brazo\\
+programa original del PLC (\codigo{xk-js1\_espanol.mwp}) & qué salidas usa realmente el programa: confirma, por ejemplo, que Q0.1 genera el tren de X e Y\\
+hojas de datos de los componentes (\codigo{planta/datasheets/}) & rangos eléctricos de la ficha técnica\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Cómo se repartió el trabajo.} La guía organiza la escuadra en dos equipos que trabajan a la vez sobre la misma planta y se comunican con los mismos nombres:
+\begin{itemize}
+\item \textbf{Equipo de control (ETN-902 / ETN-1034)}: recorre la planta cable por cable, identifica el hardware, mide las señales y explica la causalidad del lazo.
+\item \textbf{Equipo de cómputo (ETN-1000)}: sigue el camino que hará cada dato desde el sensor hasta la base, entrevista al equipo de control para saber qué hay que guardar y dibuja la arquitectura y el modelo E-R preliminar.
+\end{itemize}
+Los dos equipos se cruzan en un punto: la \emph{clasificación de variables} (PV, MV, DV) que hace el equipo de control es la lista de lo que el equipo de cómputo debe almacenar. Por eso esa tabla aparece en las dos partes del informe.
+
+\paragraph{Plan de trabajo.}
+\begin{enumerate}
+\item Identificar la CPU, los módulos y cada equipo del tablero, y armar la ficha técnica con la placa del equipo y su hoja de datos (sección~\ref{sec:ficha}).
+\item Recorrer el plano histórico borne por borne, verificar la continuidad con el multímetro y anotar cada diferencia (sección~\ref{sec:discrepancias}).
+\item Medir de forma pasiva las señales del tablero, con la acción presente y en reposo, para armar el vector multifase.
+\item Con lo anterior, plantear la cadena causa--efecto, demostrar la ruptura de causalidad y dibujar el diagrama de bloques (secciones~\ref{sec:ruptura} y~\ref{sec:bloques}).
+\item Hacer el mantenimiento preventivo de lo que estaba dañado y repetir las pruebas funcionales (sección~\ref{sec:mantenimiento}).
+\item Con la clasificación de variables, levantar los requerimientos de persistencia, dibujar la arquitectura de tres capas y el E-R preliminar (sección~\ref{sec:arq}).
+\end{enumerate}
+
+\section{Alcance y limitaciones}
+El laboratorio establece la base conceptual y el levantamiento de activos. Conforme a la guía:
+\begin{itemize}
+\item no se modificó el cableado de la planta ni se cargó código en el PLC;
+\item no se energizaron actuadores de potencia sin la supervisión del docente o del auxiliar;
+\item las mediciones eléctricas fueron pasivas, con multímetro, sin intervenir el circuito de control.
+\end{itemize}
+Las únicas intervenciones físicas fueron de mantenimiento preventivo (resoldadura y aislamiento de conexiones de los finales de carrera y ajuste de borneras), descritas en la sección~\ref{sec:mantenimiento}.
+
+\paragraph{Por qué esas restricciones.} Una auditoría tiene que describir la planta \emph{como está}. Si durante el recorrido se cambiara un cable o se cargara otro programa en el PLC, el informe ya no compararía el plano histórico con la planta heredada, sino con una planta modificada, y las discrepancias perderían su valor. Además, el programa que trae el PLC es el único registro de cómo se usaba la planta: sobrescribirlo sin respaldo lo destruiría. Por la misma razón las mediciones fueron pasivas: el multímetro en modo voltímetro tiene una impedancia alta y no altera la señal que mide.
+
+\paragraph{Qué se podía y qué no se podía medir.} Con un multímetro se miden tensiones continuas y valores medios. No se mide la forma de un tren de pulsos (para eso hace falta un osciloscopio o un contador), ni la corriente de fase de los motores (hace falta una pinza amperimétrica de continua), ni la posición de los ejes (la planta no tiene encoders). Estas tres limitaciones aparecen marcadas en la tabla del vector multifase y se retoman en las conclusiones.
+
+\section{Marco teórico}
+\subsection{Norma ANSI/ISA-S5.1-2009 y diagramas P\&ID}
+La norma ANSI/ISA-S5.1-2009 define los símbolos y la identificación de instrumentos. Cada instrumento lleva un \emph{tag} formado por letras (la primera indica la variable medida y las siguientes la función: indicación, interruptor, control, relé) y un número de lazo. Por ejemplo, ZSL-102 es un interruptor de posición de límite bajo del lazo 102. Con esta nomenclatura cualquier ingeniero interpreta el plano sin haber participado en el diseño, condición necesaria para una auditoría. La norma ISO 10628 complementa a la ISA-S5.1 en la representación de los diagramas de proceso.
+
+\subsection{Ciclo de vida del desarrollo de sistemas y Kaizen}
+El SDLC organiza un proyecto en fases (requerimientos, diseño, implementación, verificación y mantenimiento). Kaizen aporta el mecanismo de mejora: cada discrepancia entre la documentación heredada y la planta real se convierte en un requerimiento de corrección para la fase siguiente.
+
+\subsection{Lazo abierto y lazo cerrado}
+En \textbf{lazo abierto} el controlador calcula la acción $u(t)$ a partir de la referencia $r(t)$ sin medir la salida $y(t)$: es simple, pero no corrige perturbaciones. En \textbf{lazo cerrado} un sensor mide $y(t)$, el controlador calcula el error $e(t) = r(t) - y(t)$ y actúa en función de él: $u(t) = C[e(t)]$.
+
+\subsection{Variables de proceso}
+\begin{itemize}
+\item \textbf{PV} (variable de proceso o controlada): la que se quiere llevar al valor deseado.
+\item \textbf{MV} (variable manipulada): la que el controlador ajusta para lograrlo.
+\item \textbf{DV} (variable de perturbación): entrada externa que afecta a la PV y que el controlador no maneja.
+\end{itemize}
+
+\subsection{Controlador lógico programable}
+El PLC ejecuta un ciclo de barrido repetitivo: lee las entradas, ejecuta el programa y actualiza las salidas, con una etapa de autodiagnóstico y comunicación entre ciclos. Para el control de movimiento, el S7-200 tiene además generadores de tren de pulsos (PTO) que funcionan en paralelo al ciclo de barrido.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=6mm and 9mm]
+\node[blq=26mm, fill=azulw!8] (e) {1. Lectura de entradas (I)};
+\node[blq=26mm, fill=naranja!12, right=of e] (p) {2. Ejecución del programa};
+\node[blq=26mm, fill=verde!10, right=of p] (s) {3. Actualización de salidas (Q)};
+\node[blq=30mm, below=of p] (d) {Autodiagnóstico y comunicación (PPI)};
+\node[etiq, above=2mm of e] {sensores, botonera};
+\node[etiq, above=2mm of s] {drivers, relés, garra};
+\draw[sig] (e) -- (p); \draw[sig] (p) -- (s); \draw[sig] (s) |- (d); \draw[sig] (d) -| (e);
+\end{tikzpicture}
+\caption{Ciclo de barrido del PLC Siemens S7-200 CPU 224.}
+\end{figure}
+
+\subsection{La planta: brazo XK-JS1-1}
+Es un brazo de 4 grados de libertad de configuración cilíndrica: una base que gira, un carro X de alcance horizontal, un carro Y de altura y una garra. Cada eje lo mueve un motor paso a paso con su driver; el PLC genera los pulsos y las direcciones. La referencia de posición la dan sensores discretos: un sensor inductivo en la base y finales de carrera en los carros. Desde el punto de vista del control, cada eje es un lazo cuya PV es la posición y cuya MV es el tren de pulsos; desde el sistema de información, cada eje es una fuente de telemetría.
+
+\begin{figure}[H]\centering
+\includegraphics[height=6.5cm, width=0.9\linewidth, keepaspectratio]{brazo_vista_general.jpg}
+\caption{Vista general del brazo XK-JS1-1.}
+\end{figure}
+
+%======================================================================
+\section{ETN-1034: inspección del procesamiento y ficha técnica}
+%======================================================================
+\subsection{CPU y módulos}
+El tablero tiene una sola CPU, \textbf{Siemens S7-200 CPU 224 CN DC/DC/DC} (referencia 6ES7 214-1AD23-0XB8), \textbf{sin módulos de expansión}: no hay módulo analógico EM 231 ni módulos digitales adicionales, de modo que todas las señales de la planta son discretas. Sus datos de catálogo son:
+\begin{itemize}
+\item alimentación de 24~V DC (rango admisible de 20,4 a 28,8~V);
+\item 14 entradas digitales de 24~V DC en dos grupos con común propio (1M para I0.0--I0.7 y 2M para I1.0--I1.5);
+\item 10 salidas digitales a transistor de 24~V DC, hasta 0,75~A por punto, en dos grupos (1L+/1M y 2L+/2M);
+\item dos salidas de pulsos de alta velocidad, Q0.0 y Q0.1, con generador PTO de hasta 20~kHz;
+\item puerto 0 RS-485 con protocolo PPI, para la programación con STEP 7-Micro/WIN y la comunicación con una PC.
+\end{itemize}
+\begin{figure}[H]\centering
+\includegraphics[height=6cm, width=0.8\linewidth, keepaspectratio]{plc_s7-200_cpu224.jpg}
+\caption{CPU S7-200 CPU 224 CN del tablero.}
+\end{figure}
+
+\paragraph{Cómo se identificó.} Con la referencia de la placa de la CPU se buscó su hoja de datos oficial (\codigo{planta/datasheets/plc\_s7-200\_cpu224\_6es7214-1ad23.pdf}). En el riel DIN del tablero no hay ningún módulo S7-22x conectado a la CPU, así que la planta trabaja solo con las 14 entradas y 10 salidas integradas. La sigla \emph{DC/DC/DC} dice que la CPU se alimenta con continua, que sus entradas son de 24~V DC y que sus salidas son a transistor (no a relé); esto último es lo que le permite generar trenes de pulsos de hasta 20~kHz.
+
+\paragraph{Datos de alimentación (hoja de datos).} La guía pide documentar la corriente nominal de alimentación. Estos son los valores de la hoja de datos que importan para el tablero:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{5.6cm} >{\raggedright}p{3.4cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Dato} & \textbf{Valor} & \textbf{Qué implica en la planta}\\
+\midrule
+tensión de alimentación L+ & 24~V DC (20,4 a 28,8~V) & la fuente de 24~V del tablero está dentro del rango\\
+corriente de entrada de la CPU & 110 a 700~mA & 110~mA sin carga; el máximo corresponde a la CPU con expansiones, que aquí no hay\\
+corriente de cierre (arranque) & 12~A máx. a 28,8~V & pico breve al energizar; lo soporta la fuente conmutada\\
+alimentación de sensores 24~V & 280~mA máx., protegida & disponible para el sensor inductivo y los finales de carrera\\
+entrada digital: «0» / «1» & 0--5~V / mín. 15~V; 2,5~mA típ. & criterio para interpretar las mediciones del vector multifase\\
+salida a transistor & 0,75~A por punto; 6~A por grupo & suficiente para las bobinas de K1, K2 y el solenoide de la garra\\
+salidas de pulsos Q0.0 y Q0.1 & hasta 20~kHz & solo dos generadores PTO para tres motores\\
+puerto 0 (RS-485) & PPI a 9,6 / 19,2 / 187,5~kbit/s & enlace con la PC (sección~\ref{sec:arq})\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Consecuencias para el proyecto.}
+\begin{itemize}
+\item \textbf{Sin módulo analógico (EM 231)}: la CPU no puede leer ninguna magnitud continua. Todo lo que el PLC sabe de la planta son bits. Esto anticipa la conclusión de la sección~\ref{sec:ruptura}: no hay forma de medir la posición dentro del PLC.
+\item \textbf{Solo dos generadores PTO}: con tres motores paso a paso, uno de los generadores tiene que compartirse. La inspección mostró cómo se resolvió: Q0.0 va a la base y Q0.1 se reparte entre X e Y con dos relés (discrepancia 6).
+\item \textbf{Salidas a transistor}: pueden encender la bobina de un relé o un solenoide de 24~V directamente, sin un relé intermedio. Esto explica por qué la garra no necesita el «K3» que dibuja el plano histórico (discrepancia 2).
+\end{itemize}
+
+\subsection{Ficha técnica unificada}\label{sec:ficha}
+\paragraph{Cómo se armó.} Para cada equipo del tablero y de la máquina se siguió el mismo orden: (1) localizarlo físicamente y fotografiarlo; (2) leer la marca y el modelo en su placa o etiqueta; (3) buscar la hoja de datos del modelo y tomar de ella el rango eléctrico; (4) clasificar su señal (digital, de pulsos o de potencia) según a qué borne del PLC o del driver llega. Donde la placa no se leía o el modelo no estaba en el plano histórico, se anotó lo verificado en la planta y no lo que decía el plano. La guía pide distinguir señales analógicas y digitales: en esta planta \textbf{no hay ninguna analógica}, porque la CPU no tiene módulo EM 231; lo que más se le parece son los trenes de pulsos, que son digitales pero codifican una cantidad (número de pulsos) y una velocidad (frecuencia).
+\begin{center}\small
+\begin{longtable}{>{\raggedright}p{2.6cm} >{\raggedright}p{3.6cm} >{\raggedright}p{2.4cm} >{\raggedright\arraybackslash}p{5.6cm}}
+\toprule
+\textbf{Equipo} & \textbf{Marca / modelo} & \textbf{Tipo de señal} & \textbf{Rango eléctrico y función}\\
+\midrule\endhead
+Protección general & Disyuntor diferencial DZ47LE-63, curva C & -- & 16~A, 230/400~V AC, fuga 30~mA; protege la entrada de 220~V\\
+Fuente & Fuente conmutada & -- & entrada 220~V AC; salidas 24~V DC y 5~V DC para PLC, drivers, relés y sensores\\
+Controlador & Siemens S7-200 CPU 224 CN DC/DC/DC & digital 24~V & 14 DI / 10 DO a transistor; PTO en Q0.0 y Q0.1\\
+Driver de X e Y & 2M542 (dos unidades) & digital (PUL, DIR, ENA optoacopladas) & 20--50~V DC, 1,0--4,2~A por fase; DIP para 1000 pulsos/vuelta\\
+Driver de la base & 2M530 & digital (PUL, DIR, ENA optoacopladas) & 18--50~V DC, 0,5--3,0~A por fase\\
+Motores de X e Y & NEMA 23, 57J1854-828 & potencia (bobinas A$\pm$, B$\pm$) & 2,8~A por fase, 1,8° por paso, híbrido bipolar\\
+Motor de la base & NEMA 17, 42J1848-604 & potencia (bobinas A$\pm$, B$\pm$) & 1,2~A por fase, 1,8° por paso (200 pasos/vuelta)\\
+Relés de selección & Omron MY2N-J 24~V DC (K1 y K2) & digital 24~V & bobina 24~V DC; dos contactos conmutados de 5~A; reparten el tren de pulsos de Q0.1 entre X e Y\\
+Finales de carrera & microinterruptores de palanca (4) & digital 24~V & contacto NA/NC, 5~A a 250~V AC; límites y origen de los carros X e Y\\
+Sensor de origen de la base & LJ12A3-4-Z/BX & digital NPN, NA & 6--36~V DC, alcance 4~mm, 100~Hz\\
+Garra & solenoide de 24~V DC & digital 24~V & accionado directamente por la salida Q0.7\\
+Botonera & pulsadores y selectores & digital 24~V & QS (general), QA (manual/automático), Reset, Start, Stop, S1--S7\\
+\bottomrule
+\end{longtable}\end{center}
+
+\begin{figure}[H]\centering
+\includegraphics[height=4.2cm, width=0.32\linewidth, keepaspectratio]{fuente_24v_5v.jpg}\hfill
+\includegraphics[height=4.2cm, width=0.32\linewidth, keepaspectratio]{disyuntor_dz47le-63.jpg}\hfill
+\includegraphics[height=4.2cm, width=0.32\linewidth, keepaspectratio]{drivers_2m542_2m530.jpg}
+\caption{Fuente conmutada de 24/5~V (izquierda), disyuntor DZ47LE-63 (centro) y drivers 2M542 y 2M530 (derecha).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[height=4.2cm, width=0.32\linewidth, keepaspectratio]{motores_nema23_ejes_xy.jpg}\hfill
+\includegraphics[height=4.2cm, width=0.32\linewidth, keepaspectratio]{motor_nema17_eje_z.jpg}\hfill
+\includegraphics[height=4.2cm, width=0.32\linewidth, keepaspectratio]{reles_omron_my2nj.jpg}
+\caption{Motores NEMA 23 de X e Y (izquierda), motor NEMA 17 de la base (centro) y los dos relés Omron MY2N-J (derecha).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[height=4.2cm, width=0.32\linewidth, keepaspectratio]{final_de_carrera_rieles_xy.jpg}\hfill
+\includegraphics[height=4.2cm, width=0.32\linewidth, keepaspectratio]{eje_z_sensor_inductivo.jpg}\hfill
+\includegraphics[height=4.2cm, width=0.32\linewidth, keepaspectratio]{garra_solenoide.jpg}
+\caption{Finales de carrera de los carros (izquierda), sensor inductivo de la base (centro) y garra de solenoide (derecha).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[height=4.5cm, width=0.6\linewidth, keepaspectratio]{botonera.jpg}
+\caption{Botonera de operación.}
+\end{figure}
+
+\paragraph{Lectura de la ficha: ¿los equipos son compatibles entre sí?} La ficha no es solo un inventario: cruzando los rangos se comprueba si la planta está bien dimensionada.
+\begin{itemize}
+\item \textbf{Driver y motor de X e Y.} El 2M542 entrega de 1,0 a 4,2~A por fase y el NEMA 23 pide 2,8~A: el driver puede ajustarse a la corriente del motor. Si se ajustara por encima de 2,8~A el motor se calentaría; por debajo, pierde par.
+\item \textbf{Driver y motor de la base.} El 2M530 entrega de 0,5 a 3,0~A y el NEMA 17 pide 1,2~A: también es compatible, pero su tabla de corriente es distinta de la del 2M542. Copiar la posición de los interruptores DIP de un driver al otro no da la misma corriente.
+\item \textbf{Tensión de los drivers.} Los dos modelos admiten de 18--20 a 50~V, y en el tablero se alimentan desde la fuente de 24~V, en el extremo bajo del rango. Un motor paso a paso pierde par al subir la velocidad, y lo pierde antes cuanto menor es la tensión del driver; esto limita la frecuencia de pulsos que se puede usar sin perder pasos y se tiene en cuenta en los ensayos de la fase 2.
+\item \textbf{Salidas del PLC y cargas.} Las bobinas de K1 y K2 y el solenoide de la garra son de 24~V DC y consumen mucho menos que los 0,75~A que admite cada salida a transistor: pueden conectarse directamente.
+\item \textbf{Sensor inductivo y entradas.} El LJ12A3-4-Z/BX es NPN: cuando detecta metal, cierra su salida a 0~V. Para que el PLC lo lea, el común de ese grupo de entradas debe ir a +24~V (lógica \emph{sourcing} de la entrada); la CPU 224 lo permite porque el común se elige por grupo.
+\end{itemize}
+
+%======================================================================
+\section{ETN-902: auditoría estática y reporte de discrepancias}
+%======================================================================
+\subsection{Plano histórico}
+Se recibió el plano eléctrico de la gestión anterior y se recorrió la planta cable por cable, verificando con el multímetro la continuidad entre cada borne del PLC, los drivers, los relés y los dispositivos de campo.
+
+\paragraph{Procedimiento de la auditoría.} Para que el recorrido fuera sistemático y nada quedara sin revisar, se siguió el mismo ciclo para cada conductor:
+\begin{enumerate}
+\item \textbf{Planta desenergizada.} El recorrido de continuidad se hizo con el disyuntor general abierto, como pide la guía al inicio de cada sesión. La continuidad solo se puede medir sin tensión: el multímetro inyecta su propia corriente y una tensión externa falsea la lectura o daña el instrumento.
+\item \textbf{Partir del PLC.} Se tomó cada borne de la CPU (I0.0 a I1.5, Q0.0 a Q1.1, comunes 1M, 2M, 1L+ y 2L+) y se siguió el conductor hasta su otro extremo: un driver, un relé, un sensor o la botonera.
+\item \textbf{Medir continuidad.} Con el multímetro en modo continuidad entre los dos extremos. Un pitido confirma que el cable une esos dos puntos; si no pita, el cable va a otro lugar o está cortado.
+\item \textbf{Comparar con el plano.} Se buscó la misma conexión en el plano histórico: si coincide, se marca como verificada; si el plano no la dibuja, la dibuja en otro borne o dibuja un componente que no existe, se anota como discrepancia.
+\item \textbf{Confirmar con la planta energizada.} La continuidad dice qué une un cable, pero no qué función cumple. Por eso las señales también se midieron con la planta energizada y bajo supervisión (vector multifase, más abajo), y la asignación de cada sensor se volvió a comprobar con el PLC en marcha en la fase 2 (ver el aviso al final de esta sección).
+\end{enumerate}
+
+\paragraph{Criterio para declarar una discrepancia.} Se registró como discrepancia todo lo que impediría a un técnico que no conoce la planta cablearla, programarla o repararla usando solo el plano: un borne que falta, una conexión dibujada distinta de la real, un componente inexistente o una información que el plano debería declarar y no declara. No se registraron diferencias de estilo de dibujo, que se tratan en el laboratorio 2.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figuras/plano_historico.png}
+\caption{Plano eléctrico histórico, con las marcas de la auditoría.}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=0.49\linewidth]{figuras/historico_pines_plc.png}\hfill
+\includegraphics[width=0.49\linewidth]{figuras/historico_dir_drivers.png}
+\caption{Detalle de los errores: bornes del PLC sin dibujar y el ``K3'' marcado como error de dibujo (izquierda); entradas DIR+ de los drivers de X e Y sin conexión (derecha).}
+\end{figure}
+
+\subsection{Reporte de discrepancias Kaizen}\label{sec:discrepancias}
+\begin{center}\small
+\begin{longtable}{c >{\raggedright}p{2.8cm} >{\raggedright}p{4.6cm} >{\raggedright\arraybackslash}p{5.6cm}}
+\toprule
+\textbf{Nº} & \textbf{Elemento} & \textbf{Plano histórico} & \textbf{Planta real (verificado)}\\
+\midrule\endhead
+1 & Bornes de E/S del PLC & varios bornes de entrada y salida sin dibujar & los bornes existen y están cableados; se verificaron por continuidad\\
+2 & Garra & la bobina del solenoide figura como un relé ``K3'' & no hay tercer relé: la salida Q0.7 acciona directamente el solenoide de 24~V de la garra\\
+3 & DIR+ del driver de X & entrada sin conexión & conectada a Q0.3 y funcional\\
+4 & DIR+ del driver de Y & entrada sin conexión & conectada a Q0.4 y funcional\\
+5 & Finales de carrera LS1--LS4 & en I0.0--I0.3 & en I0.1--I0.4 (desfase de un bit); I0.0 es el sensor inductivo de la base\\
+6 & Pulsos de X e Y & no se indica cómo se reparten & una sola salida PTO (Q0.1) llega a los dos drivers a través de los contactos de K1 (Q0.5) y K2 (Q0.6)\\
+7 & Realimentación de posición & no se declara la ausencia de sensores continuos & no hay encoders en ningún eje: la planta opera en lazo abierto con supervisión discreta (sección~\ref{sec:ruptura})\\
+\bottomrule
+\end{longtable}\end{center}
+Las discrepancias 1 a 6 son requerimientos de corrección para la versión 2.0 de los planos (laboratorio 2); la 7 condiciona toda la estrategia de control de las fases siguientes.
+
+\paragraph{Gravedad de cada discrepancia.} No todas las diferencias pesan igual. La tabla las ordena por la consecuencia que tendría usar el plano histórico tal como estaba:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{c >{\raggedright}X c}
+\toprule
+\textbf{Nº} & \textbf{Qué pasaría si se trabajara con el plano histórico} & \textbf{Gravedad}\\
+\midrule
+5 & un programa escrito con el mapa del plano leería el sensor inductivo de la base como si fuera el final de carrera X atrás: el homing de X terminaría en el lugar equivocado o no terminaría & alta\\
+3, 4 & quien repare la planta dejaría sin conectar la dirección de X e Y: los carros solo se moverían en un sentido & alta\\
+6 & un programa que mande pulsos a X sin cerrar K1 no mueve nada; cerrar K1 y K2 a la vez mueve los dos carros con los mismos pulsos & alta\\
+7 & se diseñaría un control realimentado sobre una medición que no existe & alta (de diseño)\\
+2 & se buscaría y se reemplazaría un relé K3 que no existe & media\\
+1 & el plano no sirve para localizar una falla en las E/S no dibujadas & media\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\aviso{\textbf{Verificación posterior (26/10/2026).} Durante la puesta en marcha del gemelo digital (fase 2) cada sensor se accionó a mano mientras un monitor por PPI registraba los cambios en el PLC. Esa verificación confirmó las discrepancias 3 a 6 y agregó tres que el recorrido con multímetro no podía detectar: el final de carrera del homing del carro Y es I0.3 (Y abajo) y no I0.4; el sentido del carro X es Q0.3 = 0 hacia adelante; y el PLC responde en la dirección PPI 6 a 19,2~kbit/s con el programa original. Están registradas en el manual técnico (capítulo 2, discrepancias Kaizen versión 2.0) y se incorporaron a los planos v2.0.}
+
+\subsection{Mapeo de variables y vector multifase}
+\paragraph{Qué es el vector multifase.} La guía pide ordenar las variables por la etapa del lazo en que aparecen: referencia, acción de control, actuación, planta y realimentación. Así se ve, de un vistazo, qué señal existe físicamente en cada etapa y cuál falta. La tabla tiene una fila por etapa y, para cada una, el punto físico donde se mide.
+
+\paragraph{Cómo se midió.} Las señales se midieron de forma pasiva con el multímetro en los bornes del tablero, con la acción presente y en reposo. El procedimiento fue:
+\begin{enumerate}
+\item multímetro en tensión continua (V DC), punta negra en el común del grupo (1M, 2M o el 0~V de la fuente) y punta roja en el borne de la señal;
+\item una persona en la botonera produce la acción (pulsar, mover un eje en jog, accionar la garra) mientras otra lee el valor; después se lee con la planta en reposo;
+\item se anotan los dos valores y se comparan con lo que debería dar según la hoja de datos.
+\end{enumerate}
+El multímetro muestra el valor medio, por eso los trenes de pulsos aparecen como tensiones bajas.
+\begin{center}\footnotesize
+\begin{longtable}{>{\raggedright}p{1.9cm} >{\raggedright}p{2.2cm} >{\raggedright}p{2.6cm} >{\raggedright}p{1.5cm} c c >{\raggedright\arraybackslash}p{2.3cm}}
+\toprule
+\textbf{Etapa} & \textbf{Variable} & \textbf{Punto físico} & \textbf{Señal} & \textbf{Con acción} & \textbf{En reposo} & \textbf{Observación}\\
+\midrule\endhead
+Referencia $r(t)$ & mando de botonera & QA, Reset, Start, Stop, S1--S7 (I0.5--I1.5) & digital 24~V & 21,6~V & 23,1~V & entradas del PLC\\
+Control $N_p, f_p$ & tren de pulsos & Q0.1 (X, Y por K1/K2), Q0.0 (base) & pulsos & 0,0--1,2~V & 0,1--0,2~V & valor medio\\
+Control $\vec D$ & dirección & Q0.3 (X), Q0.4 (Y), Q0.2 (base) & digital & 0,1--5,1~V & 0,1--5,1~V & entrada DIR de los drivers\\
+Control $y_G$ & garra & Q0.7 & digital 24~V & 23,2~V & 0,2~V & solenoide energizado\\
+Selección & bobinas K1, K2 & Q0.5, Q0.6 & digital 24~V & 0,0~V & 0,0--0,1~V & relés en reposo durante la medición\\
+Actuación $i_\varphi$ & corriente de fase & A$\pm$, B$\pm$ & analógica & -- & -- & requiere pinza amperimétrica\\
+Planta $\theta, x, y$ & posición & -- & -- & -- & -- & sin encoder: no medible\\
+Realim. $s_{FC}$ & finales de carrera & I0.1--I0.4 & digital 24~V & 21,6~V & 23,1~V & desfase de un bit frente al plano\\
+Realim. $s_{IND}$ & inductivo de la base & I0.0 & digital NPN & -- & -- & lógica: 0 en el origen\\
+Alimentación & rieles de 5~V y 24~V & 1M--1L+, 2M--2L+ & DC & 5,1--23,4~V & 5,2--23,7~V & dentro de rango\\
+\bottomrule
+\end{longtable}\end{center}
+
+\paragraph{Interpretación de las lecturas.}
+\begin{itemize}
+\item \textbf{Entradas (21,6~V con acción, 23,1~V en reposo).} La hoja de datos de la CPU dice que una entrada lee «1» desde 15~V y «0» por debajo de 5~V. Las dos lecturas están muy por encima de 15~V, así que, medidas respecto de 0~V, la diferencia de 1,5~V no basta para distinguir un estado lógico del otro; lo más probable es que refleje la caída de tensión en el cableado y el contacto cuando circula la corriente de la entrada (unos 2,5~mA). Como los comunes 1M y 2M van a +24~V, el estado de la entrada se ve midiendo \emph{entre la entrada y su común} o mirando el LED de la entrada en la CPU. Se registra tal cual se midió y queda como observación para las mediciones siguientes.
+\item \textbf{Trenes de pulsos (0 a 1,2~V).} Un tren de 24~V con ciclo útil del 50~\% daría unos 12~V de valor medio si estuviera activo todo el tiempo. Las lecturas son mucho menores porque el tren solo existe mientras el eje se mueve y el multímetro promedia sobre una ventana más larga que el movimiento. La lectura confirma que hay actividad en la salida, pero no dice nada de la frecuencia ni del número de pulsos.
+\item \textbf{Dirección (hasta 5,1~V).} Las salidas de dirección no llegan a 24~V. Esto es coherente con que la carga de la salida es la entrada optoacoplada DIR del driver, que limita la tensión. Que en reposo y con acción se lea lo mismo se explica porque la dirección es un nivel que se mantiene hasta que el programa la cambia.
+\item \textbf{Garra (23,2~V / 0,2~V).} Es la única salida con un cambio limpio entre 0 y 24~V: Q0.7 alimenta directamente el solenoide. Esta medición es la que demuestra que no hay un relé K3 intermedio (discrepancia 2).
+\item \textbf{Relés K1 y K2 (0~V).} Durante la medición no se ordenó ningún movimiento de X o Y, así que las bobinas estaban en reposo. La función de los relés se dedujo del cableado y del programa del PLC, no de esta medición.
+\end{itemize}
+
+\paragraph{Lo que no se pudo medir.} La corriente de fase de los motores ($i_\varphi$) necesita una pinza amperimétrica de continua; la forma y la frecuencia del tren de pulsos, un osciloscopio o el contador rápido (HSC) del propio PLC; y la posición de los ejes, un sensor que la planta no tiene. Las tres quedan como pendientes de medición y la tercera es el centro de la sección siguiente.
+
+%======================================================================
+\section{Análisis de causalidad}
+%======================================================================
+\subsection{Ruptura de causalidad}\label{sec:ruptura}
+El PLC genera pulsos y dirección; los drivers energizan las fases de los motores y el mecanismo se desplaza:
+\begin{equation}
+u(t) \rightarrow \text{driver} \rightarrow \text{motor} \rightarrow \text{mecanismo} \rightarrow y(t)
+\end{equation}
+En un control de posición realimentado, un sensor mediría $y(t)$ y el controlador actuaría sobre el error:
+\begin{equation}
+e(t) = r(t) - y(t), \qquad u(t) = C[e(t)]
+\end{equation}
+El brazo no tiene encoders ni otro medidor continuo de posición. El PLC solo conoce cuántos pulsos mandó; si cada pulso produce un desplazamiento ideal $\Delta q$, la posición estimada es
+\begin{equation}
+q_{est} = q_0 + N_p\,\Delta q
+\end{equation}
+con $q_0$ la posición de referencia (fijada en el homing) y $N_p$ el número de pulsos con su signo de dirección. La fricción en las guías, la variación de la carga, las holguras de la transmisión y la pérdida de pasos hacen que, en general,
+\begin{equation}
+q_{real} \neq q_{est}
+\end{equation}
+sin que el PLC pueda medir la diferencia. La cadena de realimentación $y(t) \rightarrow \text{sensor} \rightarrow \text{PLC}$ no existe. Lo único que vuelve al PLC son señales discretas de los finales de carrera y del sensor inductivo,
+\begin{equation}
+s_i(t) \in \{0, 1\}
+\end{equation}
+que indican solo si se alcanzó un punto físico concreto. La ruptura de causalidad se resume como
+\begin{equation}
+u(t) \rightarrow y(t) \quad \text{pero} \quad y(t) \not\rightarrow u(t)
+\end{equation}
+La acción de control produce efecto sobre la planta, pero ese efecto no vuelve al controlador: el brazo opera en \textbf{lazo abierto con supervisión discreta} y no se puede calcular $e(t)$ en tiempo real.
+
+\paragraph{Cuánto vale un error.} Para dar una escala al problema se usan los datos de los drivers y de la mecánica. Con los drivers configurados a 1000 pulsos por vuelta (posición de los DIP leída en la planta el 26/10/2026) y un husillo de 5~mm de paso (SUPUESTO, sin medir todavía):
+\[
+\Delta q = \frac{p}{N_{rev}} = \frac{5~\text{mm}}{1000~\text{pulsos}} = 0{,}005~\text{mm/pulso},\qquad
+\text{recorrido de 170~mm} = \frac{170}{0{,}005} = 34\,000~\text{pulsos}.
+\]
+Un motor de 1,8° por paso tiene 200 pasos enteros por vuelta, así que un paso entero equivale a $1000/200 = 5$ pulsos, es decir $0{,}025$~mm. Cuando el motor pierde pasos los pierde de a pasos enteros (el rotor salta al siguiente diente estable), y el PLC sigue sumando los pulsos como si se hubieran ejecutado. El error que queda en $q_{est}$ es entonces
+\[
+e_q = q_{real} - q_{est} = -0{,}025~\text{mm}\cdot n_{perdidos},
+\]
+y se \emph{acumula} de un movimiento al siguiente, porque cada movimiento parte de la posición estimada del anterior. La única forma de borrarlo es volver a un punto conocido.
+
+\paragraph{El homing como corrección discreta.} El homing lleva cada eje hacia su final de carrera de origen (o hacia el sensor inductivo, en la base) hasta que la entrada cambia de estado; en ese instante el PLC fija $q_{est} = q_0$. Es la única realimentación que existe, y tiene tres limitaciones: ocurre solo en un punto de cada eje, ocurre solo cuando se ordena (no durante el trabajo) y su exactitud depende de la repetibilidad del interruptor. Entre dos homings, el brazo no tiene forma de saber cuánto error lleva.
+
+\paragraph{Consecuencias para el control.} Las técnicas de control de las fases 2 y 3 (PID discreto, realimentación de estados, LQR) necesitan medir la salida en cada periodo de muestreo. Con la planta tal como está, esos controladores solo se pueden cerrar sobre la posición \emph{estimada}, que es la entrada integrada, no sobre la posición real. Para cerrar un lazo verdadero haría falta agregar un sensor continuo por eje (encoder rotativo en el motor o regla lineal en los carros). Esta es la conclusión de mayor peso del laboratorio.
+
+\subsection{Diagrama de bloques fenomenológico}\label{sec:bloques}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[blq=20mm, fill=azulw!8] (op) at (0,0) {Operador\\botonera};
+\node[blq=22mm, fill=naranja!12] (plc) at (3.4,0) {Controlador\\PLC S7-200};
+\node[blq=20mm] (dx) at (7.4,1.7) {Drivers 2M542\\(X, Y)};
+\node[blq=20mm] (db) at (7.4,0) {Driver 2M530\\(base)};
+\node[blq=18mm] (mx) at (10.4,1.7) {NEMA 23\\X, Y};
+\node[blq=18mm] (mb) at (10.4,0) {NEMA 17\\base};
+\node[blq=18mm] (sol) at (10.4,-1.7) {Solenoide\\garra};
+\node[blq=18mm, fill=gris] (pl) at (13.4,0) {Planta\\brazo 4 GDL};
+\node[blq=26mm, fill=rojo!8] (dv) at (13.4,2.6) {Perturbaciones $d(t)$: fricción, carga, holguras, pasos perdidos};
+\node[blq=26mm, fill=verde!10] (sen) at (8.9,-3.3) {Finales de carrera\\sensor inductivo};
+\draw[sig] (op) -- node[etiq, above]{$r(t)$} (plc);
+\draw[sig] (plc.east) -- ++(0.6,0) coordinate (n) |- (dx.west);
+\node[etiq, left] at ($(n)+(0,1.1)$) {$u(t)$: $N_p$, $f_p$, DIR};
+\draw[sig] (n) -- (db.west);
+\draw[sig] (plc.south east) ++(-0.3,0) |- node[etiq, below, pos=0.8]{Q0.7} (sol.west);
+\draw[sig] (dx) -- node[etiq, above]{$i_\varphi$} (mx);
+\draw[sig] (db) -- node[etiq, above]{$i_\varphi$} (mb);
+\draw[mec] (mx.east) -- ++(0.6,0) |- ($(pl.west)+(0,0.25)$);
+\draw[mec] (mb) -- (pl);
+\draw[mec] (sol.east) -- ++(0.6,0) |- ($(pl.west)+(0,-0.25)$);
+\draw[per] (dv) -- (pl);
+\draw[sig] (pl.east) -- ++(0.6,0) node[right, etiq]{$y(t)$};
+\draw[dis] (pl.south) |- (sen.east);
+\draw[dis] (sen.west) -| node[etiq, below, pos=0.3]{$s_i(t) \in \{0,1\}$} (plc.south);
+\end{tikzpicture}
+\caption{Diagrama de bloques fenomenológico: lazo abierto con supervisión discreta. Negro: señales de control; gris grueso: acople mecánico; verde discontinuo: realimentación discreta; rojo: perturbaciones. No existe la señal de error $e(t)$.}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Referencia $r(t)$}: orden discreta del operador por la botonera (Start, Stop, Reset, S1--S7) o, en automático, la secuencia programada.
+\item \textbf{Error $e(t)$}: no existe, porque no hay medición continua de $y(t)$.
+\item \textbf{Acción de control $u(t)$}: trenes de pulsos (PTO), dirección y la salida de la garra; es la MV.
+\item \textbf{Salida $y(t)$}: posición real de cada eje y estado de la garra; es la PV, pero no se mide de forma continua.
+\item \textbf{Realimentación discreta}: finales de carrera y sensor inductivo, solo en puntos fijos (homing y límites).
+\end{itemize}
+
+\subsection{Clasificación de variables}
+\begin{center}\small
+\begin{longtable}{>{\raggedright}p{1.4cm} >{\raggedright}p{4.2cm} >{\raggedright\arraybackslash}p{8.6cm}}
+\toprule
+\textbf{Tipo} & \textbf{Variable} & \textbf{Descripción y rango}\\
+\midrule\endhead
+MV & tren de pulsos por eje ($N_p$, $f_p$) & Q0.0 (base) y Q0.1 (X o Y, según K1/K2); pulsos de 24~V hasta 20~kHz\\
+MV & dirección por eje & Q0.2 (base), Q0.3 (X, 0 = adelante), Q0.4 (Y, 0 = arriba); digital 24~V\\
+MV & orden de la garra ($y_G$) & Q0.7, digital 24~V al solenoide\\
+PV & posición estimada por eje ($q_{est}$) & no medible directamente; se calcula como $q_0 + N_p\Delta q$\\
+PV & estado de la garra & abierta o cerrada; se infiere de Q0.7\\
+PV discreta & referencias de posición ($s_{FC}$, $s_{IND}$) & finales de carrera (I0.1--I0.4) y sensor inductivo (I0.0); solo puntos fijos\\
+DV & fricción en guías y transmisión & no medible eléctricamente; separa $q_{est}$ de $q_{real}$\\
+DV & carga en la garra & depende del objeto sujetado; no instrumentada\\
+DV & holguras y pérdida de pasos & error acumulativo no detectable sin realimentación continua\\
+\bottomrule
+\end{longtable}\end{center}
+
+\section{ETN-1034: mantenimiento preventivo inicial}\label{sec:mantenimiento}
+\paragraph{Por qué importa para el control.} Los finales de carrera son la única realimentación de la planta (sección~\ref{sec:ruptura}). Una conexión floja en uno de ellos no produce una falla evidente: produce un pulso falso o la pérdida de un flanco. Si el PLC ve un flanco falso durante el homing, fija el origen en un lugar equivocado y todos los movimientos siguientes heredan ese error; si no ve el flanco real, el carro sigue avanzando contra el tope mecánico. Por eso el mantenimiento empezó por las conexiones de esos sensores antes que por cualquier otra cosa.
+\paragraph{Sensores y conexiones.} La inspección visual de los finales de carrera encontró puntos de conexión débiles. Se resoldaron los conductores afectados y se protegieron con termocontraíble, para asegurar la continuidad y evitar contactos no deseados.
+\paragraph{Borneras.} Se revisaron y ajustaron los conductores de las borneras del tablero que tenían sujeción insuficiente, para eliminar falsos contactos y fallas intermitentes.
+\paragraph{Mediciones.} Junto con ETN-902 se midieron las señales de los sensores y de las salidas (vector multifase), siguiendo el procedimiento: identificar el elemento, localizar sus conductores, inspeccionar la conexión, medir de forma pasiva, comparar con el estado físico y registrar.
+\paragraph{Pruebas funcionales.} Después del mantenimiento el brazo respondió a las órdenes de movimiento y los finales de carrera conmutaron correctamente en las condiciones de prueba. No se observaron fallas en las conexiones intervenidas. Las holguras mecánicas de las transmisiones quedan registradas como perturbación (DV) del sistema.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{3cm} >{\raggedright}X >{\raggedright\arraybackslash}p{4.4cm}}
+\toprule
+\textbf{Actividad} & \textbf{Procedimiento} & \textbf{Resultado}\\
+\midrule
+Inspección visual & revisión de sensores, conductores y conexiones accesibles & estado general identificado\\
+Resoldadura & reparación de conexiones de los finales de carrera & continuidad y firmeza mejoradas\\
+Aislamiento & termocontraíble en las zonas intervenidas & uniones protegidas\\
+Borneras & ajuste de conductores flojos & sujeción mejorada\\
+Mediciones & medición pasiva de señales con ETN-902 & datos para el vector multifase\\
+Pruebas funcionales & movimiento de los ejes y conmutación de los finales & funcionamiento correcto\\
+\bottomrule
+\end{tabularx}\end{center}
+
+%======================================================================
+\section{ETN-1000: arquitectura de datos y requerimientos de persistencia}
+%======================================================================
+\subsection{Esquema de arquitectura de tres capas}\label{sec:arq}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[rounded corners, fill=azulw!5, draw=azulw!50] (0,-2.4) rectangle (4.6,2.2); \node[font=\small\bfseries, azulw] at (2.3,1.85) {Campo y control};
+\draw[rounded corners, fill=naranja!6, draw=naranja!50] (5.6,-2.4) rectangle (10.2,2.2); \node[font=\small\bfseries, naranja!80!black] at (7.9,1.85) {Aplicación};
+\draw[rounded corners, fill=verde!6, draw=verde!50] (11.2,-2.4) rectangle (15.8,2.2); \node[font=\small\bfseries, verde] at (13.5,1.85) {Datos};
+\node[blq=32mm] (s) at (2.3,0.6) {Sensores y botonera\\\tiny señales digitales de 24 V};
+\node[blq=32mm, fill=naranja!12] (p) at (2.3,-1.2) {PLC S7-200\\\tiny registros I, Q y memoria V};
+\node[blq=34mm] (m) at (7.9,0.6) {Middleware en la PC\\\tiny lectura cíclica, marca de tiempo, validación de órdenes};
+\node[blq=34mm] (u) at (7.9,-1.4) {Interfaz HMI y web\\\tiny operación y consulta};
+\node[blq=34mm] (b) at (13.5,-0.4) {Motor relacional\\\tiny tablas normalizadas, transacciones ACID};
+\draw[sig] (s) -- (p);
+\draw[sig, <->] (p.east) -- node[etiq, above, sloped]{PPI / RS-485} (m.west);
+\draw[sig, <->] (m) -- (u);
+\draw[sig] (m.east) -- node[etiq, above, sloped]{INSERT} (b.west);
+\draw[sig] (b.west) ++(0,-0.3) -- node[etiq, below, sloped]{SELECT} (u.east);
+\end{tikzpicture}
+\caption{Arquitectura cliente--servidor de tres capas para la telemetría del brazo.}
+\end{figure}
+\begin{enumerate}
+\item \textbf{Capa de campo y control.} Los finales de carrera, el sensor inductivo y la botonera entregan señales digitales al PLC, que genera los pulsos y las direcciones de los drivers. La posición es un valor estimado por conteo de pulsos, guardado en la memoria V del PLC; no hay medición continua.
+\item \textbf{Capa de aplicación (middleware).} Un servicio en la PC consulta cíclicamente al PLC por el puerto PPI (RS-485), asocia cada valor a su eje y a su punto de E/S, le agrega la marca de tiempo y lo entrega a la interfaz. En sentido inverso recibe las órdenes del operador (iniciar, detener, mover un eje, accionar la garra), valida su formato y las escribe en el PLC. También aplica la seguridad: si detecta una condición anormal (un final de carrera fuera del punto esperado, pérdida de comunicación) detiene el envío de órdenes y genera una alarma.
+\item \textbf{Capa de datos.} Un gestor relacional guarda ciclos de operación, órdenes, estados de E/S, posiciones estimadas, alarmas y tiempos de operación. Las transacciones cumplen ACID: atomicidad (un lote de registros se guarda completo o no se guarda), consistencia (los valores respetan rangos y claves), aislamiento (las lecturas de la interfaz no interfieren con las escrituras del middleware) y durabilidad (lo confirmado sobrevive a un corte de energía).
+\end{enumerate}
+
+\paragraph{Cómo viaja un dato, paso a paso.} Para el final de carrera X adelante (ZSH-102), desde que el carro lo pisa hasta que queda en la base:
+\begin{enumerate}
+\item el contacto cierra y la entrada I0.2 pasa a «1» (retardo de entrada de la CPU: 0,2 a 12,8~ms, configurable);
+\item en el siguiente ciclo de barrido el PLC copia la entrada a su imagen de proceso y el programa corta el tren de pulsos del eje;
+\item el middleware, en su siguiente lectura cíclica por PPI, recibe el byte de entradas IB0 y detecta que el bit 2 cambió;
+\item le pone la marca de tiempo de la PC, lo asocia al punto de E/S I0.2 y a su eje, y lo entrega a la interfaz;
+\item lo inserta en la base como un \emph{cambio de estado} de esa señal, dentro del ciclo de operación en curso;
+\item la interfaz y el dashboard lo leen de la base o del último estado que guarda el middleware.
+\end{enumerate}
+El paso 2 lo resuelve el PLC por sí solo, en milisegundos: la seguridad de la máquina no depende de la PC. Los pasos 3 a 6 son supervisión y registro, y toleran la latencia del enlace.
+
+\subsection{Evaluación de la infraestructura local y latencia}
+El cuello de botella del sistema es el enlace serie con el PLC, no la PC. En el puerto PPI cada carácter ocupa 11 bits, de modo que a 9600~bit/s un byte tarda 1,15~ms. Una lectura completa (petición de unos 33 bytes, silencio entre tramas, sondeo y respuesta de unos 67 bytes) dura del orden de 155~ms, es decir, unas 6 lecturas por segundo. Esta tasa es suficiente para supervisar posiciones estimadas y estados discretos, que cambian en escalas de décimas de segundo, y la genera un único maestro: los clientes de la interfaz leen el último estado guardado, sin cargar al PLC.
+
+\paragraph{Cálculo de la latencia.} Un carácter PPI lleva 1 bit de arranque, 8 de datos, 1 de paridad y 1 de parada: 11 bits. Entonces
+\[
+t_{byte} = \frac{11~\text{bit}}{9600~\text{bit/s}} = 1{,}146~\text{ms},\qquad
+t_{tramas} \approx (33 + 67)~\text{bytes} \times 1{,}146~\text{ms} \approx 115~\text{ms}.
+\]
+A ese tiempo de transmisión se suman el silencio que el protocolo exige entre tramas, el sondeo del maestro y el tiempo que el PLC tarda en responder (lo hace entre ciclos de barrido). La suma queda cerca de 155~ms por lectura. La cifra se comprobó después con el cliente PPI de la aplicación del gemelo: 155~ms para leer 40 bytes a 9,6~kbit/s y 145~ms a 19,2~kbit/s (mediciones del 26 y 27/10/2026, manual técnico, capítulo 13).
+
+\paragraph{¿Alcanza esa tasa?} Un carro recorre sus 170~mm en unos 8,5~s a 4~kHz. Con 6 lecturas por segundo, la PC ve unas 50 lecturas durante ese recorrido: suficiente para mostrar el movimiento y registrar cuándo empieza y termina. No alcanza para cerrar un lazo de control rápido desde la PC; por eso, si en la fase 3 se cierra un lazo, debe ejecutarse dentro del PLC.
+
+\paragraph{PC del laboratorio frente a PC industrial.} La guía pide contrastar la viabilidad de desplegar el backend en una PC industrial:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{3.2cm} >{\raggedright}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Criterio} & \textbf{PC de escritorio del laboratorio} & \textbf{PC industrial dedicada}\\
+\midrule
+carga de trabajo & unas pocas filas por segundo: muy por debajo de su capacidad & sobredimensionada para este volumen\\
+conexión con el PLC & cable USB-PPI (adaptador a RS-485) & igual; no mejora la latencia, que la fija el enlace serie\\
+entorno & laboratorio con temperatura y polvo controlados & pensada para ambiente de planta, que aquí no existe\\
+disponibilidad & ya está en la mesa de trabajo & habría que adquirirla\\
+riesgo & un apagado de la PC corta la supervisión, no la máquina: el PLC sigue protegiendo & igual\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Como la latencia la impone el enlace PPI y no la PC, una PC industrial no mejoraría el desempeño. La decisión es desplegar el backend en la PC conectada al PLC.
+
+Una PC de escritorio del laboratorio cubre con holgura el middleware y un gestor relacional local (PostgreSQL o MySQL): el volumen es de unas pocas filas por segundo. Por eso el backend se despliega en la misma PC conectada al PLC, sin necesidad de una PC industrial dedicada. Las fuentes de latencia del lado de la planta son el ciclo de barrido del PLC, la conmutación de los relés K1/K2 y la respuesta de los drivers.
+
+\subsection{Levantamiento de requerimientos de persistencia}
+A partir de la entrevista con el equipo de control y de la clasificación de variables, los datos se dividen en:
+\begin{itemize}
+\item \textbf{Persistentes} (se guardan en la base): ciclos de operación con su modo y duración, órdenes enviadas, estados de las entradas y salidas, posiciones estimadas por eje, alarmas (finales de carrera fuera de lugar, paro, pérdida de comunicación) y sesiones de los operadores.
+\item \textbf{No persistentes} (solo en memoria durante la ejecución): el valor instantáneo de cada lectura antes de agruparse, el estado de la interfaz y las variables intermedias del middleware.
+\end{itemize}
+
+\paragraph{Criterio de clasificación.} La guía pide entrevistar a los compañeros de control. Para cada variable de la tabla de clasificación se respondieron tres preguntas: ¿qué decisión se toma con este dato?, ¿hace falta su historia o basta con su valor actual?, ¿con qué frecuencia cambia? Las dos primeras deciden si el dato es persistente; la tercera, cómo se guarda.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{3.4cm} >{\raggedright}p{2.2cm} >{\raggedright}p{3.2cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Dato} & \textbf{Clase} & \textbf{Cuándo se guarda} & \textbf{Por qué se guarda así}\\
+\midrule
+posición estimada de cada eje & PV & muestreo periódico & cambia de forma continua durante el movimiento; su historia permite reconstruir trayectorias\\
+frecuencia y dirección de los trenes & MV & muestreo periódico & es la acción de control; junto a la PV permite analizar la respuesta de la planta (fase 2)\\
+finales de carrera, inductivo, relés, garra & PV / MV discretas & solo cuando cambian & son bits que pasan la mayor parte del tiempo sin cambiar: guardar cada lectura llenaría la base de filas repetidas\\
+órdenes del operador & evento & cada vez que se emiten & dicen quién hizo qué y cuándo; sin ellas no se puede auditar una falla\\
+alarmas & evento & al activarse y al despejarse & el tiempo entre una y otra mide cuánto duró la falla\\
+ciclos de operación & evento & al iniciar y al terminar & agrupan todo lo anterior; su duración es el tiempo de operación que pide la guía\\
+sesiones de operadores & evento & en cada ingreso & registro de acceso\\
+perturbaciones (DV) & DV & no se guardan por ahora & no hay sensor que las mida; el modelo debe permitir agregarlas cuando lo haya\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Volumen esperado.} Con 5 variables continuas muestreadas a 1 muestra por segundo, la base recibe $5 \times 3600 = 18\,000$ filas por hora de operación. Es un volumen bajo para cualquier gestor relacional, pero crece sin límite: el modelo debe separar las tablas que crecen (lecturas, eventos) de las que no cambian (planta, ejes, puntos de E/S), y las primeras deben poder consultarse por rango de tiempo.
+
+\subsection{Modelo entidad--relación preliminar}
+Una \textbf{planta} (el brazo XK-JS1-1) tiene varios \textbf{ejes de movimiento} (base, X, Y y garra), con su tipo de desplazamiento y recorrido, y un conjunto de \textbf{puntos de E/S} del PLC con su dirección física (I0.0, Q0.5\dots), tipo y clase de señal. Sobre la planta se ejecutan \textbf{ciclos de operación} en modo manual o automático. Durante un ciclo se registran \textbf{variables de proceso} (posiciones estimadas y estados de sensores) y \textbf{acciones de control} (pulsos, dirección, garra), cada una asociada a su eje y a su punto de E/S, con valor y marca de tiempo; se generan \textbf{alertas de desborde} con tipo, severidad y eje; y se registran los \textbf{tiempos de operación} de cada movimiento.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{3.4cm} >{\raggedright}p{4.6cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Entidad} & \textbf{Atributos principales} & \textbf{Relaciones}\\
+\midrule
+Planta & nombre, tipo & contiene ejes y puntos de E/S\\
+Eje de movimiento & tipo de desplazamiento, recorrido & base, X, Y o garra\\
+Punto de E/S & dirección física, tipo, clase de señal & origen o destino de variables y acciones\\
+Ciclo de operación & modo, inicio, fin & agrupa lecturas, órdenes y alertas\\
+Variable de proceso & tipo, valor, unidad, instante & eje y punto de E/S\\
+Acción de control & tipo, valor, instante & eje y punto de E/S\\
+Alerta de desborde & tipo, descripción, severidad, instante & eje que la originó\\
+Tiempo de operación & inicio, fin, duración & movimiento o ciclo completo\\
+\bottomrule
+\end{tabularx}\end{center}
+\begin{figure}[H]\centering
+\includegraphics[height=11cm, width=0.75\linewidth, keepaspectratio]{figuras/er_preliminar.png}
+\caption{Modelo entidad--relación preliminar (notación de Chen). Se formaliza y normaliza en el laboratorio 3.}
+\end{figure}
+
+\paragraph{Decisiones del modelo preliminar.}
+\begin{itemize}
+\item \textbf{El ciclo de operación como eje del modelo.} Toda lectura, orden y alerta pertenece a un ciclo. Así se puede responder «qué pasó durante esta sesión de trabajo» sin filtrar por fechas a mano.
+\item \textbf{El punto de E/S separado del eje.} Una misma señal física (por ejemplo, Q0.1) no pertenece a un solo eje: el tren de pulsos sirve a X y a Y. Separar la señal (dirección física) del eje (grado de libertad) evita repetir datos y refleja la discrepancia 6 de la auditoría.
+\item \textbf{La posición se guarda como estimación.} El atributo se llama posición \emph{estimada} y va asociado a su eje y a su ciclo, para que nadie lo confunda después con una medición.
+\end{itemize}
+
+\paragraph{Qué quedó por corregir.} El modelo preliminar tenía las entidades correctas, pero todavía no estaba normalizado: guardaba la posición de los tres ejes en un solo atributo, la duración de cada movimiento (que se calcula con el inicio y el fin) y ligaba la alerta a la variable en lugar del ciclo. Estas observaciones se resolvieron en el laboratorio 3 al llevar el modelo a la tercera forma normal.
+
+\section{Limitaciones}
+\begin{itemize}
+\item Las mediciones se hicieron con multímetro: dan tensiones continuas y valores medios, no la forma ni la frecuencia de los trenes de pulsos ni las corrientes de fase.
+\item La posición de los ejes no se pudo medir: no hay sensor. Toda afirmación sobre posición en este informe se refiere a la posición estimada por conteo de pulsos.
+\item El paso del husillo (5~mm) es un SUPUESTO; las resoluciones en milímetros que dependen de él deben confirmarse midiendo el avance real de un carro para un número conocido de pulsos.
+\item La asignación de algunas señales se confirmó recién con el PLC en marcha, en la fase 2 (aviso de la sección~\ref{sec:discrepancias}); el recorrido con multímetro, por sí solo, no permitía distinguir la función de cada sensor.
+\end{itemize}
+
+\section{Entregables (Definition of Done)}
+\begin{dod}
+Ficha técnica unificada & \cumple & sección~\ref{sec:ficha}: marca, modelo, tipo de señal y rango eléctrico de cada equipo\\
+Reporte de discrepancias Kaizen & \cumple & sección~\ref{sec:discrepancias}: siete discrepancias entre el plano histórico y la planta\\
+Diagrama de bloques fenomenológico & \cumple & sección~\ref{sec:bloques}, con $r(t)$, $u(t)$, $y(t)$, realimentación discreta y perturbaciones\\
+Esquema de arquitectura de datos de 3 capas & \cumple & sección~\ref{sec:arq}\\
+\end{dod}
+
+\section{Conclusiones}
+\subsection{Equipo de control (ETN-902 / ETN-1034)}
+\begin{enumerate}
+\item El brazo opera en \textbf{lazo abierto con supervisión discreta}: sin encoders no se puede generar el error $e(t)$ y la posición es una estimación por conteo de pulsos.
+\item Por esa razón el sistema es vulnerable a las perturbaciones mecánicas (fricción, carga, holguras): cada paso perdido se convierte en un error de posición acumulativo que el PLC no detecta hasta el siguiente homing.
+\item La auditoría encontró siete discrepancias con el plano histórico. Las más graves eran las entradas DIR+ de X e Y dibujadas sin conexión, el desfase de un bit en los finales de carrera y la garra dibujada como un relé ``K3'' inexistente; sin corregirlas la planta no se podría programar ni mantener a partir del plano.
+\item El mantenimiento preventivo dejó los sensores y las borneras en buen estado. Para las fases siguientes conviene usar rampas de aceleración en los trenes de pulsos para reducir la pérdida de pasos.
+\end{enumerate}
+\subsection{Equipo de cómputo (ETN-1000)}
+\begin{enumerate}
+\item Se clasificaron los datos en persistentes y no persistentes y se identificó el enlace PPI como el factor que limita la tasa de adquisición (unas 6 lecturas por segundo).
+\item La posición almacenada será una estimación y así debe registrarse: el modelo la asocia a su eje y a su ciclo para poder auditarla.
+\item El modelo E-R preliminar organiza planta, ejes, E/S, ciclos, variables, acciones, alertas y tiempos, y es la base del modelo normalizado del laboratorio 3.
+\end{enumerate}
+
+\section*{Bibliografía}
+\addcontentsline{toc}{section}{Bibliografía}
+\begin{enumerate}[label={[\arabic*]}, leftmargin=*]
+\item Nava Amador, J. A. \emph{Guía de Laboratorio Nº 1: auditoría y levantamiento de requerimientos}. ETN-902, ETN-1034, ETN-1000. UMSA, gestión II/2026.
+\item Escuadras de la gestión I/2026. Planos y esquemas eléctricos históricos del brazo de 4 GDL. UMSA, Facultad de Ingeniería.
+\item ISA. \emph{ANSI/ISA-S5.1-2009: Instrumentation Symbols and Identification}. Research Triangle Park, 2009.
+\item Siemens AG. \emph{S7-200 Programmable Controller System Manual}.
+\item Siemens AG. \emph{Micro Automation Positioning: biblioteca de posicionamiento por pulsos MAP SERV}, 2010.
+\item XK-JS1-1. \emph{Robotic Arm Training Device -- Instruction Book}.
+\item Shenzhen Just Motion Control. Manuales de los drivers de motores paso a paso de la serie 2M.
+\item OMRON Corporation. \emph{MY Series General-purpose Relays}, hoja de datos.
+\item Sensor inductivo LJ12A3-4-Z/BX, hoja de datos.
+\end{enumerate}
+
+\end{document}
