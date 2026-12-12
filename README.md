@@ -11,9 +11,9 @@ Repositorio de la escuadra del brazo de 4 GDL: auditoría, planos v2.0, base de 
 [![Página](https://img.shields.io/badge/Página-Ver%20documentación-f08a24?style=for-the-badge)](https://brazo-4gdl.pages.dev/)
 [![PLC](https://img.shields.io/badge/PLC-S7--200%20CPU%20224-00646E?style=for-the-badge&logo=siemens)](#ficha-técnica-del-hardware)
 [![Gestión](https://img.shields.io/badge/Gestión-II%2F2026-2f7fc1?style=for-the-badge)](#avance-por-semestre)
-[![Normas](https://img.shields.io/badge/Normas-ISA%20S5.1%20·%20IEC%2060617-8b1e1e?style=for-the-badge)](global/normativas)
+[![Normas](https://img.shields.io/badge/Normas-ISA%20S5.1%20·%20IEC%2060617-8b1e1e?style=for-the-badge)](planta/normativas)
 
-<img src="global/fotos-planta/brazo_vista_general.jpg" alt="Brazo XK-JS1-1 en el Laboratorio de Control" width="720">
+<img src="galeria/brazo_vista_general.jpg" alt="Brazo XK-JS1-1 en el Laboratorio de Control" width="720">
 
 [Descripción](#descripción) ·
 [Hardware](#ficha-técnica-del-hardware) ·
@@ -43,14 +43,14 @@ Levantamiento por inspección física y medición pasiva (Informe 1, II-2026).
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="global/fotos-planta/plc_s7-200_cpu224.jpg" width="240"><br><b>PLC S7-200 CPU 224</b></td>
-    <td align="center" width="33%"><img src="global/fotos-planta/drivers_2m542_2m530.jpg" width="240"><br><b>Drivers 2M542 y 2M530</b></td>
-    <td align="center" width="33%"><img src="global/fotos-planta/motores_nema23_ejes_xy.jpg" width="240"><br><b>Motores NEMA 23 (X-Y)</b></td>
+    <td align="center" width="33%"><img src="galeria/plc_s7-200_cpu224.jpg" width="240"><br><b>PLC S7-200 CPU 224</b></td>
+    <td align="center" width="33%"><img src="galeria/drivers_2m542_2m530.jpg" width="240"><br><b>Drivers 2M542 y 2M530</b></td>
+    <td align="center" width="33%"><img src="galeria/motores_nema23_ejes_xy.jpg" width="240"><br><b>Motores NEMA 23 (X-Y)</b></td>
   </tr>
   <tr>
-    <td align="center"><img src="global/fotos-planta/eje_z_sensor_inductivo.jpg" width="240"><br><b>Eje Z y sensor inductivo</b></td>
-    <td align="center"><img src="global/fotos-planta/garra_solenoide.jpg" width="240"><br><b>Garra con solenoide</b></td>
-    <td align="center"><img src="global/fotos-planta/botonera.jpg" width="240"><br><b>Botonera de operación</b></td>
+    <td align="center"><img src="galeria/eje_z_sensor_inductivo.jpg" width="240"><br><b>Eje Z y sensor inductivo</b></td>
+    <td align="center"><img src="galeria/garra_solenoide.jpg" width="240"><br><b>Garra con solenoide</b></td>
+    <td align="center"><img src="galeria/botonera.jpg" width="240"><br><b>Botonera de operación</b></td>
   </tr>
 </table>
 
@@ -69,7 +69,7 @@ Levantamiento por inspección física y medición pasiva (Informe 1, II-2026).
 | 11 | Garra | Solenoide | 24 V DC, ON/OFF | Abrir y cerrar la pinza |
 | 12 | Botonera | — | Start, Stop, Reset, S1-S7, Manual/Auto (QA), general (QS) | Interfaz del operador |
 
-Hojas de datos y manuales: [`global/datasheets`](global/datasheets) · [`global/manuales`](global/manuales) · todas las fotos en [`global/fotos-planta`](global/fotos-planta).
+Hojas de datos y manuales: [`planta/datasheets`](planta/datasheets) · [`planta/manuales`](planta/manuales) · todas las fotos en [`galeria`](galeria).
 
 ## Mapa de entradas y salidas
 
@@ -91,8 +91,8 @@ Según el vector multifase medido con multímetro (Informe 1, II-2026).
 ## Cinemática y modelo 3D
 
 <p align="center">
-  <img src="semestres/2026_II/desarrollo/fuentes/modelo-3d/informe/figuras/modelo_3d_lateral.png" width="640" alt="Modelo 3D articulado del brazo, vista lateral"><br>
-  <sub>Modelo 3D articulado con las piezas del modelo de Inventor del equipo (<code>global/modelo-3d/inventor/</code>), generado con <code>global/modelo-3d/generar_modelo.js</code>.</sub>
+  <img src="documentos/desarrollo/fuentes/modelo-3d/informe/figuras/modelo_3d_lateral.png" width="640" alt="Modelo 3D articulado del brazo, vista lateral"><br>
+  <sub>Modelo 3D articulado con las piezas del modelo de Inventor del equipo (<code>planta/modelo-3d/inventor/</code>), generado con <code>planta/modelo-3d/generar_modelo.js</code>.</sub>
 </p>
 
 El brazo **no es cartesiano**:
@@ -112,9 +112,9 @@ En el plano del brazo la movilidad es 2 (Grübler: 7 eslabones, 8 pares). Con el
 
 Las cotas del mecanismo vienen del modelo de Inventor del equipo (la cinemática reproduce su ensamble con 0,4 mm de error). Siguen siendo **SUPUESTOS**, a medir en la planta: paso del husillo de 5 mm/rev, micropasos del driver de la base, reducción 5:1 de la base y la posición de los finales de carrera. Los carros X e Y recorren 170 mm cada uno.
 
-- Desarrollo completo: [informe de cinemática y modelo 3D](semestres/2026_II/modelo-3d/informe/informe_cinematica_modelo_3d.pdf).
-- Ecuaciones resumidas: [cinematica_y_modelo_3d.md](semestres/2026_II/desarrollo/notas/cinematica_y_modelo_3d.md).
-- Medidas: [levantamiento](semestres/2026_II/desarrollo/fuentes/modelo-3d/levantamiento/levantamiento_medidas.md).
+- Desarrollo completo: [informe de cinemática y modelo 3D](planta/modelo-3d/informe/informe_cinematica_modelo_3d.pdf).
+- Ecuaciones resumidas: [cinematica_y_modelo_3d.md](documentos/desarrollo/notas/cinematica_y_modelo_3d.md).
+- Medidas: [levantamiento](documentos/desarrollo/fuentes/modelo-3d/levantamiento/levantamiento_medidas.md).
 
 En la [página](https://brazo-4gdl.pages.dev/#modelo3d) el modelo se controla desde el navegador:
 
@@ -142,7 +142,7 @@ flowchart LR
 ```
 
 <p align="center">
-  <img src="semestres/2026_II/documentacion/manuales_inversa/diagrama_bloques_fenomenologico.png" width="720" alt="Diagrama de bloques fenomenológico"><br>
+  <img src="documentos/documentacion/manuales_inversa/diagrama_bloques_fenomenologico.png" width="720" alt="Diagrama de bloques fenomenológico"><br>
   <sub>Diagrama de bloques fenomenológico: lazo abierto con supervisión discreta.</sub>
 </p>
 
@@ -178,26 +178,26 @@ flowchart LR
     DB -->|históricos| UI
 ```
 
-El modelo entidad-relación preliminar está en [`semestres/2026_II/database/modelo`](semestres/2026_II/database/modelo), y los mockups de la interfaz local en [`semestres/2026_II/database`](semestres/2026_II/database).
+El modelo entidad-relación preliminar está en [`documentos/database/modelo`](documentos/database/modelo), y los mockups de la interfaz local en [`documentos/database`](documentos/database).
 
 ## Avance por semestre
 
 ### II-2026 (en curso)
 
-Cada laboratorio tiene su carpeta en [`semestres/2026_II/laboratorios/`](semestres/2026_II/laboratorios) con el **informe completo** y el índice de los entregables que pide su guía. La carpeta del semestre contiene solo entregables; las fuentes y el material de trabajo están en [`semestres/2026_II/desarrollo/`](semestres/2026_II/desarrollo).
+Cada laboratorio tiene su carpeta en [`documentos/laboratorios/`](documentos/laboratorios) con el **informe completo** y el índice de los entregables que pide su guía. La carpeta del semestre contiene solo entregables; las fuentes y el material de trabajo están en [`documentos/desarrollo/`](documentos/desarrollo).
 
 | Lab | Tema | Informe |
 |---|---|---|
-| [Guía 1](semestres/2026_II/guias/guia_laboratorio_1.pdf) | Auditoría Kaizen y levantamiento de requerimientos | [Informe 1](semestres/2026_II/laboratorios/lab01_auditoria/informe_lab01.pdf) |
-| [Guía 2](semestres/2026_II/guias/guia_laboratorio_2.pdf) | Planos v2.0 (ISA-5.1 / IEC 60617) y mockups | [Informe 2](semestres/2026_II/laboratorios/lab02_planos_e_interfaces/informe_lab02.pdf) |
-| [Guía 3](semestres/2026_II/guias/guia_laboratorio_3.pdf) | Git/GitHub y modelo relacional (cierre de la fase 1) | [Informe 3](semestres/2026_II/laboratorios/lab03_git_y_modelo_er/informe_lab03.pdf) · [Cierre de la fase 1](semestres/2026_II/laboratorios/lab03_git_y_modelo_er/informe_cierre_fase1.pdf) |
-| [Guía 4](semestres/2026_II/guias/guia_laboratorio_4.pdf) | Identificación, espacio de estados y base física | [Informe 4](semestres/2026_II/laboratorios/lab04_identificacion_y_ddl/informe_lab04.pdf) |
-| [Guía 5](semestres/2026_II/guias/guia_laboratorio_5.pdf) | Gemelo digital, discretización y triggers (cierre de la fase 2) | [Informe 5](semestres/2026_II/laboratorios/lab05_gemelo_y_triggers/informe_lab05.pdf) |
-| [Guía 6](semestres/2026_II/guias/guia_laboratorio_6.pdf) | Control discreto y middleware (en curso) | [Informe 6](semestres/2026_II/laboratorios/lab06_control_discreto_y_middleware/informe_lab06.pdf) |
-| [Guía 7](semestres/2026_II/guias/guia_laboratorio_7.pdf) | LQR, dashboard y roles (avance) | [Informe 7](semestres/2026_II/laboratorios/lab07_lqr_dashboard_y_rbac/informe_lab07.pdf) |
-| [Guía 8](semestres/2026_II/guias/guia_laboratorio_8.pdf) | Modbus, API REST y cierre (avance) | [Informe 8](semestres/2026_II/laboratorios/lab08_modbus_api_y_cierre/informe_lab08.pdf) |
+| [Guía 1](documentos/guias/guia_laboratorio_1.pdf) | Auditoría Kaizen y levantamiento de requerimientos | [Informe 1](documentos/laboratorios/lab01_auditoria/informe_lab01.pdf) |
+| [Guía 2](documentos/guias/guia_laboratorio_2.pdf) | Planos v2.0 (ISA-5.1 / IEC 60617) y mockups | [Informe 2](documentos/laboratorios/lab02_planos_e_interfaces/informe_lab02.pdf) |
+| [Guía 3](documentos/guias/guia_laboratorio_3.pdf) | Git/GitHub y modelo relacional (cierre de la fase 1) | [Informe 3](documentos/laboratorios/lab03_git_y_modelo_er/informe_lab03.pdf) · [Cierre de la fase 1](documentos/laboratorios/lab03_git_y_modelo_er/informe_cierre_fase1.pdf) |
+| [Guía 4](documentos/guias/guia_laboratorio_4.pdf) | Identificación, espacio de estados y base física | [Informe 4](documentos/laboratorios/lab04_identificacion_y_ddl/informe_lab04.pdf) |
+| [Guía 5](documentos/guias/guia_laboratorio_5.pdf) | Gemelo digital, discretización y triggers (cierre de la fase 2) | [Informe 5](documentos/laboratorios/lab05_gemelo_y_triggers/informe_lab05.pdf) |
+| [Guía 6](documentos/guias/guia_laboratorio_6.pdf) | Control discreto y middleware (en curso) | [Informe 6](documentos/laboratorios/lab06_control_discreto_y_middleware/informe_lab06.pdf) |
+| [Guía 7](documentos/guias/guia_laboratorio_7.pdf) | LQR, dashboard y roles (avance) | [Informe 7](documentos/laboratorios/lab07_lqr_dashboard_y_rbac/informe_lab07.pdf) |
+| [Guía 8](documentos/guias/guia_laboratorio_8.pdf) | Modbus, API REST y cierre (avance) | [Informe 8](documentos/laboratorios/lab08_modbus_api_y_cierre/informe_lab08.pdf) |
 
-Documentos de apoyo: [manual técnico](semestres/2026_II/gemelo-digital/manual/manual_tecnico.pdf), [base de datos](semestres/2026_II/database/documentacion/base_datos_brazo.pdf), [cinemática y modelo 3D](semestres/2026_II/modelo-3d/informe/informe_cinematica_modelo_3d.pdf), [planos v2.0](semestres/2026_II/documentacion/planos_isa).
+Documentos de apoyo: [manual técnico](programas/gemelo-digital/manual/manual_tecnico.pdf), [base de datos](documentos/database/documentacion/base_datos_brazo.pdf), [cinemática y modelo 3D](planta/modelo-3d/informe/informe_cinematica_modelo_3d.pdf), [planos v2.0](documentos/documentacion/planos_isa).
 
 **Discrepancias Kaizen** encontradas entre el plano histórico y la planta real:
 
@@ -214,34 +214,41 @@ En el mantenimiento preventivo se resoldaron conexiones de los finales de carrer
 
 | Laboratorio | Tema |
 |---|---|
-| [Informe 1](semestres/2026_I/informes/informe_1_identificacion_de_variables.pdf) | Identificación de variables y sistemas del brazo |
-| [Informe 2](semestres/2026_I/informes/informe_2_simbologia_pid_y_esquemas.pdf) | Simbología P&ID (ISA S5.1) y esquemas eléctricos (IEC 60617). Planos en [`semestres/2026_I/planos`](semestres/2026_I/planos) |
+| [Informe 1](repositorio/2026_I/informes/informe_1_identificacion_de_variables.pdf) | Identificación de variables y sistemas del brazo |
+| [Informe 2](repositorio/2026_I/informes/informe_2_simbologia_pid_y_esquemas.pdf) | Simbología P&ID (ISA S5.1) y esquemas eléctricos (IEC 60617). Planos en [`repositorio/2026_I/planos`](repositorio/2026_I/planos) |
 
 ## Estructura del repositorio
 
+La estructura sigue el menú de la [página](https://brazo-4gdl.pages.dev/): Inicio · Planta · Documentos · Programas · Galería · Repositorio · Equipo · Versiones.
+
 ```
-├── global/                   Lo que es del brazo y no de un semestre
-│   ├── fotos-planta/         Fotos reales de cada componente (II-2026)
+├── planta/                   Descripción general y modelo 3D (no depende del semestre)
 │   ├── componentes/          Fotos de componentes (I-2026)
 │   ├── datasheets/           PLC, drivers, sensores, finales de carrera, relés
 │   ├── manuales/             Manual XK-JS1-1, Ladder (KOP) y MAP_SERV de Siemens
 │   ├── normativas/           ISA S5.1 e IEC 60617
-│   ├── programas-plc/        Proyecto Micro/WIN del brazo y librerías MAP_SERV
-│   ├── modelo-3d/            Modelo 3D articulado (.glb), su generador y el modelo de Inventor (inventor/)
-│   └── plantillas/           Plantilla LaTeX de informes
+│   └── modelo-3d/            Modelo 3D (.glb), su generador, Inventor, cinematica/ e informe/
 │
-├── semestres/
-│   ├── 2026_I/               informes/ · planos/electrico · planos/pid
-│   └── 2026_II/              organizado según las guías de laboratorio:
-│       ├── guias/            guías 1 a 8 del docente
-│       ├── laboratorios/     lab01 ... lab08: informe y entregables de cada guía
-│       ├── documentacion/    planos_isa/ (P&ID y eléctrico) · manuales_inversa/ (auditoría)
-│       ├── database/         scripts/ (SQL) · modelo/ · mockups/ · documentacion/
-│       ├── gemelo-digital/   app (middleware Python), programa del PLC, manuales
-│       ├── programas-plc/    programa original del PLC
-│       └── modelo-3d/        levantamiento, cinemática e informe
+├── documentos/               Gestión en curso (II-2026), organizada según las guías
+│   ├── guias/                guías 1 a 8 del docente
+│   ├── laboratorios/         lab01 ... lab08: informe, entregables y resultados de cada guía
+│   ├── documentacion/        planos_isa/ (P&ID y eléctrico) · manuales_inversa/ (auditoría)
+│   ├── database/             scripts/ (SQL) · modelo/ · mockups/ · documentacion/
+│   ├── presentaciones/       diapositivas de las defensas
+│   ├── plantillas/           plantilla LaTeX de informes
+│   └── desarrollo/           fuentes LaTeX y seguimiento (no se publica en la página)
 │
-├── config/                   Títulos, descripciones, semestres, equipo y videos de la página
+├── programas/
+│   ├── plc/                  Proyecto Micro/WIN, librería MAP_SERV e ingenieria-inversa/ (programa original)
+│   └── gemelo-digital/       app (middleware Python, API, dashboard, Modbus), programa del PLC y manuales
+│
+├── galeria/                  Fotos reales de cada componente de la planta
+├── repositorio/              Semestres pasados
+│   └── 2026_I/               informes/ · planos/electrico · planos/pid (sin modificar)
+├── equipo/                   Integrantes y roles
+├── versiones/                Cómo se trabaja con ramas, pull requests y merges
+│
+├── config/                   Títulos, descripciones, semestres, equipo, videos y avance de los laboratorios
 ├── scripts/build-catalog.js  Genera el catálogo de la página
 ├── web/                      Estilos, código e imágenes de la página
 │                             (js/cinematica.js: cinemática y parámetros del brazo)
@@ -253,7 +260,7 @@ En el mantenimiento preventivo se resoldaron conexiones de los finales de carrer
 
 La guía completa está en **[CONTRIBUTING.md](CONTRIBUTING.md)**. En resumen:
 
-1. Lo de este semestre va en `semestres/2026_II/<carpeta>/`. Lo que es del brazo en general va en `global/`.
+1. Lo de este semestre va en `documentos/<carpeta>/` (programas en `programas/`). Lo que es del brazo en general va en `planta/`; las fotos, en `galeria/`.
 2. Nombres **sin tildes, sin ñ y sin espacios**: `informe_2_modelado.pdf`, `eje_z_homing.awl`.
 3. En GitHub: entrar a la carpeta → **Add file → Upload files** → commit en `main`. La página se actualiza sola en uno o dos minutos.
 4. Para darle título y descripción en la página, agregarlo en [`config/archivos.json`](config/archivos.json).

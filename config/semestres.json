@@ -1,5 +1,17 @@
 {
   "actual": "2026_II",
+  "rutas_actual": [
+    "documentos/",
+    "programas/gemelo-digital/",
+    "programas/plc/ingenieria-inversa/",
+    "planta/modelo-3d/cinematica/",
+    "planta/modelo-3d/informe/",
+    "equipo/",
+    "versiones/"
+  ],
+  "rutas_global": [
+    "documentos/plantillas/"
+  ],
   "semestres": {
     "2026_I": {
       "resumen": "Reconocimiento del brazo: identificación de variables, simbología P&ID y primeros planos eléctrico y P&ID en AutoCAD.",

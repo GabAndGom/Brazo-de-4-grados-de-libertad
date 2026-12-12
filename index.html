@@ -40,7 +40,7 @@
       <nav class="menu" id="menu">
         <a href="#inicio">Inicio</a>
         <a href="#planta">Planta</a>
-        <a href="#documentos">Documentos</a>
+        <a href="#laboratorios">Documentos</a>
         <a href="#programas">Programas</a>
         <a href="#galeria">Galería</a>
         <a href="#explorador">Repositorio</a>
@@ -78,12 +78,13 @@
             trenes de pulsos a través de drivers 2M542 y 2M530, y una garra accionada por solenoide de 24 V. Opera en lazo abierto con finales de carrera y un sensor inductivo como referencias.
           </p>
           <div class="portada-acciones">
-            <a href="#documentos" class="boton boton-primario">Ver documentos</a>
+            <a href="#laboratorios" class="boton boton-primario">Avance de los laboratorios</a>
+            <a href="#documentos" class="boton">Ver documentos</a>
             <a href="#explorador" class="boton">Explorar carpetas</a>
           </div>
         </div>
         <figure class="portada-figura">
-          <button class="portada-foto" data-ver="global/fotos-planta/brazo_vista_general.jpg" aria-label="Ver foto del brazo en grande">
+          <button class="portada-foto" data-ver="galeria/brazo_vista_general.jpg" aria-label="Ver foto del brazo en grande">
             <img src="web/img/brazo.jpg" alt="Brazo robótico XK-JS1-1 en el Laboratorio de Control" width="1200" height="754">
           </button>
           <figcaption>Brazo XK-JS1-1 en el Laboratorio de Control · II-2026</figcaption>
@@ -91,6 +92,15 @@
       </div>
 
       <div class="cifras" id="cifras"></div>
+
+      <div class="accesos" id="accesos">
+        <a class="acceso" href="#modelo3d"><strong>Modelo 3D</strong><span>Mueva el brazo con su cinemática directa e inversa</span></a>
+        <a class="acceso" href="#laboratorios"><strong>Laboratorios</strong><span>Resultados y evidencias de cada guía, paso a paso</span></a>
+        <button class="acceso" data-ver="documentos/documentacion/planos_isa/pid/brazo_pid_v2.pdf"><strong>Planos v2.0</strong><span>P&amp;ID (ISA-5.1) y eléctrico (IEC 60617)</span></button>
+        <a class="acceso" href="#programas"><strong>Programas</strong><span>PLC, gemelo digital, Python y MATLAB</span></a>
+      </div>
+
+      <div class="avance-inicio" id="avance-inicio"></div>
     </section>
 
     <!-- PLANTA -->
@@ -213,8 +223,8 @@
           </div>
 
           <div class="m3d-pagina" id="m3d-conexion" role="tabpanel" aria-labelledby="tab-conexion" hidden>
-            <p class="m3d-ayuda">Con la app del gemelo digital (<span class="codigo-inline">semestres/2026_II/gemelo-digital/app/gemelo_brazo.py</span>) esta vista sigue al brazo real conectado al PLC y, si el programa del PLC lo permite, lo mueve.
-              <button class="enlace-boton" data-ver="semestres/2026_II/gemelo-digital/README.md">Cómo conectarlo</button></p>
+            <p class="m3d-ayuda">Con la app del gemelo digital (<span class="codigo-inline">programas/gemelo-digital/app/gemelo_brazo.py</span>) esta vista sigue al brazo real conectado al PLC y, si el programa del PLC lo permite, lo mueve.
+              <button class="enlace-boton" data-ver="programas/gemelo-digital/README.md">Cómo conectarlo</button></p>
             <div class="m3d-xyz">
               <label>Modo
                 <select id="m3d-modo">
@@ -257,8 +267,24 @@
       <div class="m3d-telemetria" id="m3d-telemetria" aria-label="Telemetría"></div>
     </section>
 
+    <!-- LABORATORIOS: avance progresivo (config/laboratorios.json) -->
+    <section id="laboratorios" class="seccion">
+      <div class="encabezado">
+        <h2>Documentos · avance por laboratorio</h2>
+        <p>Resultados principales de cada guía de II-2026, con sus figuras, el estado de cada entregable y dónde está la evidencia</p>
+      </div>
+      <nav class="subnav" aria-label="Partes de la sección Documentos">
+        <a href="#laboratorios">Avance por laboratorio</a>
+        <a href="#subsistemas-seccion">Subsistemas</a>
+        <a href="#documentos">Todos los documentos</a>
+      </nav>
+      <div class="lab-progreso" id="lab-progreso"></div>
+      <ol class="lab-linea" id="lab-linea" role="tablist" aria-label="Laboratorios"></ol>
+      <div class="lab-detalle" id="lab-detalle" role="tabpanel" aria-live="polite"></div>
+    </section>
+
     <!-- SUBSISTEMAS (filtro de los documentos) -->
-    <section class="seccion" id="subsistemas-seccion" data-menu="#documentos">
+    <section class="seccion" id="subsistemas-seccion" data-menu="#laboratorios">
       <div class="encabezado">
         <h2>Subsistemas</h2>
         <p>Elija uno para ver sus documentos</p>
@@ -267,7 +293,7 @@
     </section>
 
     <!-- DOCUMENTOS -->
-    <section id="documentos" class="seccion">
+    <section id="documentos" class="seccion" data-menu="#laboratorios">
       <div class="encabezado">
         <h2 id="titulo-documentos">Documentos</h2>
         <p>Entregables del semestre en curso: informes, guías y planos. Con «General» se suman datasheets, manuales y normativas de la planta; los semestres anteriores están en <a href="#explorador">Repositorio</a>.</p>

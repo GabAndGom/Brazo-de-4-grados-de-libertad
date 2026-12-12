@@ -1,5 +1,6 @@
 /*
- * Genera web/data/catalogo.js a partir de las carpetas global/ y semestres/.
+ * Genera web/data/catalogo.js a partir de las carpetas planta/, documentos/, programas/, galeria/ y
+ * repositorio/ (semestres pasados).
  *
  *   node scripts/build-catalog.js
  *
@@ -7,7 +8,8 @@
  * en cada push a main.
  * No necesita dependencias. Títulos, descripciones y subsistemas se corrigen en
  * config/archivos.json; los semestres y el equipo en config/semestres.json;
- * los videos de YouTube en config/videos.json.
+ * los videos de YouTube en config/videos.json; el avance de cada laboratorio en
+ * config/laboratorios.json.
  */
 
 const fs = require('fs');
@@ -23,7 +25,7 @@ const RAMA = 'main';
 const EN_CLOUDFLARE = !!process.env.CF_PAGES;
 const LIMITE_PAGES = (EN_CLOUDFLARE ? 25 : 95) * 1024 * 1024;
 
-const CARPETAS = ['global', 'semestres'];
+const CARPETAS = ['planta', 'documentos', 'programas', 'galeria', 'repositorio', 'equipo', 'versiones'];
 
 // Subsistemas del brazo. Un archivo se asigna a un subsistema si su ruta
 // (sin tildes y en minúsculas) contiene alguna de las claves.
@@ -144,12 +146,12 @@ function clasificar(partes, ext) {
   const nombre = normalizar(partes[partes.length - 1]);
   const carpeta = partes[1];
 
-  if (partes[0] === 'global') {
+  if (partes[0] === 'planta') {
     if (carpeta === 'datasheets') return 'datasheet';
     if (carpeta === 'manuales') return 'manual';
     if (carpeta === 'normativas') return 'normativa';
-    if (carpeta === 'plantillas') return 'plantilla';
   }
+  if (partes[0] === 'documentos' && carpeta === 'plantillas') return 'plantilla';
   if (ext === 'sql') return 'basedatos';
   if (EXT.modelo3d.includes(ext)) return 'modelo3d';
   if (EXT.imagen.includes(ext)) return 'imagen';
@@ -198,6 +200,30 @@ function leerVersiones() {
   } catch (e) { return null; }
 }
 
+// Avance de cada laboratorio (config/laboratorios.json): resultados principales, figura y evidencias.
+// Cada ruta citada debe existir; si no, se avisa y se quita para que la página no muestre enlaces rotos.
+function leerLaboratorios(archivos) {
+  const cfg = leerJson('config/laboratorios.json', { laboratorios: [] });
+  const existe = new Set(archivos.map(a => a.ruta));
+  const esCarpeta = r => r.endsWith('/') && archivos.some(a => a.ruta.startsWith(r));
+  const faltan = [];
+  const ok = r => {
+    if (!r || /^https?:/.test(r) || existe.has(r) || esCarpeta(r)) return true;
+    faltan.push(r); return false;
+  };
+  const labs = (cfg.laboratorios || []).map(l => ({
+    ...l,
+    informe: ok(l.informe) ? l.informe : null,
+    guia: ok(l.guia) ? l.guia : null,
+    carpeta: ok(l.carpeta) ? l.carpeta : null,
+    figuras: (l.figuras || []).filter(f => ok(f.ruta)),
+    evidencias: (l.evidencias || []).filter(e => ok(e.ruta)),
+    entregables: l.entregables || []
+  }));
+  if (faltan.length) console.log(`Aviso: config/laboratorios.json cita rutas que no existen:\n  ${faltan.join('\n  ')}`);
+  return labs;
+}
+
 function construir() {
   const semConfig = leerJson('config/semestres.json', { semestres: {} });
   const archConfig = leerJson('config/archivos.json', {});
@@ -206,6 +232,17 @@ function construir() {
 
   const lista = [];
   for (const c of CARPETAS) recorrer(c, lista);
+
+  // Semestre de cada archivo: repositorio/<id>/ es un semestre pasado; las rutas de "rutas_actual" son de la
+  // gestión en curso; el resto (planta, galería, programas generales) es material de la planta ("global").
+  const actual = semConfig.actual;
+  const rutasActual = semConfig.rutas_actual || ['documentos/'];
+  const noActual = semConfig.rutas_global || [];
+  const semestreDe = (rel, partes) => {
+    if (partes[0] === 'repositorio' && partes.length > 2) return partes[1];
+    if (noActual.some(r => rel.startsWith(r))) return 'global';
+    return rutasActual.some(r => rel.startsWith(r)) ? actual : 'global';
+  };
 
   // Claves que terminan en "/" se aplican a toda la carpeta (de la más general a la más específica)
   const porCarpeta = Object.entries(archConfig)
@@ -217,7 +254,7 @@ function construir() {
     const partes = rel.split('/');
     const nombre = partes[partes.length - 1];
     const ext = nombre.includes('.') ? nombre.split('.').pop().toLowerCase() : '';
-    const semestre = partes[0] === 'semestres' && partes.length > 2 ? partes[1] : 'global';
+    const semestre = semestreDe(rel, partes);
 
     const extra = {};
     for (const [k, v] of porCarpeta) if (rel.startsWith(k)) Object.assign(extra, v);
@@ -252,10 +289,11 @@ function construir() {
     return item;
   });
 
-  const dirSem = path.join(ROOT, 'semestres');
+  const dirSem = path.join(ROOT, 'repositorio');
   const ids = fs.existsSync(dirSem)
     ? fs.readdirSync(dirSem, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name)
     : [];
+  if (actual && !ids.includes(actual)) ids.push(actual);
   const semestres = ids.sort().reverse().map(id => {
     const cfg = semConfig.semestres[id] || {};
     return {
@@ -264,6 +302,7 @@ function construir() {
       resumen: cfg.resumen || '',
       equipo: cfg.equipo || [],
       docente: cfg.docente || '',
+      carpeta: id === actual ? 'documentos' : `repositorio/${id}`,
       archivos: archivos.filter(a => a.semestre === id && !a.oculto).length
     };
   });
@@ -280,13 +319,14 @@ function construir() {
     generado: new Date().toISOString(),
     repo: REPO,
     rama: RAMA,
-    actual: semConfig.actual || (semestres[0] && semestres[0].id),
+    actual: actual || (semestres[0] && semestres[0].id),
     subsistemas: SUBSISTEMAS.map(({ claves, ...s }) => s),
     categorias: CATEGORIAS,
     carpetas,
     semestres,
     videos,
     versiones: leerVersiones(),
+    laboratorios: leerLaboratorios(archivos),
     archivos
   };
 

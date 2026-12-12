@@ -1,0 +1,673 @@
+% Informe del laboratorio 4: identificación, modelo analítico en espacio de estados y estructura física de la base
+% Compilar desde esta carpeta: pdflatex informe_lab04.tex (dos veces)
+\documentclass[a4paper,11pt]{article}
+\input{../informe_comun}
+
+\begin{document}
+\portada{4}{Identificación de la planta, modelo en espacio de estados y estructura física de la base de datos}{martes 15 de septiembre de 2026}{martes 29 de septiembre de 2026}{semanas 7 y 8}
+
+\tableofcontents
+\newpage
+
+\section{Objetivos}
+\begin{itemize}
+\item \textbf{ETN-902}: aproximar la función de transferencia de la planta por pruebas de estímulo-respuesta (caja negra).
+\item \textbf{ETN-1034}: formular las ecuaciones del sistema y representarlo en espacio de estados, $\dot{x} = Ax + Bu$.
+\item \textbf{ETN-1000}: llevar el modelo lógico a PostgreSQL con un script DDL, tipos de datos, PK, FK, NOT NULL e integridad referencial.
+\end{itemize}
+
+\section{La planta y el plan del laboratorio}
+\paragraph{Qué es la planta.} El brazo XK-JS1-1 tiene tres ejes movidos por motores paso a paso y una garra neumática de dos posiciones. Lo gobierna un PLC Siemens S7-200 (CPU 224) que genera los trenes de pulsos de los motores. Lo que importa para este laboratorio es cómo llega la orden al motor, porque define qué es la «entrada» del modelo y qué se puede medir:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{3.6cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Elemento} & \textbf{Papel en el modelo}\\
+\midrule
+PTO0 (salida Q0.0) & tren de pulsos de la base: su frecuencia $f_0$ es la entrada $u_1$\\
+PTO1 (salida Q0.1) & tren de pulsos \emph{compartido} por los carros X e Y: su frecuencia $f_1$ es la entrada $u_2$\\
+Relés K1 (Q0.5) y K2 (Q0.6) & llevan el tren de Q0.1 al driver X, al Y o a los dos: son $\kappa_1$ y $\kappa_2$\\
+Q0.2, Q0.3, Q0.4 & dirección de cada eje: el signo de la frecuencia\\
+Drivers JMC 2M542 & 1000 pulsos por vuelta del motor (micropasos leídos en los DIP)\\
+I0.0 a I0.4 & sensor inductivo de la base y cuatro finales de carrera: las únicas mediciones de posición, y son binarias\\
+Cable USB-PPI & la PC lee y escribe la memoria del PLC (unos 155~ms por lectura)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Cómo se conectan las tres materias.} El laboratorio sigue una cadena: el ensayo (ETN-902) produce un CSV de telemetría; ese registro valida el modelo analítico (ETN-1034), que dice qué variables tiene sentido guardar; y la base de datos (ETN-1000) define dónde y con qué reglas se guardan esas variables cuando la planta opera. Por eso las variables de la base (\codigo{ZI-101} a \codigo{ZI-103}, \codigo{SY-100} y \codigo{SY-101}) son exactamente el estado $\mathbf{x}$ y la entrada $\mathbf{u}$ del modelo.
+
+\paragraph{Plan de trabajo.}
+\begin{enumerate}
+\item Definir qué señal se puede aplicar sin riesgo y qué se puede medir (secciones 3 y 4.1).
+\item Automatizar el ensayo para que sea repetible y quede registrado en CSV (sección 4.2).
+\item Plantear las leyes físicas, llevarlas a la forma matricial y obtener la salida con la cinemática (sección 5).
+\item Verificar los cálculos a mano, en Python y en MATLAB (sección 5).
+\item Llevar el modelo lógico de la Fase 1 a PostgreSQL con un script, generarlo con la herramienta CASE y probar sus reglas (sección 6).
+\end{enumerate}
+
+\section{Alcance y seguridad}
+\paragraph{Qué es un «escalón» en este brazo.} En una planta térmica o hidráulica el escalón es un cambio brusco de voltaje o de apertura de válvula. En el brazo la variable manipulada es la \textbf{frecuencia del tren de pulsos}: cada pulso avanza el motor un micropaso, así que la frecuencia fija la velocidad del eje. El escalón es pasar de 0 a una frecuencia $f$ fija y mantenerla hasta que el eje llega a su destino.
+
+\paragraph{Por qué esos límites.} La guía prohíbe excitar los actuadores con señales desproporcionadas. En un motor paso a paso el riesgo no es la corriente (la fija el driver) sino \emph{perder pasos}: si la frecuencia es demasiado alta para la carga, el rotor no alcanza a seguir y la posición contada deja de ser la real. Por eso el ensayo usa solo el rango ya probado sin pérdida de pasos: 500 a 5000~Hz en los carros y 2,5~kHz en la base (manual técnico, capítulo 4). El script de la prueba rechaza cualquier frecuencia fuera de 500--5000~Hz antes de mover nada.
+
+\paragraph{Lazo abierto controlado.} El ensayo no cierra ningún lazo: la PC ordena un recorrido y el PLC envía la cantidad exacta de pulsos. Las protecciones son las de la planta y las del programa del PLC:
+\begin{itemize}
+\item homing antes de cualquier movimiento, para que el PLC conozca la posición;
+\item destinos limitados al recorrido útil (0 a 170~mm) por la app y por el PLC;
+\item finales de carrera que detienen el eje aunque falle todo lo demás;
+\item \emph{watchdog}: si la PC deja de dar señales de vida durante el movimiento, el PLC se detiene;
+\item dos personas en la planta, una junto a la seta de emergencia.
+\end{itemize}
+
+\paragraph{Formato de los datos.} La guía pide texto: cada ensayo se guarda en un CSV con una línea de cabecera que dice de dónde vienen los datos («planta real» o «PLC SIMULADO»), los nombres de las columnas y una fila por lectura del PLC.
+
+\section{ETN-902: identificación por caja negra}
+\subsection{Qué se puede medir en esta planta}
+La identificación por curva de reacción necesita medir la salida $y(t)$ de forma independiente de la entrada. Esto es lo que la PC puede leer del PLC en cada ciclo de comunicación:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{4.2cm} >{\raggedright}p{2.4cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Dato} & \textbf{Origen} & \textbf{¿Mide la posición?}\\
+\midrule
+pulsos acumulados por eje & contador del programa del PLC & no: es la entrada integrada; dice cuánto se \emph{ordenó}, no cuánto se movió\\
+bandera de tren ocupado & registros del PTO & no: dice cuándo empieza y termina el tren\\
+finales de carrera I0.1--I0.4 & sensores & sí, pero solo en dos puntos por eje (0 y 170~mm) y como 0/1\\
+sensor inductivo I0.0 & sensor & sí, solo en $\theta = 0$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+La posición que muestra el gemelo se \emph{calcula} sumando pulsos. Compararla con la entrada no identifica nada, porque es la entrada integrada: daría siempre la ganancia nominal aunque el motor perdiera pasos. Además, el programa \codigo{brazo\_gemelo} suma los pulsos de un tramo recién cuando lo termina; mientras dura, la app interpola con la frecuencia ordenada. Por eso el análisis se apoya solo en lo que el PLC informa de verdad: cuándo empieza el tren, cuándo termina y cuántos pulsos envió.
+
+\subsection{Prueba automatizada: \codigo{prueba\_escalon.py}}
+La prueba se automatizó sobre la app del gemelo (actualización del 18/11/2026). El script toma el mando, hace homing si falta, lleva el eje a 0~mm y aplica un escalón de frecuencia de 0 a $f$ hacia el otro extremo (170~mm), registrando cada lectura del PLC en un CSV hasta que el eje se detiene:
+\begin{lstlisting}[language=bash]
+python3 prueba_escalon.py --eje X --frecuencias 1000 2000 3000 4000   # con la app abierta
+python3 prueba_escalon.py --analizar "datos/escalon_X_*.csv"
+\end{lstlisting}
+\paragraph{Cómo funciona.} El script no habla con el PLC directamente: usa la API local de la app del gemelo (\codigo{http://localhost:8050}), que ya maneja el protocolo PPI, el watchdog y las verificaciones de seguridad. Así el ensayo usa el mismo camino que la operación normal. La secuencia y el porqué de cada paso:
+\begin{enumerate}
+\item \codigo{GET /api/estado}: comprueba que la app está conectada al PLC. Sin conexión no hay ensayo.
+\item \codigo{POST /api/mando}: toma el mando desde la PC; sin él la app rechaza órdenes.
+\item Si el brazo no está referenciado, \codigo{homing} y espera al reposo: sin referencia el PLC no acepta destinos.
+\item Para cada frecuencia: lleva el eje a 0~mm a 4000~Hz y espera, para que todos los ensayos empiecen del mismo punto y recorran los 170~mm completos (cuanto más largo el tramo, menor el error relativo de medir su duración).
+\item Fija la frecuencia del ensayo (\codigo{velocidad}) y ordena el destino de 170~mm (\codigo{mover}): ese es el escalón.
+\item Lee el estado cada 20~ms y guarda una fila \emph{solo cuando el PLC informa algo nuevo} (cambian los pulsos, la bandera o la edad de la lectura), para no duplicar lecturas. Termina cuando el eje lleva 0,6~s quieto después de haberse movido, o a los 120~s.
+\item Pregunta a la app si el PLC es el simulado (\codigo{/api/info}) y lo escribe en el nombre del archivo y en la cabecera. El rótulo no lo pone una persona: lo decide el propio programa.
+\item Al final deja la frecuencia en 4000~Hz y analiza todos los archivos (párrafo siguiente).
+\end{enumerate}
+Se usan cuatro frecuencias (1000 a 4000~Hz) porque una sola no permite ver si $K$ depende de $f$; si la planta es el integrador del modelo, $K$ sale igual en las cuatro.
+\begin{center}\small
+\begin{tabular}{l l}
+\toprule
+\textbf{Columna del CSV} & \textbf{Contenido}\\
+\midrule
+\codigo{t\_s} & tiempo desde la orden [s]\\
+\codigo{f\_ordenada\_hz} & frecuencia ordenada: la entrada $u(t)$ [Hz]\\
+\codigo{posicion\_mm} & posición que muestra la app (interpolada durante el tramo) [mm]\\
+\codigo{pulsos} & pulsos acumulados informados por el PLC\\
+\codigo{en\_movimiento} & bandera de tren ocupado (0/1)\\
+\codigo{final\_atras}, \codigo{final\_adelante} & finales de carrera del eje (0/1)\\
+\codigo{error\_plc} & código de error del programa del PLC\\
+\codigo{edad\_lectura\_s} & antigüedad de la última lectura PPI [s]\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Qué se mide de verdad.} El PLC suma los pulsos del tramo al terminarlo: la posición intermedia que muestra la app es una interpolación con la frecuencia ordenada, no una medición. Por eso el análisis usa solo lo que informa el PLC: el instante en que empieza a moverse ($t_d$, tiempo muerto: latencia PPI más el ciclo del PLC) y el instante en que termina (velocidad media y ganancia $K = v/f$). La constante $\tau$ del conjunto motor--carro no se puede medir sin un sensor continuo.
+
+\paragraph{Cálculo de $K$ y $t_d$ en cada ensayo.} La función \codigo{analizar} de \codigo{prueba\_escalon.py} (anexo~\ref{anx:codigo}) usa solo instantes y conteos informados por el PLC:
+\begin{enumerate}
+\item $t_{ini}$ = tiempo de la primera fila con bandera de movimiento en 1 (desde que la PC envía la orden): es $t_d$.
+\item $t_{fin}$ = primera fila posterior con la bandera en 0; la duración es $T = t_{fin} - t_{ini}$.
+\item Recorrido $d = (N_{fin} - N_{ini})/200$~mm, con $N$ los pulsos acumulados.
+\item Velocidad media $v = d/T$ y ganancia $K = v/f$, que se compara con $K_{nom} = 1/200 = 0{,}005$~mm/(Hz$\cdot$s).
+\end{enumerate}
+
+\subsection{Cuatro escalones del eje X del 18/11/2026}
+\aviso{\textbf{Procedencia: PLC simulado.} El equipo indicó que estas corridas se hicieron con el brazo físico, pero los archivos se rotularon solos como PLC SIMULADO (el script lo pregunta a la app) y el ensayo real del 05/12/2026 (sección~\ref{sec:escalon_real}) lo confirma por otra vía: con el PLC real el programa \codigo{brazo\_gemelo} informa los pulsos de un tramo \emph{solo al terminarlo} (la cuenta salta de 0 a 34\,000), mientras que en estos archivos la cuenta sube de a poco cada 23~ms (41, 163, 286\ldots), que es lo que hace el PLC simulado de la app. Además dan exactamente el valor ideal ($K/K_{nom} = 1{,}000$, bandera a 27~ms) que la planta no da. Se conservan como validación del método. (La separación de 23~ms entre filas \emph{no} distingue el origen: el ensayo real también la tiene, porque el script guarda una fila cada vez que cambia la edad de la lectura.)}
+\begin{center}\small
+\begin{tabular}{c c c c c c}
+\toprule
+$f$ [Hz] & bandera [s] & duración [s] & $d$ [mm] & $v$ [mm/s] & $K/K_{nom}$\\
+\midrule
+1000 & 0,027 & 34,008 & 170 & 5,00 & 1,000\\
+2000 & 0,050 & 17,012 & 170 & 9,99 & 0,999\\
+3000 & 0,027 & 11,342 & 170 & 14,99 & 0,999\\
+4000 & 0,027 & 8,514 & 170 & 19,97 & 0,998\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{../../../../laboratorios/lab04_identificacion_y_ddl/datos/escalon_respuesta_20261118.png}
+\caption{Corridas del 18/11 (PLC simulado): cuenta de pulsos registrada.}
+\end{figure}
+Modelo identificado por eje: $S(s)/F(s) = K e^{-t_d s}/s$, un integrador con tiempo muerto ($K_{nom} = 0{,}005$~mm/(Hz$\cdot$s)). Con el simulador el método funciona: recupera la ganancia nominal y un retardo de 27--50~ms, el del propio simulador. La identificación con la planta está en la sección~\ref{sec:escalon_real}. Con un encoder o una regla lineal la curva completa permitiría aplicar los métodos de Smith o Sundaresan.
+
+\subsection{Movimientos reales de la planta (28/11/2026)}
+\aviso{Estos datos son de la \textbf{planta real}, pero de operación normal registrada por la telemetría de la app, no del ensayo escalón de la guía. Se agregaron el 01/12/2026 como resultado \textbf{preliminar}.}
+El 28/11/2026 la app operó el brazo con el PLC real (programa \codigo{brazo\_gemelo}) y guardó una muestra por segundo. \codigo{analisis\_planta.py} conserva los movimientos que cumplen todo lo siguiente: selector en remoto, brazo referenciado, orden «mover» aceptada en los 2,5~s previos, ninguna otra orden hasta el final, un solo eje, sin cambio de sentido y sin huecos en la telemetría. De 93 tramos quedaron 26; se descartaron 36 de jog con la botonera, 18 sin orden previa, 7 con otra orden en medio, 4 sin referencia (homing), 1 con varios ejes y 1 con un hueco. El criterio se afinó después de ver que el jog de ida y vuelta y el homing, cuyos pulsos netos no equivalen al recorrido, distorsionaban un primer ajuste.
+
+La duración de cada movimiento (muestras «en movimiento») se ajustó por mínimos cuadrados a $T = N/f_{ef} + T_0$, con $N$ los pulsos contados por el PLC. Los intervalos son del 95~\% por remuestreo (bootstrap):
+\begin{center}\small
+\begin{tabular}{l c c c c c}
+\toprule
+Eje & $n$ & pulsos & $f$ ordenada [Hz] & $f_{ef}$ [Hz] & $T_0$ [s]\\
+\midrule
+X & 9 & 8000--24500 & 4000 & 4309 (3792--4977) & 0,95 (0,46--1,45)\\
+Y & 8 & 6000--27100 & 4000 & 4148 (3817--4952) & 0,80 (0,47--1,66)\\
+base & 9 & 2188--23026 & 2500 & 2308 (2038--2815) & 0,04 ($-$1,00--1,43)\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{../../../../laboratorios/lab04_identificacion_y_ddl/datos/tramos_PLANTA_20261128.png}
+\caption{Duración frente a pulsos en los 26 movimientos reales del 28/11/2026, con el ajuste de cada eje.}
+\end{figure}
+\paragraph{Procedimiento del ajuste.} \codigo{analisis\_planta.py} (anexo~\ref{anx:codigo}) hace, para cada eje:
+\begin{enumerate}
+\item Para cada movimiento conservado, $N$ = pulsos netos contados por el PLC y $n$ = número de muestras con la bandera de movimiento en 1 (duración en segundos, $\pm1$~s).
+\item Ajuste por mínimos cuadrados de $n = m\,N + T_0$ (\codigo{numpy.polyfit}, grado 1). La frecuencia efectiva es $f_{ef} = 1/m$.
+\item Intervalo del 95~\%: 4000 remuestreos con reemplazo de los movimientos (\emph{bootstrap}, semilla fija), un ajuste por remuestreo y los percentiles 2,5 y 97,5 de $1/m$ y de $T_0$.
+\item Retardo: diferencia entre la orden «mover» (tabla \codigo{orden} de la base) y la primera muestra en movimiento, menos 0,5~s (media del error de una muestra por segundo), con su intervalo $\pm 1{,}96\,s/\sqrt{n}$.
+\end{enumerate}
+
+\paragraph{Lectura.} En los tres ejes el intervalo de $f_{ef}$ contiene la frecuencia ordenada: la planta se comporta como el integrador del modelo, sin diferencia detectable con esta resolución. El retardo entre la orden y el movimiento, descontando el medio segundo medio de muestreo, es $0{,}19 \pm 0{,}20$~s en X, $0{,}09 \pm 0{,}17$~s en Y y $-0{,}02 \pm 0{,}17$~s en la base: no se distingue de cero y es compatible con los $\approx$155~ms de una lectura PPI, así que $t_d$ queda acotado (menos de 0,4~s) pero no medido.
+
+\paragraph{Limitaciones.}
+\begin{itemize}
+\item Una muestra por segundo: cada duración tiene una resolución de $\pm 1$~s.
+\item Una sola frecuencia por eje; la guía pide un ensayo de escalón y aquí se proponen cuatro frecuencias.
+\item $N$ es la cuenta de pulsos del PLC, no una posición medida: no detecta pérdida de pasos y no permite obtener $\tau$.
+\item El resultado es una frecuencia de pulsos. Pasarla a velocidad en los carros usa el paso del husillo (5~mm, SUPUESTO); en la base se usa la calibración con transportador del 26/10/2026 (190,3~pulsos/$^\circ$). No es una medición de velocidad independiente.
+\end{itemize}
+
+\subsection{Ensayo escalón en la planta real (05/12/2026)}\label{sec:escalon_real}
+\paragraph{Cómo se hizo.} Con el brazo conectado (cable USB-PPI, programa \codigo{brazo\_gemelo}, selector en automático, una persona en la seta), la app en Operación local y la calibración medida de la base cargada, se ejecutó \codigo{prueba\_escalon.py --eje X --frecuencias 1000 2000 3000 4000}. El script hizo el homing y los cuatro recorridos de 0 a 170~mm. Los cuatro archivos quedaron rotulados «planta real» y cada uno registra 34\,000 pulsos. Reemplazan a la referencia sintética que ocupaba esta sección.
+\input{tabla_escalon_planta}
+\paragraph{Análisis: ¿cambia la ganancia con la frecuencia?} A primera vista $K/K_{nom}$ baja de 0,984 a 0,932 al subir $f$. Pero la duración en exceso sobre la nominal $N/f$ es casi la misma en los cuatro ensayos (0,54; 0,56; 0,62; 0,62~s). Se ajustó por mínimos cuadrados $T = k\,N/f + T_0$:
+\[
+k = 0{,}997,\qquad T_0 = 0{,}64~\text{s},\qquad \text{residuos} \le 0{,}03~\text{s}.
+\]
+Es decir, la frecuencia efectiva es la ordenada (dentro del 0,3~\%) y hay un \textbf{tiempo fijo de unos 0,64~s} por movimiento. Ese tiempo pesa más cuanto más corto es el movimiento, y por eso parece que $K$ baja con la frecuencia. La ganancia por pulso no cambia: el modelo integrador $\dot s = f/200$ se sostiene con datos de la planta.
+\paragraph{Tiempos.} El tren empieza $t_d = 0{,}46 \pm 0{,}10$~s después de que la PC envía la orden (0,35 a 0,59~s). Incluye la escritura de la orden por PPI, el ciclo del PLC y la siguiente lectura ($\approx$160~ms cada una); no es un retardo mecánico. El fin del tren se detecta con la misma latencia de lectura.
+\paragraph{Modelo identificado.}
+\[
+\frac{S_X(s)}{F(s)} = \frac{K\,e^{-t_d s}}{s},\qquad K = 0{,}005~\frac{\text{mm}}{\text{Hz}\cdot\text{s}},\qquad t_d \approx 0{,}46~\text{s},
+\]
+con $K$ igual a la nominal (la frecuencia efectiva coincide con la ordenada) y un sobretiempo fijo de 0,64~s por movimiento, que el gemelo debe sumar si se quiere predecir cuándo termina un tramo. La constante $\tau$ del conjunto motor--carro sigue sin poder medirse: el PLC no informa la posición durante el tramo, solo al terminarlo.
+
+
+\section{ETN-1034: modelo analítico en espacio de estados}
+\subsection{Leyes físicas}
+Cada eje lo mueve un motor paso a paso con driver configurado a 1000 pulsos por vuelta. Mientras el par del motor alcanza (no se pierden pasos), cada pulso avanza el eje un ángulo fijo; la dinámica mecánica (inercia, fricción) solo decide \emph{si} el motor sigue al tren, no \emph{cuánto} avanza. Entonces:
+\[
+\dot\theta = \frac{f_0}{k_\theta}, \qquad \dot s_X = \kappa_1\frac{f_1}{k_{XY}}, \qquad \dot s_Y = \kappa_2\frac{f_1}{k_{XY}},
+\]
+con $k_\theta = 190{,}3$~pulsos/° $= 10\,903$~pulsos/rad (medido), $k_{XY} = 200$~pulsos/mm (1000~pulsos/vuelta con husillo de 5~mm, SUPUESTO), $f_0$ y $f_1$ las frecuencias de los trenes PTO0 y PTO1 (con signo según la salida de dirección) y $\kappa_1, \kappa_2 \in \{0, 1\}$ el estado de los relés K1 y K2.
+
+\subsection{Forma matricial}
+\[
+\mathbf{x} = \begin{bmatrix}\theta\\ s_X\\ s_Y\end{bmatrix},\quad
+\mathbf{u} = \begin{bmatrix}f_0\\ f_1\end{bmatrix},\quad
+\dot{\mathbf{x}} = \underbrace{\begin{bmatrix}0&0&0\\0&0&0\\0&0&0\end{bmatrix}}_{A}\mathbf{x} +
+\underbrace{\begin{bmatrix}9{,}17\cdot10^{-5} & 0\\ 0 & 0{,}005\,\kappa_1\\ 0 & 0{,}005\,\kappa_2\end{bmatrix}}_{B(\kappa)}\mathbf{u}
+\]
+\begin{itemize}
+\item $x_1 = \theta$: ángulo de la base [rad]; $x_2 = s_X$: posición del carro X (alcance) [mm]; $x_3 = s_Y$: posición del carro Y (altura) [mm].
+\item $A = 0$: sin entrada, ningún eje se mueve (el motor paso a paso retiene la posición).
+\item $B$ depende de los relés: es un \textbf{sistema conmutado}. La salida Q0.1 es una sola, por eso X e Y comparten la misma frecuencia.
+\end{itemize}
+
+\subsection{Ecuación de salida: cinemática directa, inversa y jacobiano}
+El estado $\mathbf{x} = (\theta, s_X, s_Y)$ son las posiciones de los ejes, pero lo que interesa controlar es la posición de la garra $\mathbf{y} = \mathbf{p} = (X, Y, Z)$. La relación entre los dos es la \textbf{cinemática directa} $\mathbf{p} = f(\mathbf{x})$, no lineal porque el carro Y mueve el brazo a través de un mecanismo de bielas. Esta sección desarrolla el modelo completo: el mecanismo, la directa, la inversa, el jacobiano que da la matriz $C$ y su verificación numérica. Todas las cotas salen del modelo de Inventor del equipo (17/11/2026) y todos los números de las tablas los calcula el mismo código que usa el gemelo (\codigo{web/js/cinematica.js}), a través de los scripts del anexo~\ref{anx:codigo}.
+
+\subsubsection{Mecanismo y grados de libertad}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\linewidth]{esquema_cinematico.png}\hfill
+\includegraphics[width=0.49\linewidth]{posturas_mecanismo.png}
+\caption{Esquema cinemático en el plano $r$--$z$ con los pivotes $A$, $A'$, $B$, $C$, $E$, $E'$ (izquierda) y posturas del mecanismo para tres valores de $s_Y$ (derecha).}
+\label{fig:esquema_l4}
+\end{figure}
+En el plano del brazo intervienen siete eslabones:
+\begin{enumerate}
+\item base giratoria con la columna y el bloque 2;
+\item bastidor (placas y guías), que se desliza sobre el bloque 2 con el carro X;
+\item bloque 1 con la escuadra 6, que se desliza en el bastidor con el carro Y;
+\item biela 12, entre $C$ (escuadra 6) y $B$;
+\item balancín 9+8 (brazo y escuadra), que gira en $A$;
+\item varilla 13, entre $A'$ y $E'$;
+\item pinza, que gira en $E$.
+\end{enumerate}
+Hay ocho pares de un grado de libertad: dos prismáticos ($s_X$ entre 1 y 2; $s_Y$ entre 2 y 3) y seis revolutas ($C$, $B$, $A$, $E$, $A'$, $E'$). Por Grübler--Kutzbach en el plano:
+\[
+M = 3(n - 1) - 2j_1 = 3(7-1) - 2\cdot 8 = 2 .
+\]
+Las dos coordenadas independientes son $s_X$ y $s_Y$. Con el giro de la base ($\theta$) y la garra ON/OFF el equipo tiene los 4~GDL de su nombre; la garra no cambia la posición del punto de trabajo (TCP). El cuadrilátero de la varilla 13 no agrega movilidad: fija la inclinación $\gamma$ de la pinza en función de $\varphi$.
+
+\subsubsection{Parámetros geométricos}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Símbolo} & \textbf{Descripción} & \textbf{Valor} & \textbf{Origen}\\
+\midrule
+$L_{12}$ & biela 12 entre pivotes $C$--$B$ & 230 mm & Inventor\\
+$a$ & balancín, distancia $A$--$B$ & 134,1 mm & Inventor\\
+$\beta$ & ángulo entre $A$--$B$ y el brazo $A$--$E$ & 50,2° & Inventor\\
+$L_9$ & brazo 9 entre pivotes $A$--$E$ & 300 mm & Inventor\\
+$L_{14}$, $L_{14E}$ & postes $A$--$A'$ y $E$--$E'$ & 56 mm; 63,5 mm & Inventor\\
+$L_{13}$ & varilla 13 entre $A'$--$E'$ & 295 mm & Inventor\\
+$d_g$, $h_g$ & TCP respecto del pivote $E$ (pinza horizontal) & 120,8 mm; 0 mm & Inventor\\
+$u_{50}$ & placa 5 con $s_X = 0$, desde el eje de giro & 53,55 mm & derivado\\
+$u_A$, $h_A$ & pivote $A$ desde la placa 5; altura sobre la mesa & 23,5 mm; 270,9 mm & Inventor / derivado\\
+$c_{u0}$, $c_h$ & pivote $C$ respecto de $A$ con el bloque 1 en su tope trasero & $-273{,}5$ mm; 109,4 mm & derivado\\
+$S_Y$ & carrera libre del bloque 1 menos holguras ($202 - 2\cdot2$) & 198 mm & derivado\\
+$s_X$, $s_Y$ & recorridos útiles de los carros & 0--170 mm & dato del equipo\\
+\bottomrule
+\end{tabular}
+\caption{Parámetros del modelo cinemático (\codigo{web/js/cinematica.js}, objeto \codigo{PARAMETROS}).}
+\label{tab:parametros_l4}
+\end{table}
+
+\subsubsection{Cinemática directa}
+El origen está en el eje de giro, a nivel de la mesa, con $X$ hacia el sensor inductivo ($\theta = 0$) y $Z$ hacia arriba. En el plano del brazo se usan coordenadas $(u, h)$: $u$ horizontal desde el eje de giro y $h$ altura sobre la mesa.
+
+\paragraph{Paso 1: posición de los pivotes en el bastidor.} Con $A$ como origen local,
+\[
+\mathbf{C}-\mathbf{A} = \begin{bmatrix} g + c_{u0}\\ c_h\end{bmatrix},\qquad
+\mathbf{B}-\mathbf{A} = a\begin{bmatrix}\cos\psi\\ \sin\psi\end{bmatrix},\qquad g = S_Y - s_Y .
+\]
+$g$ es cuánto se alejó el bloque 1 de su tope trasero. $s_Y$ se mide desde el final inferior, que es el homing: al crecer $s_Y$ el bloque 1 retrocede y el brazo sube. $\mathbf{C}-\mathbf{A}$ \textbf{no depende de} $s_X$, porque el bloque 1 y el pivote $A$ viajan juntos con el bastidor.
+
+\paragraph{Paso 2: cierre del lazo $A$--$B$--$C$.} La biela es rígida: $|\mathbf{B}-\mathbf{C}| = L_{12}$. En el triángulo $ABC$ se conocen los tres lados ($a$, $L_{12}$ y $d = |\mathbf{C}-\mathbf{A}|$); la ley de cosenos da el ángulo $\alpha$ en $A$ y con él el ángulo de $A$--$B$:
+\[
+d = \sqrt{(g+c_{u0})^2 + c_h^2},\qquad \cos\alpha = \frac{a^2 + d^2 - L_{12}^2}{2ad},\qquad
+\psi = \operatorname{atan2}(c_h,\, g + c_{u0}) - \alpha .
+\]
+El signo menos elige la \emph{rama de montaje} real, con $B$ por debajo de la recta $A$--$C$. El lazo cierra solo si $|a-L_{12}| \le d \le a+L_{12}$, es decir $96 \le d \le 364$~mm; en todo el recorrido $d$ va de 133 a 269~mm, así que siempre cierra.
+
+\paragraph{Paso 3: ángulo del brazo.} La escuadra 8 está fija al brazo con el ángulo $\beta$: $\varphi = \psi - \beta$.
+
+\paragraph{Paso 4: inclinación de la pinza.} $A'$ está fijo a $L_{14}$ sobre $A$; $E'$ está en la pinza, en $\mathbf{v} = (u_{E2}, L_{14E}) = (0{,}5;\ 63{,}5)$~mm desde $E$ con la pinza horizontal. La varilla exige $|\mathbf{E} + R(\gamma)\mathbf{v} - \mathbf{A}'| = L_{13}$. Con $\mathbf{w} = \mathbf{A}' - \mathbf{E} = (-L_9\cos\varphi,\ L_{14} - L_9\sin\varphi)$:
+\[
+\gamma = \operatorname{atan2}(w_h, w_u) - \operatorname{atan2}(v_h, v_u) - \arccos\frac{|\mathbf{v}|^2 + |\mathbf{w}|^2 - L_{13}^2}{2|\mathbf{v}||\mathbf{w}|} .
+\]
+Si los postes y la varilla fueran iguales ($L_{14} = L_{14E}$, $L_{13} = L_9$) el cuadrilátero sería un paralelogramo y $\gamma = 0$; con las cotas reales $\gamma$ va de 0,2° a 13,3°.
+
+\paragraph{Paso 5: posición de la garra.} El TCP está en $(d_g, -h_g)$ del marco de la pinza, girado $\gamma$:
+\begin{align*}
+r &= u_{50} + s_X + u_A + L_9\cos\varphi + d_g\cos\gamma + h_g\sin\gamma,\\
+z &= h_A + L_9\sin\varphi + d_g\sin\gamma - h_g\cos\gamma,\\
+X &= r\cos\theta,\qquad Y = r\sin\theta,\qquad Z = z .
+\end{align*}
+El carro X aparece \emph{solo} en $r$: es una traslación radial pura. El carro Y entra a través de $\varphi(s_Y)$ y mueve la garra sobre un arco de radio $L_9$, cambiando a la vez $r$ y $z$.
+
+\paragraph{Ejemplo numérico en el punto de operación.} La tabla~\ref{tab:fk_pasos} sigue los cinco pasos en $q_0 = (0°, 85, 85)$, el centro del espacio de trabajo, que es donde se linealiza la salida.
+\input{desarrollo_cinematica_lab04_fk}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{phi_vs_carro_y.png}
+\caption{Ángulo del brazo $\varphi(s_Y)$ y su derivada $\varphi'$: $\varphi$ va de $-44{,}5°$ ($s_Y = 0$, homing, brazo abajo) a $47{,}0°$ ($s_Y = 170$~mm), con unos 0,54~°/mm en promedio.}
+\end{figure}
+
+\subsubsection{Cinemática inversa}
+Dado un objetivo $(X, Y, Z)$ de la garra:
+\begin{enumerate}
+\item \textbf{Base.} $r = \sqrt{X^2+Y^2}$ y $\theta = \operatorname{atan2}(Y,X) + k\cdot 360°$, $k\in\{-1,0,1\}$. Se conservan los $\theta$ dentro de $\pm175°$ y se elige el más cercano a la posición actual, para que la base no dé una vuelta innecesaria. Si $r \approx 0$ el objetivo está sobre el eje de giro y se rechaza.
+\item \textbf{Ángulo del brazo.} La ecuación de $z$ depende de $\varphi$ también a través de $\gamma(\varphi)$, así que no hay fórmula cerrada. Se busca $\varphi$ con $z(\varphi) = Z$ por bisección: se divide cada rama ($\varphi_1 \in [-90°, 90°]$, brazo hacia adelante; $\varphi_2 \in [90°, 270°]$, hacia atrás) en 90 intervalos, se toma cada intervalo donde $z(\varphi) - Z$ cambia de signo y se lo reduce con 60 bisecciones (el intervalo queda por debajo de la precisión de la aritmética de doble precisión). Sin raíz, la altura es inalcanzable.
+\item \textbf{Carro X.} Despejando de la ecuación de $r$: $s_X = r - d_g\cos\gamma - h_g\sin\gamma - L_9\cos\varphi - u_{50} - u_A$.
+\item \textbf{Carro Y.} Con $\psi = \varphi + \beta$ queda fijo $B$. El pivote $C$ está a la altura fija $c_h$ y a $L_{12}$ de $B$:
+\[
+g = a\cos\psi \pm \sqrt{L_{12}^2 - (c_h - a\sin\psi)^2} - c_{u0},\qquad s_Y = S_Y - g .
+\]
+Si el radicando es negativo, la biela no alcanza.
+\item \textbf{Selección.} De las hasta $3\times2\times2$ combinaciones ($\theta$, rama de $\varphi$ y signo $\pm$) vale la que reproduce la rama de montaje (se recalcula $\psi$ con la directa y debe coincidir), cumple $0 \le s_X, s_Y \le 170$~mm y $\theta$ en rango, y no choca con la mesa (la pinza y el TCP quedan sobre $z = 0$). La rama $\varphi_2$ nunca cumple la primera condición en este mecanismo, así que la solución es única para cada $\theta$. Si ninguna vale, la función devuelve el motivo (por ejemplo, «carro X fuera de recorrido»).
+\end{enumerate}
+La tabla~\ref{tab:ik_pasos} aplica estos pasos a la posición calculada en la tabla~\ref{tab:fk_pasos}: de las dos soluciones de $g$, una da $s_Y = -374{,}9$~mm (fuera de recorrido y de la rama de montaje) y la otra recupera exactamente $s_Y = 85$~mm.
+\input{desarrollo_cinematica_lab04_ik}
+La tabla~\ref{tab:fk_ik} repite la ida y vuelta en seis posturas repartidas por todo el espacio de trabajo, incluidas dos con la base girada.
+\input{tabla_cinematica_lab04}
+
+\subsubsection{Jacobiano y matriz $C$}
+\paragraph{Derivada del carro Y al brazo.} Se escribe el cierre de la biela como $f(\psi, g) = |a\,\mathbf{e}(\psi) - (\mathbf{C}-\mathbf{A})|^2 - L_{12}^2 = 0$, con $\mathbf{e} = (\cos\psi, \sin\psi)$ y $\mathbf{e}_\perp = (-\sin\psi, \cos\psi)$. Derivando implícitamente:
+\[
+\frac{\partial f}{\partial \psi} = 2a\,(\mathbf{B}-\mathbf{C})\cdot\mathbf{e}_\perp,\qquad
+\frac{\partial f}{\partial g} = -2\,(B-C)_u,\qquad
+\frac{d\psi}{dg} = -\frac{\partial f/\partial g}{\partial f/\partial\psi} .
+\]
+Como $g = S_Y - s_Y$ y $\varphi = \psi - \beta$:
+\[
+\varphi' \equiv \frac{d\varphi}{ds_Y} = -\frac{d\psi}{dg} = -\frac{(B-C)_u}{a\,(\mathbf{B}-\mathbf{C})\cdot\mathbf{e}_\perp} .
+\]
+\paragraph{Derivada de la pinza.} Del mismo modo, derivando el cierre de la varilla 13 respecto de $\varphi$ se obtiene $\gamma' = d\gamma/d\varphi$. Entonces
+\[
+\rho = \frac{\partial r}{\partial\varphi} = -L_9\sin\varphi + (-d_g\sin\gamma + h_g\cos\gamma)\,\gamma',\qquad
+\zeta = \frac{\partial z}{\partial\varphi} = L_9\cos\varphi + (d_g\cos\gamma + h_g\sin\gamma)\,\gamma' .
+\]
+\paragraph{Jacobiano.} Con la regla de la cadena sobre $X = r\cos\theta$, $Y = r\sin\theta$, $Z = z$:
+\[
+J = \frac{\partial(X,Y,Z)}{\partial(\theta, s_X, s_Y)} =
+\begin{bmatrix}
+-r\sin\theta & \cos\theta & \cos\theta\, \rho\,\varphi'\\
+ r\cos\theta & \sin\theta & \sin\theta\, \rho\,\varphi'\\
+ 0 & 0 & \zeta\,\varphi'
+\end{bmatrix},\qquad
+\det J = -r\,\zeta\,\varphi' .
+\]
+El código evalúa $J$ por diferencias centradas ($h = 10^{-4}$) para no repetir las derivadas de los dos lazos; la tabla~\ref{tab:jac_pasos} muestra que las expresiones analíticas dan los mismos valores.
+\input{desarrollo_cinematica_lab04_jac}
+
+\paragraph{Matriz $C$.} En $q_0 = (0°, 85, 85)$, con $\theta$ en radianes:
+\[
+C = J(q_0) = \begin{bmatrix} 0 & 1 & -0{,}412\\ 578{,}8 & 0 & 0\\ 0 & 0 & 2{,}760\end{bmatrix}, \qquad D = 0,\qquad |\det C| = 1597~\text{mm}^2/\text{rad}.
+\]
+Cada columna tiene lectura física: la base mueve la garra de costado ($\partial Y/\partial\theta = r = 578{,}8$~mm/rad); el carro X la adelanta 1~mm por mm (traslación pura); el carro Y la sube 2,76~mm por mm y de paso la retrae 0,41~mm, porque el brazo está inclinado 8,6° hacia arriba ($\rho < 0$).
+
+\paragraph{Singularidades.} $\det J = 0$ cuando:
+\begin{itemize}
+\item $r = 0$: el TCP sobre el eje de giro. Imposible, porque $r \ge 399$~mm.
+\item $\zeta = 0$: la garra no cambia de altura con el brazo. No ocurre, porque $\varphi \in [-44{,}5°, 47{,}0°]$ y $\gamma$ es pequeño.
+\item $\varphi' = 0$: la biela 12 vertical, el carro Y no mueve el brazo.
+\item $\varphi' \to \infty$: punto muerto, con la biela alineada con $A$--$B$.
+\end{itemize}
+Recorriendo todo el rango de carreras (1225 puntos con \codigo{cinematica\_salida.py} y 3721 con \codigo{pruebas\_cinematica.js}), $|\det J|$ queda entre 707 y 2151~mm$^2$/rad y el ángulo de transmisión de la biela 12 entre 30° y 91°: \textbf{no hay singularidades dentro del recorrido}, así que $C$ es invertible en cualquier punto de operación y la salida se puede reconstruir desde el estado.
+
+\subsubsection{Relación motor $\rightarrow$ articulación}
+El estado está en unidades físicas; el PLC trabaja en pulsos. Con 1000 pulsos por vuelta en los drivers (micropasos leídos en los DIP):
+\[
+\Delta s = \frac{p}{N_{rev}}\,N_p = \frac{5~\text{mm}}{1000}\,N_p = 0{,}005~\text{mm/pulso}\ (\text{SUPUESTO: husillo de 5 mm}),\qquad
+\Delta\theta = \frac{N_p}{190{,}3~\text{pulsos/°}}\ (\text{medido}).
+\]
+La resolución de la base se midió con transportador el 26/10/2026. \codigo{cinematica.js} todavía trae una reducción de base supuesta de 5:1 (0,072~°/pulso, la «resolución» que imprime su prueba); ese valor está marcado como SUPUESTO en el código y no se usa en el modelo de estado, que toma la calibración medida. La conversión de la cinemática no cambia: solo afecta cuántos pulsos se mandan a la base.
+
+\subsubsection{Espacio de trabajo}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.56\linewidth]{espacio_trabajo_rz.png}\hfill
+\includegraphics[width=0.42\linewidth]{espacio_trabajo_superior.png}
+\caption{Espacio de trabajo del TCP: corte $r$--$z$ (imagen del rectángulo de carreras $[0,170]\times[0,170]$) y vista superior.}
+\end{figure}
+Los bordes $s_Y$ = constante son segmentos horizontales (solo $s_X$ cambia $r$); los bordes $s_X$ = constante son casi arcos de radio $L_9 = 300$~mm (no exactos porque la pinza se inclina). El TCP alcanza $r \in [399, 667]$~mm y $z \in [61, 518]$~mm, unos 457~mm de recorrido vertical; en planta es una corona de $\pm175°$.
+
+\subsubsection{Validez del modelo lineal}
+La figura~\ref{fig:lineal} y la tabla~\ref{tab:error_lineal} comparan la salida linealizada $\mathbf{p} \approx \mathbf{p}_0 + C(\mathbf{x} - \mathbf{x}_0)$ con la directa no lineal, moviendo una variable de estado por vez. En $s_X$ el modelo es exacto (traslación pura). En $s_Y$ y $\theta$ el error crece rápido: menos de 1~mm solo en $\pm 7$~mm de $s_Y$ y $\pm 2°$ de base. Por eso el gemelo y la página usan la cinemática no lineal completa, y $C = J(q_0)$ sirve para el análisis local (controlabilidad, observabilidad, diseño en el Laboratorio 6); un control en coordenadas de la garra tendría que recalcular $J$ en cada punto.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{../../../../laboratorios/lab04_identificacion_y_ddl/datos/linealizacion_salida.png}
+\caption{Salida linealizada (trazos) frente a la cinemática directa (continuo), moviendo un eje por vez desde $q_0$; en rojo, el error. Generada por \codigo{cinematica\_salida.py}.}
+\label{fig:lineal}
+\end{figure}
+\input{tabla_error_lineal_lab04}
+
+\subsubsection{Implementación y verificación computacional}
+La cinemática está programada una sola vez, en \codigo{web/js/cinematica.js} (JavaScript, 384 líneas), y la usan la página, la app del gemelo y los scripts de Python y MATLAB (estos últimos leen \codigo{parametros.json}, que la misma prueba exporta). Sus funciones son:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{3.2cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Función} & \textbf{Qué hace (pasos de esta sección)}\\
+\midrule
+\codigo{derivar} & cotas derivadas: $u_{50}$, $h_A$, $c_{u0}$, $c_h$, carrera libre\\
+\codigo{psiDe}, \codigo{gammaDe} & cierre del lazo $A$--$B$--$C$ (paso 2) y de la varilla 13 (paso 4)\\
+\codigo{directa} & pasos 1 a 5; devuelve $\varphi$, $\psi$, $\gamma$, $r$, $z$, $X$, $Y$, $Z$ y los pivotes\\
+\codigo{inversa} & base, bisección de $\varphi$, $s_X$, las dos soluciones de $g$ y la selección\\
+\codigo{jacobiano} & $J$ por diferencias centradas, $\det J$, $\varphi'$ y ángulo de transmisión\\
+\codigo{limites}, \codigo{colision} & recorridos de 0 a 170~mm, $\pm175°$ y choque con la mesa\\
+\codigo{aPulsos}, \codigo{dePulsos} & conversión entre unidades físicas y pulsos del PLC\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Se verificó con tres programas, cuyo código completo está en el anexo~\ref{anx:codigo}:
+\begin{enumerate}
+\item \codigo{modelo-3d/cinematica/pruebas\_cinematica.js}: directa $\rightarrow$ inversa $\rightarrow$ directa en una grilla de $21\times21$ carreras y 5 ángulos de base (2205 puntos), el jacobiano frente a diferencias finitas independientes y los rangos. Su salida completa:
+\lstinputlisting[style=salida]{../../../../../planta/modelo-3d/cinematica/salida_pruebas_cinematica.txt}
+\item \codigo{desarrollo\_cinematica.py}: los pasos de las tablas~\ref{tab:fk_pasos}, \ref{tab:ik_pasos} y~\ref{tab:jac_pasos}, recalculados en Python con los parámetros que exporta el código del gemelo; comprueba que su $r$, $z$ y $\varphi$ coinciden con \codigo{directa} hasta $10^{-9}$.
+\item \codigo{cinematica\_salida.py}: la ida y vuelta de la tabla~\ref{tab:fk_ik}, $C = J(q_0)$, el barrido de singularidades y el error de la linealización.
+\end{enumerate}
+
+\subsection{Función de transferencia}
+Cada eje es un integrador puro:
+\[
+\frac{\Theta(s)}{F_0(s)} = \frac{9{,}17\cdot10^{-5}}{s}~\frac{\text{rad}}{\text{Hz}}, \qquad \frac{S_X(s)}{F_1(s)} = \frac{0{,}005}{s}~\frac{\text{mm}}{\text{Hz}} .
+\]
+No tiene la forma $Ke^{-t_ds}/(\tau s + 1)$ de la guía porque no hay polo estable: la dinámica de primer orden del conjunto motor--carro (si existe, de milisegundos) solo se podría ver con un sensor continuo.
+
+\subsection{Cálculo de las matrices: a mano, en Python y en MATLAB}
+\paragraph{A mano.} Las constantes de $B$ salen de las resoluciones de la sección anterior:
+\[
+b_\theta = \frac{1}{k_\theta} = \frac{1}{190{,}3~\tfrac{\text{pulsos}}{°}\cdot\tfrac{180°}{\pi~\text{rad}}} = \frac{1}{10\,903~\text{pulsos/rad}} = 9{,}1715\cdot10^{-5}~\frac{\text{rad}}{\text{pulso}},\qquad
+b_{XY} = \frac{1}{k_{XY}} = \frac{1}{200~\text{pulsos/mm}} = 0{,}005~\frac{\text{mm}}{\text{pulso}} .
+\]
+Como la entrada es una frecuencia (pulsos/s), $b$ queda en rad/s por Hz o mm/s por Hz. Con los relés en cada estado posible:
+\[
+B(1,0) = \begin{bmatrix} b_\theta & 0\\ 0 & b_{XY}\\ 0 & 0\end{bmatrix},\quad
+B(0,1) = \begin{bmatrix} b_\theta & 0\\ 0 & 0\\ 0 & b_{XY}\end{bmatrix},\quad
+B(1,1) = \begin{bmatrix} b_\theta & 0\\ 0 & b_{XY}\\ 0 & b_{XY}\end{bmatrix},\quad
+B(0,0) = \begin{bmatrix} b_\theta & 0\\ 0 & 0\\ 0 & 0\end{bmatrix}.
+\]
+$A = 0_{3\times3}$ (sin pulsos nada se mueve) y $D = 0_{3\times2}$ (la frecuencia no aparece instantáneamente en la posición). $C = J(q_0)$ es la de la sección anterior.
+
+\paragraph{En Python.} \codigo{laboratorios/lab05\_gemelo\_y\_triggers/espacio\_estados\_brazo.py} (NumPy y SciPy, anexo~\ref{anx:codigo}) arma las mismas matrices, calcula los rangos de controlabilidad y observabilidad, discretiza con \codigo{scipy.signal.cont2discrete(\ldots, method='zoh')} y escribe las funciones de transferencia por eje. Su salida, sin editar:
+\lstinputlisting[style=salida]{../../../../laboratorios/lab05_gemelo_y_triggers/salida_espacio_estados.txt}
+
+\paragraph{En MATLAB.} \codigo{espacio\_estados\_brazo.m} hace lo mismo con el Control System Toolbox (\codigo{ss}, \codigo{ctrb}, \codigo{obsv}, \codigo{c2d}, \codigo{tf}). Se ejecutó en MATLAB Online R2026b el 04/12/2026 con la cuenta del equipo: los archivos se bajaron del repositorio con \codigo{websave} desde GitHub, se corrió el script con \codigo{diary} activo y se descargó el registro. Las dos herramientas dan los mismos rangos y las mismas matrices discretas ($2{,}293\cdot10^{-6}$ para la base y $1{,}25\cdot10^{-4}$ para los carros con $T_s = 25$~ms). Registro de MATLAB:
+\lstinputlisting[style=salida, lastline=21]{../../../../laboratorios/lab05_gemelo_y_triggers/matlab/salida_espacio_estados_MATLAB.txt}
+\noindent El resto del registro (funciones de transferencia continuas y $G(z)$ de un carro) está en \codigo{matlab/salida\_espacio\_estados\_MATLAB.txt}.
+
+\subsection{Ecuaciones de torque e inercia de las articulaciones}
+La guía pone como ejemplo las ecuaciones de torque e inercia de las articulaciones. Para el brazo quedan así, con parámetros simbólicos (no se midieron).
+
+\paragraph{Motor paso a paso.} Con $\phi$ el ángulo del rotor, $\phi_{ref}$ el ángulo que ordena el tren de pulsos ($\dot\phi_{ref} = 2\pi f / N_{rev}$, $N_{rev} = 1000$ pulsos/vuelta) y $N_r = 50$ dientes del rotor (motor de 1,8°), el par electromagnético es aproximadamente
+\[
+T_m = -k_T\, I \,\sin\!\big(N_r(\phi - \phi_{ref})\big) .
+\]
+
+\paragraph{Carros X e Y (husillo de paso $p$).} Con la masa del carro reflejada al eje del motor,
+\[
+J_{eq}\,\ddot\phi = T_m - b\,\dot\phi - T_c,\qquad J_{eq} = J_m + J_h + m\Big(\frac{p}{2\pi}\Big)^2,\qquad s = \frac{p}{2\pi}\,\phi ,
+\]
+donde $J_m$ y $J_h$ son las inercias del rotor y del husillo, $m$ la masa que mueve el carro, $b$ la fricción viscosa y $T_c$ el par de carga. Para el carro Y, $T_c$ incluye el peso del brazo llevado por la biela, que depende de la postura a través de la cinemática: $T_c = \frac{p}{2\pi}\, F_{biela}(s_Y)$.
+
+\paragraph{Base (reducción $i_\theta$).}
+\[
+J_\theta\,\ddot\phi = T_m - b_\theta\dot\phi,\qquad J_\theta = J_m + \frac{J_{base} + J_{brazo}(s_X, s_Y)}{i_\theta^2},\qquad \theta = \phi / i_\theta ,
+\]
+con $J_{brazo}$ la inercia del brazo respecto del eje vertical, que crece con el alcance $r$.
+
+\paragraph{Linealización y relación con el modelo cinemático.} Mientras el motor no pierde pasos, el error $\delta = \phi - \phi_{ref}$ es pequeño y $\sin(N_r\delta) \approx N_r\delta$. Cada eje queda como un oscilador de segundo orden que sigue a la referencia:
+\[
+J\,\ddot\delta + b\,\dot\delta + K_s\,\delta = -J\,\ddot\phi_{ref} - b\,\dot\phi_{ref} - T_c,\qquad K_s = k_T I N_r,\qquad \omega_n = \sqrt{K_s/J} .
+\]
+Por eje hay dos estados ($\delta$, $\dot\delta$) además de la posición. Si $\omega_n$ es mucho mayor que la velocidad a la que cambia la orden, $\delta \to 0$ y $\phi = \phi_{ref}$: se recupera el integrador $\dot s = f/k_{XY}$ de la sección anterior. Esa es la justificación física del modelo de tres estados. Los parámetros $k_T$, $J_m$ y la corriente $I$ se pueden tomar de la hoja de datos del motor y del ajuste de los drivers. En cambio, $m$, $J_{base}$, $J_{brazo}$, $b$ y $F_{biela}$ requieren medirse (balanza, ensayo de deceleración), y la dinámica resultante, de milisegundos, solo se observa con un sensor continuo. Por eso el modelo que usan el gemelo y el análisis de los laboratorios 4 y 5 es el de tres estados, validado con los finales de carrera.
+
+\section{ETN-1000: estructura física de la base de datos}
+\subsection{Script DDL}
+El script \codigo{database/scripts/brazo\_4gdl.sql} lleva a PostgreSQL el modelo lógico aprobado en el Laboratorio 3. Se usa así:
+\begin{lstlisting}[language=bash]
+createdb brazo4gdl
+psql -v ON_ERROR_STOP=1 -d brazo4gdl -f database/scripts/brazo_4gdl.sql
+\end{lstlisting}
+
+\paragraph{Decisiones de diseño.}
+\begin{itemize}
+\item \textbf{Una sola transacción} (\codigo{BEGIN} \ldots\ \codigo{COMMIT}). Con \codigo{ON\_ERROR\_STOP} el primer error detiene \codigo{psql}, y la transacción se deshace entera: la base queda completa o vacía, nunca a medias.
+\item \textbf{Orden de creación.} Primero los catálogos (\codigo{sistema}, \codigo{eje}, \codigo{punto\_io}, \codigo{variable}, \codigo{programa\_plc}, \codigo{alarma}), después usuarios y sesiones, y al final la operación y la telemetría. Una clave foránea solo se puede declarar hacia una tabla que ya existe.
+\item \textbf{Tercera forma normal.} No hay grupos repetidos: los destinos de una orden van en \codigo{orden\_parametro}, una fila por eje (1FN). Cada atributo depende de la clave completa (2FN). Lo que se puede calcular no se guarda: la duración de un ciclo se calcula en la vista \codigo{v\_ciclo}; la unidad y el rango de una medida viven en \codigo{variable}, no en cada muestra (3FN).
+\item \textbf{Tags ISA-5.1.} Cada señal y variable lleva el tag de los planos v2.0 (lazos 100 a 104), así la base, los planos y el gemelo usan los mismos nombres.
+\item \textbf{Datos fijos de la planta.} El script carga también lo que no cambia: el sistema, 4 ejes, 22 puntos de E/S (14 entradas, 2 trenes de pulsos y 6 salidas), 5 variables con sus rangos, 3 programas de PLC, 9 tipos de alarma y 2 roles. Sin esos catálogos la telemetría no tendría a qué referirse.
+\end{itemize}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{2.2cm} >{\ttfamily\raggedright}p{3.2cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Bloque} & \textrm{\textbf{Tabla}} & \textbf{Qué guarda y por qué existe}\\
+\midrule
+Catálogo & sistema & la planta y su estado \codigo{en\_operacion}, que el trigger del Laboratorio 5 pone en falso\\
+ & eje & base, X, Y y garra, con su resolución en pulsos por unidad\\
+ & punto\_io & cada entrada y salida del PLC con su dirección, tag y tipo (DI, DO, PTO)\\
+ & variable & magnitudes continuas con unidad y rango seguro: posiciones (PV) y frecuencias (MV)\\
+ & programa\_plc & programas reconocidos por la app y su firma en memoria\\
+ & alarma & tipos de alarma con su severidad (1 aviso, 2 falla, 3 crítica)\\
+Usuarios & rol, usuario & quién puede ver u operar por red; la contraseña se guarda como hash\\
+ & sesion & cada intento de ingreso, con IP y resultado\\
+Operación & ciclo\_operacion & cada vez que se elige un modo en la app: agrupa todo lo que pasa en esa sesión de trabajo\\
+ & orden, orden\_parametro & cada orden enviada al PLC, si se aceptó o por qué no, y sus destinos por eje\\
+Telemetría & muestra & una muestra por segundo de cada variable continua\\
+ & estado\_io & solo los \emph{cambios} de cada señal digital, no cada lectura (ahorra filas)\\
+ & evento\_alarma & cada vez que una alarma se activa o se despeja\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\paragraph{Índices y vistas.} Las dos tablas que crecen sin límite son \codigo{muestra} y \codigo{estado\_io}. El dashboard siempre las consulta por variable o señal y por rango de tiempo, así que llevan índices compuestos \codigo{(variable\_id, instante)} y \codigo{(punto\_id, instante)}; el plan de ejecución del registro confirma que PostgreSQL los usa. Las vistas \codigo{v\_ciclo} (duración de cada ciclo) y \codigo{v\_ultima\_posicion} (último valor de cada variable) evitan guardar datos calculados; \codigo{historico\_telemetria} y \codigo{registro\_alertas} dan los nombres que pide la guía 5.
+
+\subsection{Herramienta CASE: pgModeler}
+La guía pide usar una herramienta CASE (pgModeler o MySQL Workbench) para generar el script. El primer \codigo{brazo\_4gdl.sql} (12/11/2026) se escribió a mano a partir del modelo lógico. El 05/12/2026 se llevó a \textbf{pgModeler 1.1.0} y se cerró el ciclo modelo $\leftrightarrow$ script:
+\begin{enumerate}
+\item \textbf{Ingeniería inversa}: se creó una base temporal con el script y pgModeler la importó como modelo físico (\codigo{database/modelo/pgmodeler/brazo\_4gdl.dbm}), con las tablas ordenadas por tema (configuración de la planta, usuarios y ciclos, telemetría y alarmas, vistas).
+\item \textbf{Generación del DDL desde el modelo}: pgModeler exportó el script \codigo{database/scripts/brazo\_4gdl\_pgmodeler.sql} para PostgreSQL 16, el diagrama físico (figura~\ref{fig:pgmodeler}) y el diccionario de datos en HTML.
+\item \textbf{Verificación}: una segunda base, creada \emph{solo} con el script generado por pgModeler, se ejecutó sin errores. Su estructura se comparó con la del script original en columnas, tipos, NOT NULL, valores por defecto, PK, FK con sus reglas ON DELETE / ON UPDATE, UNIQUE, CHECK, trigger e índices: 185 elementos en cada una, \textbf{cero diferencias}, las mismas 18 FK y las 4 vistas (\codigo{database/scripts/registro\_case\_pgmodeler.txt}).
+\end{enumerate}
+A partir de aquí el modelo \codigo{.dbm} es la fuente para cambios de estructura: se edita en pgModeler y se regenera el DDL. Los datos de catálogo (ejes, puntos de E/S, variables y alarmas) siguen en \codigo{brazo\_4gdl.sql}, porque pgModeler modela la estructura, no los datos.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{pgmodeler/diagrama_fisico_pgmodeler.png}
+\caption{Modelo físico de \codigo{brazo4gdl} en pgModeler (exportado con \codigo{pgmodeler-cli}). En amarillo, las vistas; las líneas son las 18 claves foráneas.}
+\label{fig:pgmodeler}
+\end{figure}
+
+\subsection{Tipos de datos}
+Cada tipo se eligió por el uso del dato, no por costumbre. La guía menciona FLOAT, INTEGER, VARCHAR y TIMESTAMP; la tabla dice qué se usó en su lugar y por qué.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\ttfamily}p{3.0cm} >{\raggedright}p{4.0cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textrm{\textbf{Tipo}} & \textbf{Dónde} & \textbf{Por qué}\\
+\midrule
+SMALLSERIAL & claves de catálogos & pocas filas (4 ejes, 22 puntos): 2 bytes alcanzan\\
+BIGSERIAL & claves de muestra, estado\_io, orden, evento\_alarma & 5 variables a 1 muestra/s son 18\,000 filas por hora y unas 430\,000 por día de operación: un entero de 4 bytes se agotaría en años de uso; uno de 8 no\\
+DOUBLE PRECISION & valores medidos y rangos (FLOAT de la guía) & resolución de 15 cifras, de sobra para 0,005~mm o 0,005°\\
+NUMERIC(10,4) & pulsos por unidad & es una constante de calibración: se guarda exacta (190,3 debe quedar 190,3, no 190,29999)\\
+VARCHAR(n) & tags, direcciones, nombres & el largo máximo documenta el formato (un tag ISA cabe en 16 caracteres)\\
+CHAR(1), CHAR(2) & código de eje, clase de variable & valores de largo fijo (Z/X/Y/G; PV/MV/DV)\\
+TIMESTAMPTZ & todos los instantes (TIMESTAMP de la guía) & guarda el instante en UTC y lo muestra en la hora local ($-04$): no hay ambigüedad si la PC cambia de zona horaria; tiene resolución de microsegundos, la que pide la guía 5 para las alertas\\
+BOOLEAN & estados digitales, aceptada, éxito & una señal binaria no debe poder valer 2\\
+INET & IP de cada sesión & PostgreSQL valida que sea una dirección\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Restricciones de dominio}
+Además de las claves, la base rechaza por sí misma los valores imposibles, para no depender de que el programa que inserta lo haga bien:
+\begin{itemize}
+\item \textbf{NOT NULL} en todo dato obligatorio: una muestra sin valor o sin instante no sirve.
+\item \textbf{CHECK} de dominios: \codigo{modo IN ('simulacion','local','red')}, tipo de orden, tipo de señal, clase de variable, severidad entre 1 y 3, \codigo{rango\_min < rango\_max}, y \codigo{fin >= inicio} en los ciclos.
+\item \textbf{UNIQUE}: tag ISA de cada punto y variable; dirección del PLC por sistema (no puede haber dos señales en I0.1); código de eje por sistema; nombres de usuario, rol, programa y alarma.
+\end{itemize}
+
+\subsection{Integridad referencial}
+Todas las claves foráneas declaran las reglas que pide la guía:
+\begin{lstlisting}[style=sql]
+CREATE TABLE muestra (
+    id          BIGSERIAL PRIMARY KEY,
+    ciclo_id    BIGINT NOT NULL REFERENCES ciclo_operacion(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    variable_id SMALLINT NOT NULL REFERENCES variable(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    instante    TIMESTAMPTZ      NOT NULL,
+    valor       DOUBLE PRECISION NOT NULL
+);
+\end{lstlisting}
+\paragraph{Por qué esas reglas.} La telemetría es un registro histórico: su valor está en que no se pierda. Por eso la regla general es \codigo{ON DELETE RESTRICT}: no se puede borrar un ciclo, una variable o un usuario que tiene datos asociados; hay que decidir explícitamente qué hacer con ese historial. \codigo{ON UPDATE CASCADE} cubre el caso contrario: si se renumera una clave (por ejemplo, al migrar la base), las referencias se corrigen solas en vez de quedar huérfanas. La única excepción son los parámetros de una orden, que no tienen significado sin la orden: si se borra la orden, se borran con ella (\codigo{ON DELETE CASCADE}).
+\begin{center}\small
+\begin{tabular}{l l l c}
+\toprule
+\textbf{Tabla} & \textbf{Referencia a} & \textbf{Significado} & \textbf{Reglas}\\
+\midrule
+eje, punto\_io, ciclo\_operacion & sistema & a qué planta pertenece & R / C\\
+punto\_io, variable, orden\_parametro & eje & a qué eje se refiere & R / C\\
+usuario & rol & qué puede hacer & R / C\\
+sesion, orden & usuario & quién entró u ordenó & R / C\\
+ciclo\_operacion & programa\_plc & con qué programa se trabajó & R / C\\
+muestra, estado\_io, orden, evento\_alarma & ciclo\_operacion & en qué sesión de trabajo ocurrió & R / C\\
+muestra & variable & qué magnitud es & R / C\\
+estado\_io & punto\_io & qué señal cambió & R / C\\
+evento\_alarma & alarma & qué tipo de alarma & R / C\\
+orden\_parametro & orden & destino de qué orden & \textbf{C} / C\\
+\bottomrule
+\end{tabular}
+\end{center}
+R = \codigo{RESTRICT}, C = \codigo{CASCADE} (al borrar / al actualizar). En total, 18 claves foráneas: 17 \codigo{RESTRICT/CASCADE} y una \codigo{CASCADE/CASCADE}.
+
+\subsection{Ejecución}
+\paragraph{Cómo se ejecutó y se verificó.} El 12/11/2026, en la PC de desarrollo del equipo:
+\begin{enumerate}
+\item \codigo{createdb brazo4gdl} y el script con \codigo{ON\_ERROR\_STOP}: código de salida 0.
+\item Verificación de que la base quedó como dice el script, consultando el catálogo de PostgreSQL y no el archivo: las 15 tablas, las 18 claves foráneas con su regla (\codigo{pg\_constraint}), el trigger y las vistas.
+\item \codigo{prueba\_reglas.sql}: inyecciones de datos inválidos que deben ser rechazados (detalladas en el informe 5).
+\item Prueba de \codigo{ON UPDATE CASCADE}: dentro de una transacción que se deshace, se cambió la clave de la variable ZI-102 y se contaron sus 3600 muestras con la clave nueva.
+\item Carga de 18\,000 muestras sintéticas (\codigo{datos\_sinteticos.sql}) y ejecución de las 14 consultas del dashboard, con el plan de ejecución (\codigo{EXPLAIN}) para comprobar que se usan los índices.
+\end{enumerate}
+
+\nota{Se ejecutó en PostgreSQL 16.2 el 12/11/2026, en la PC de desarrollo del equipo: la base se crea sin errores, las 7 pruebas de \codigo{prueba\_reglas.sql} dan «correcta», se cargaron 18\,000 muestras sintéticas (\codigo{datos\_sinteticos.sql}) y las 14 consultas del dashboard responden; el plan de ejecución confirma que el índice por marca de tiempo se usa. Todo queda en \codigo{database/scripts/registro\_ejecucion.txt}. Falta repetirlo en la PC del laboratorio.}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+$ psql -d brazo4gdl -v ON_ERROR_STOP=1 -f brazo_4gdl.sql
+BEGIN
+CREATE TABLE      (x15)
+CREATE INDEX      (x2)
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE VIEW       (x2)
+INSERT 0 1 / 0 4 / 0 22 / 0 5 / 0 3 / 0 9 / 0 2
+COMMIT            código de salida: 0
+\end{lstlisting}
+La consulta al catálogo \codigo{pg\_constraint} del registro confirma que las 18 claves foráneas quedaron con las reglas declaradas (17 \codigo{RESTRICT/CASCADE} y una \codigo{CASCADE/CASCADE}). Un \codigo{UPDATE} de la clave de ZI-102 propagó el cambio a sus 3600 muestras (\codigo{ON UPDATE CASCADE}).
+
+La guía pide el nombre \codigo{estructura\_telemetria.sql}; en el repositorio el script es \codigo{brazo\_4gdl.sql} porque además de la telemetría crea los catálogos, la seguridad y los datos de la planta.
+
+\section{Entregables (Definition of Done)}
+\begin{dod}
+Script SQL ejecutable (.sql) & \cumple & \codigo{database/scripts/brazo\_4gdl.sql} ejecutado sin errores en PostgreSQL 16.2; modelo en pgModeler y DDL regenerado por la herramienta CASE con estructura idéntica (\codigo{registro\_case\_pgmodeler.txt}); registro en \codigo{registro\_ejecucion.txt}; falta repetirlo en la PC del laboratorio\\
+Archivo de telemetría cruda del escalón (.csv) & \cumple & cuatro ensayos del eje X en la planta real (05/12/2026, \codigo{datos/escalon\_X\_*Hz\_20261205\_*.csv}); además las corridas del simulador (18/11) y los 26 movimientos de operación del 28/11\\
+Función de transferencia parametrizada & \cumple & $K e^{-t_d s}/s$ con $K = 0{,}005$~mm/(Hz$\cdot$s) ($f_{ef} = f$ al 0,3~\%), $t_d \approx 0{,}46$~s y 0,64~s de sobretiempo fijo, identificados en la planta real; $\tau$ no es medible sin sensor continuo\\
+Matrices del espacio de estados & \cumple & sección 5 ($A$, $B(\kappa)$ y $C = J(q_0)$ de la cinemática directa, con inversa y jacobiano verificados por \codigo{cinematica\_salida.py}) y \codigo{laboratorios/lab05\_gemelo\_y\_triggers/espacio\_estados\_brazo.py}\\
+\end{dod}
+
+\section{Conclusiones}
+\begin{enumerate}
+\item El brazo, en lazo abierto con motores paso a paso, es un integrador por eje: su modelo en espacio de estados tiene $A = 0$ y una matriz $B$ que conmuta con los relés K1 y K2. Esta estructura explica por qué X e Y no pueden moverse a velocidades distintas.
+\item El ensayo escalón en la planta real (05/12/2026) confirma el integrador: la frecuencia efectiva coincide con la ordenada dentro del 0,3~\%, el tren empieza unos 0,46~s después de la orden y cada movimiento lleva 0,64~s fijos adicionales. La curva de reacción completa y $\tau$ siguen sin poder medirse, porque el PLC informa la posición solo al terminar cada tramo. Ese ensayo mostró también que las corridas del 18/11 venían del PLC simulado.
+\item La salida del modelo es la cinemática directa del brazo. Linealizada en el centro del espacio de trabajo da $C = J(q_0)$, invertible en todo el recorrido (sin singularidades, $|\det J| \ge 707$~mm$^2$/rad). Solo es exacta para el carro X; para Y y la base el gemelo debe usar la directa no lineal.
+\item El esquema físico de la base está completo, con integridad referencial explícita, y se ejecutó sin errores en PostgreSQL 16.2; queda repetirlo en la PC del laboratorio.
+\end{enumerate}
+
+\appendix
+\section{Código fuente}\label{anx:codigo}
+Todo el código está en el repositorio del equipo; aquí se reproduce sin cambios lo que produce los resultados de este informe. Los scripts del laboratorio 4 están en \codigo{documentos/laboratorios/lab04\_identificacion\_y\_ddl/}, los de las matrices en \codigo{\ldots/lab05\_gemelo\_y\_triggers/} y la cinemática en \codigo{web/js/}, en la raíz del repositorio.
+
+\subsection{Cinemática del gemelo: \codigo{web/js/cinematica.js} (líneas 124 a 290)}
+Derivados, cierres de los lazos, directa, límites, colisión, inversa y jacobiano. Las líneas 1 a 123 son la tabla de parámetros (tabla~\ref{tab:parametros_l4}) y las siguientes a la 290, la conversión a pulsos y el espacio de trabajo.
+\lstinputlisting[style=js, firstline=124, lastline=290, firstnumber=124]{../../../../../web/js/cinematica.js}
+
+\subsection{Pruebas de la cinemática: \codigo{modelo-3d/cinematica/pruebas\_cinematica.js}}
+\lstinputlisting[style=js]{../../../../../planta/modelo-3d/cinematica/pruebas_cinematica.js}
+
+\subsection{Desarrollo numérico paso a paso: \codigo{desarrollo\_cinematica.py}}
+\lstinputlisting[style=py]{../../../../laboratorios/lab04_identificacion_y_ddl/desarrollo_cinematica.py}
+
+\subsection{Ecuación de salida y linealización: \codigo{cinematica\_salida.py}}
+\lstinputlisting[style=py]{../../../../laboratorios/lab04_identificacion_y_ddl/cinematica_salida.py}
+
+\subsection{Matrices del espacio de estados (Python): \codigo{espacio\_estados\_brazo.py}}
+\lstinputlisting[style=py]{../../../../laboratorios/lab05_gemelo_y_triggers/espacio_estados_brazo.py}
+
+\subsection{Matrices del espacio de estados (MATLAB): \codigo{espacio\_estados\_brazo.m}}
+\lstinputlisting[style=mat]{../../../../laboratorios/lab05_gemelo_y_triggers/espacio_estados_brazo.m}
+
+\subsection{Análisis del ensayo escalón: \codigo{prueba\_escalon.py} (funciones \codigo{leer} y \codigo{analizar})}
+\lstinputlisting[style=py, firstline=118, lastline=166, firstnumber=118]{../../../../laboratorios/lab04_identificacion_y_ddl/prueba_escalon.py}
+
+\subsection{Movimientos reales del 28/11: \codigo{analisis\_planta.py}}
+\lstinputlisting[style=py]{../../../../laboratorios/lab04_identificacion_y_ddl/analisis_planta.py}
+
+\end{document}

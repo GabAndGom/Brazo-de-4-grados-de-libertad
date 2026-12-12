@@ -141,7 +141,7 @@
 
   // ---------------------------------------------------------------- planta
   function renderHardware() {
-    const fotos = ordenar(visibles.filter(a => a.ruta.startsWith('global/fotos-planta/') && a.categoria === 'imagen'));
+    const fotos = ordenar(visibles.filter(a => a.ruta.startsWith('galeria/') && a.categoria === 'imagen'));
     $('#planta').hidden = !fotos.length;
     $('#hardware').innerHTML = fotos.map((a, i) => `
       <button class="hardware" data-ver="${esc(a.ruta)}">
@@ -180,7 +180,7 @@
         <div class="semestre-acciones">
           <span>${s.archivos} archivos</span>
           <button class="boton boton-chico${s.id === semestrePasado ? ' boton-primario' : ''}" data-ver-semestre="${esc(s.id)}">Documentos</button>
-          <button class="boton boton-chico" data-ir-carpeta="semestres/${esc(s.id)}">Carpeta</button>
+          <button class="boton boton-chico" data-ir-carpeta="${esc(s.carpeta || 'repositorio/' + s.id)}">Carpeta</button>
         </div>
       </div>`).join('') : '<div class="vacio">Todavía no hay semestres anteriores.</div>';
   }
@@ -311,7 +311,7 @@
     $('#lista-programas').innerHTML = lista.length
       ? `<div class="archivos">${lista.map(tarjetaArchivo).join('')}</div>`
       : `<div class="vacio">${programas.length ? 'No hay programas con esos filtros.' :
-        'Todavía no hay programas. Súbalos a <span class="codigo-inline">semestres/' + esc(C.actual) + '/programas-plc/</span>.'}</div>`;
+        'Todavía no hay programas. Súbalos a <span class="codigo-inline">programas/</span>.'}</div>`;
   }
 
   // ---------------------------------------------------------------- galería
@@ -378,7 +378,10 @@
     if (carpetaActual) {
       filas.push(`<li class="carpeta"><button data-ir-carpeta="${esc(carpetaDe(carpetaActual))}">${ICONO.carpeta}<span>..</span><small></small></button></li>`);
     }
-    [...carpetas.keys()].sort().forEach(c => {
+    // En la raíz, las carpetas van en el orden del menú de la página
+    const ORDEN_RAIZ = ['planta', 'documentos', 'programas', 'galeria', 'repositorio', 'equipo', 'versiones'];
+    const posRaiz = c => { const i = ORDEN_RAIZ.indexOf(c); return carpetaActual || i < 0 ? 99 : i; };
+    [...carpetas.keys()].sort((x, y) => posRaiz(x) - posRaiz(y) || x.localeCompare(y)).forEach(c => {
       const etiqueta = C.carpetas[c] ? ` <small>· ${esc(C.carpetas[c])}</small>` : '';
       filas.push(`<li class="carpeta"><button data-ir-carpeta="${esc(prefijo + c)}">${ICONO.carpeta}<span>${esc(c)}${etiqueta}</span><small>${carpetas.get(c)}</small></button></li>`);
     });
@@ -407,6 +410,133 @@
     carpetaActual = dir;
     renderExplorador();
     if (desplazar) $('#explorador').scrollIntoView();
+  }
+
+  // ---------------------------------------------------------------- laboratorios (avance progresivo)
+  const LABS = C.laboratorios || [];
+  const PESO = { cumplido: 1, parcial: 0.5, pendiente: 0 };
+  const avanceLab = l => l.entregables.length
+    ? Math.round(100 * l.entregables.reduce((s, e) => s + (PESO[e.estado] ?? 0), 0) / l.entregables.length) : 0;
+  const claseEstado = s => ({ entregado: 'ok', 'en curso': 'curso', avance: 'avance' }[s] || 'avance');
+  const ICONO_ENT = { cumplido: '✔', parcial: '◐', pendiente: '○' };
+  let labActual = 0, figActual = 0;
+
+  // Una evidencia es un archivo (se abre en el visor) o una carpeta (se abre en el explorador)
+  const botonRuta = (ruta, texto, primario) => ruta.endsWith('/')
+    ? `<button class="boton boton-chico" data-ir-carpeta="${esc(ruta.replace(/\/$/, ''))}">${esc(texto)} ↗</button>`
+    : `<button class="boton boton-chico${primario ? ' boton-primario' : ''}" data-ver="${esc(ruta)}">${esc(texto)}</button>`;
+
+  function anillo(pct, tam = 44) {
+    const r = tam / 2 - 4, c = 2 * Math.PI * r;
+    return `<svg class="anillo" viewBox="0 0 ${tam} ${tam}" width="${tam}" height="${tam}" aria-hidden="true">
+      <circle cx="${tam / 2}" cy="${tam / 2}" r="${r}" class="anillo-fondo"/>
+      <circle cx="${tam / 2}" cy="${tam / 2}" r="${r}" class="anillo-valor" stroke-dasharray="${(c * pct / 100).toFixed(1)} ${c.toFixed(1)}"
+        transform="rotate(-90 ${tam / 2} ${tam / 2})"/></svg>`;
+  }
+
+  function renderAvanceGeneral() {
+    if (!LABS.length) { $('#laboratorios').hidden = true; $('#avance-inicio').hidden = true; return; }
+    const total = Math.round(LABS.reduce((s, l) => s + avanceLab(l), 0) / LABS.length);
+    const ent = LABS.flatMap(l => l.entregables);
+    const n = k => ent.filter(e => e.estado === k).length;
+    const fases = [...new Set(LABS.map(l => l.fase))];
+    $('#lab-progreso').innerHTML = `
+      <div class="lab-total">
+        <div><strong>${total} %</strong><span>de los entregables de las 8 guías</span></div>
+        <div class="barra-avance" role="progressbar" aria-valuenow="${total}" aria-valuemin="0" aria-valuemax="100">
+          ${fases.map(f => { const ls = LABS.filter(l => l.fase === f);
+            return `<div class="barra-fase" style="flex:${ls.length}"><span>${esc(f)}</span><div class="barra-pista">${ls.map(l =>
+              `<i class="${claseEstado(l.estado)}" style="--pct:${avanceLab(l)}%"></i>`).join('')}</div></div>`; }).join('')}
+        </div>
+        <ul class="lab-leyenda">
+          <li><b class="cumplido">${ICONO_ENT.cumplido}</b> ${n('cumplido')} cumplidos</li>
+          <li><b class="parcial">${ICONO_ENT.parcial}</b> ${n('parcial')} parciales</li>
+          <li><b class="pendiente">${ICONO_ENT.pendiente}</b> ${n('pendiente')} pendientes</li>
+        </ul>
+      </div>`;
+    // Resumen en Inicio: un chip por laboratorio que lleva a su detalle
+    $('#avance-inicio').innerHTML = `<h3 class="subtitulo">Avance de II-2026</h3><div class="chips-labs">${LABS.map((l, i) => `
+      <button class="chip-lab ${claseEstado(l.estado)}" data-lab="${i}" title="${esc(l.titulo)}">
+        ${anillo(avanceLab(l), 38)}<span><b>Lab ${l.n}</b><small>${esc(l.estado)}</small></span>
+      </button>`).join('')}</div>`;
+  }
+
+  function renderLineaLabs() {
+    $('#lab-linea').innerHTML = LABS.map((l, i) => `
+      <li><button class="lab-nodo ${claseEstado(l.estado)}${i === labActual ? ' activo' : ''}" data-lab="${i}" role="tab"
+          aria-selected="${i === labActual}" aria-controls="lab-detalle">
+        <span class="lab-anillo">${anillo(avanceLab(l))}<b>${l.n}</b></span>
+        <span class="lab-nodo-texto"><small>${esc(l.fase)} · ${esc(l.entrega)}</small>${esc(l.titulo)}</span>
+        <span class="lab-pct">${avanceLab(l)} %</span>
+      </button></li>`).join('');
+  }
+
+  function renderDetalleLab() {
+    const l = LABS[labActual];
+    if (!l) return;
+    const figs = l.figuras;
+    if (figActual >= figs.length) figActual = 0;
+    const fig = figs[figActual];
+    const urlFig = r => { const a = C.archivos.find(x => x.ruta === r); return a ? urlArchivo(a) : urlDe(r); };
+    $('#lab-detalle').innerHTML = `
+      <div class="lab-cabecera">
+        <div>
+          <span class="etiqueta">Laboratorio ${l.n} · ${esc(l.fase)} · entrega ${esc(l.entrega)}</span>
+          <h3>${esc(l.titulo)}</h3>
+          <p>${esc(l.resumen || '')}</p>
+        </div>
+        <div class="lab-cabecera-acciones">
+          <span class="estado ${claseEstado(l.estado)}">${esc(l.estado)}</span>
+          <div class="lab-flechas">
+            <button class="boton-icono" data-lab="${(labActual + LABS.length - 1) % LABS.length}" aria-label="Laboratorio anterior">‹</button>
+            <button class="boton-icono" data-lab="${(labActual + 1) % LABS.length}" aria-label="Laboratorio siguiente">›</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lab-resultados">${l.resultados.map(r => `
+        <div class="resultado${r.alerta ? ' alerta' : ''}">
+          <strong>${esc(r.valor)}</strong>
+          <p>${esc(r.texto)}</p>
+          ${r.nota ? `<small>${esc(r.nota)}</small>` : ''}
+        </div>`).join('')}
+      </div>
+
+      <div class="lab-cuerpo">
+        <div class="lab-figuras">${fig ? `
+          <button class="lab-figura" data-ver="${esc(fig.ruta)}" aria-label="Ampliar: ${esc(fig.titulo)}">
+            <img src="${esc(urlFig(fig.ruta))}" alt="${esc(fig.titulo)}" loading="lazy">
+          </button>
+          <div class="lab-figura-pie"><span>${esc(fig.titulo)}</span>${figs.length > 1 ? `<span class="mono">${figActual + 1} / ${figs.length}</span>` : ''}</div>
+          ${figs.length > 1 ? `<div class="lab-miniaturas">${figs.map((f, i) => `
+            <button class="${i === figActual ? 'activa' : ''}" data-fig="${i}" aria-label="${esc(f.titulo)}">
+              <img src="${esc(urlFig(f.ruta))}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}`
+          : '<div class="vacio">Sin figuras todavía.</div>'}
+        </div>
+
+        <div class="lab-lado">
+          <h4>Entregables de la guía ${l.n} <span class="mono">${avanceLab(l)} %</span></h4>
+          <ul class="entregables">${l.entregables.map(e => `
+            <li class="${esc(e.estado)}"><b>${ICONO_ENT[e.estado] || '·'}</b>
+              <span>${esc(e.texto)}${e.nota ? `<small>${esc(e.nota)}</small>` : ''}</span>
+              <em>${esc(e.estado)}</em></li>`).join('')}
+          </ul>
+          <h4>Evidencias</h4>
+          <div class="evidencias">${l.evidencias.map(e => botonRuta(e.ruta, e.titulo)).join('')}</div>
+          <div class="lab-enlaces">
+            ${l.informe ? botonRuta(l.informe, 'Informe completo', true) : ''}
+            ${l.guia ? botonRuta(l.guia, 'Guía del docente') : ''}
+            ${l.carpeta ? botonRuta(l.carpeta, 'Carpeta del laboratorio') : ''}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function irALab(i, desplazar) {
+    labActual = (Number(i) + LABS.length) % LABS.length; figActual = 0;
+    renderLineaLabs(); renderDetalleLab();
+    if (desplazar) $('#laboratorios').scrollIntoView();
+    history.replaceState(null, '', '#lab-' + LABS[labActual].n);
   }
 
   // ---------------------------------------------------------------- equipo
@@ -547,10 +677,12 @@
 
   // ---------------------------------------------------------------- eventos
   document.addEventListener('click', e => {
-    const el = e.target.closest('[data-ver], [data-video], [data-subsistema], [data-ver-semestre], [data-ir-carpeta], [data-quitar], [data-pestana], [data-cerrar]');
+    const el = e.target.closest('[data-ver], [data-video], [data-subsistema], [data-ver-semestre], [data-ir-carpeta], [data-quitar], [data-pestana], [data-cerrar], [data-lab], [data-fig]');
     if (!el) return;
     const d = el.dataset;
-    if (d.ver != null) verArchivo(d.ver);
+    if (d.lab != null) irALab(d.lab, !el.closest('#laboratorios'));
+    else if (d.fig != null) { figActual = Number(d.fig); renderDetalleLab(); }
+    else if (d.ver != null) verArchivo(d.ver);
     else if (d.video != null) verVideo(Number(d.video));
     else if (d.subsistema) filtrarDocumentos(filtros.subsistema === d.subsistema ? {} : { subsistema: d.subsistema });
     else if (d.verSemestre) verSemestre(d.verSemestre);
@@ -564,7 +696,15 @@
     }
   });
 
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !visor.hidden) cerrarVisor(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !visor.hidden) cerrarVisor();
+    // Flechas: cambiar de laboratorio cuando el foco está en la línea de laboratorios
+    if (visor.hidden && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && e.target.closest && e.target.closest('#lab-linea')) {
+      irALab(labActual + (e.key === 'ArrowRight' ? 1 : -1), false);
+      const b = $(`#lab-linea [data-lab="${labActual}"]`); if (b) b.focus();
+      e.preventDefault();
+    }
+  });
 
   // Enlaces #ver=... pegados en la barra de direcciones, y menú con el visor abierto
   window.addEventListener('hashchange', () => {
@@ -605,6 +745,13 @@
     `Actualizado: ${new Date(C.generado).toLocaleDateString('es-BO', { day: 'numeric', month: 'long', year: 'numeric' })}`;
 
   renderCifras();
+  renderAvanceGeneral();
+  const pedidoLab = /^#lab-(\d+)$/.exec(location.hash);
+  if (pedidoLab) labActual = Math.max(0, LABS.findIndex(l => String(l.n) === pedidoLab[1]));
+  else { const enCurso = LABS.findIndex(l => l.estado !== 'entregado'); labActual = enCurso > 0 ? enCurso - 1 : 0; }
+  renderLineaLabs();
+  renderDetalleLab();
+  if (pedidoLab) setTimeout(() => $('#laboratorios').scrollIntoView(), 0);
   renderHardware();
   renderSubsistemas();
   renderSemestres();

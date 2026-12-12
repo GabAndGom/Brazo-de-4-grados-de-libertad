@@ -1,6 +1,6 @@
 /* Service worker de la página: permite instalarla como aplicación y abrir lo ya visitado sin
  * conexión. Primero la red (siempre la versión publicada más nueva); si no hay, la copia guardada. */
-const CACHE = 'brazo4gdl-v2';
+const CACHE = 'brazo4gdl-v3';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())

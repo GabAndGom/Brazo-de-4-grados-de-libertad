@@ -632,3 +632,120 @@ button, input, select { font: inherit; color: inherit; }
   .commits li { grid-template-columns: 70px 1fr; }
   .commits .autor { grid-column: 2; }
 }
+
+/* ------------------------------------------------------------ accesos rápidos (inicio) */
+.accesos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
+.acceso {
+  display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; text-align: left; font: inherit; color: var(--texto);
+  background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); cursor: pointer;
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.acceso:hover { border-color: var(--acento); box-shadow: var(--sombra); text-decoration: none; transform: translateY(-1px); }
+.acceso strong { color: var(--enlace); font-size: 15px; }
+.acceso strong::after { content: " →"; }
+.acceso span { color: var(--texto-suave); font-size: 13px; }
+
+.avance-inicio { margin-top: 22px; }
+.chips-labs { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+.chip-lab {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px; font: inherit; color: var(--texto); text-align: left;
+  background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); cursor: pointer;
+}
+.chip-lab:hover { border-color: var(--acento); }
+.chip-lab b { display: block; font-size: 13px; }
+.chip-lab small { display: block; font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--texto-suave); }
+
+/* ------------------------------------------------------------ anillos de avance */
+.anillo { flex: none; }
+.anillo-fondo { fill: none; stroke: var(--borde); stroke-width: 4; }
+.anillo-valor { fill: none; stroke: var(--acento); stroke-width: 4; stroke-linecap: round; transition: stroke-dasharray .4s; }
+.ok .anillo-valor { stroke: var(--exito); }
+
+/* ------------------------------------------------------------ laboratorios */
+.lab-progreso { margin-bottom: 14px; }
+.lab-total {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 24px; padding: 16px 20px;
+  background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio);
+}
+.lab-total strong { display: block; font-family: var(--mono); font-size: 30px; line-height: 1.1; }
+.lab-total > div > span { font-size: 12px; color: var(--texto-suave); }
+.barra-avance { display: flex; gap: 10px; }
+.barra-fase span { display: block; font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--texto-suave); margin-bottom: 4px; }
+.barra-pista { display: flex; gap: 3px; }
+.barra-pista i { flex: 1; height: 10px; border-radius: 2px; background: linear-gradient(90deg, var(--acento) var(--pct), var(--borde) var(--pct)); }
+.barra-pista i.ok { background: linear-gradient(90deg, var(--exito) var(--pct), var(--borde) var(--pct)); }
+.lab-leyenda { list-style: none; margin: 0; padding: 0; font-size: 12px; color: var(--texto-suave); }
+.lab-leyenda b { display: inline-block; width: 16px; }
+
+.cumplido { color: var(--exito); }
+.parcial { color: var(--acento); }
+.pendiente { color: var(--texto-suave); }
+
+.lab-linea { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+.lab-nodo {
+  width: 100%; height: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px;
+  font: inherit; color: var(--texto); text-align: left; background: var(--superficie); border: 1px solid var(--borde);
+  border-radius: var(--radio); cursor: pointer; position: relative; transition: border-color .15s, box-shadow .15s;
+}
+.lab-nodo:hover { border-color: var(--borde-fuerte); box-shadow: var(--sombra); }
+.lab-nodo.activo { border-color: var(--acento); box-shadow: inset 0 -3px 0 var(--acento); }
+.lab-anillo { position: relative; display: inline-flex; }
+.lab-anillo b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--mono); font-size: 15px; }
+.lab-nodo-texto { font-size: 12.5px; line-height: 1.35; font-weight: 600; }
+.lab-nodo-texto small { display: block; font-family: var(--mono); font-size: 10px; font-weight: 400; color: var(--texto-suave); margin-bottom: 2px; }
+.lab-pct { position: absolute; top: 12px; right: 12px; font-family: var(--mono); font-size: 11px; color: var(--texto-suave); }
+
+.lab-detalle { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 22px; animation: aparecer .25s ease; }
+@keyframes aparecer { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.lab-cabecera { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; }
+.lab-cabecera h3 { font-size: 21px; margin: 6px 0 4px; }
+.lab-cabecera p { margin: 0; color: var(--texto-suave); max-width: 75ch; }
+.lab-cabecera-acciones { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.lab-flechas { display: flex; gap: 6px; }
+.lab-flechas .boton-icono { font-size: 20px; line-height: 1; }
+.estado { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; padding: 4px 10px; border-radius: 99px; border: 1px solid currentColor; white-space: nowrap; }
+.estado.ok { color: var(--exito); }
+.estado.curso, .estado.avance { color: var(--acento); }
+
+.lab-resultados { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 18px 0; }
+.resultado { padding: 14px 16px; background: var(--superficie-2); border-radius: var(--radio); border-left: 3px solid var(--exito); }
+.resultado.alerta { border-left-color: var(--acento); }
+.resultado strong { display: block; font-family: var(--mono); font-size: 22px; letter-spacing: -.01em; line-height: 1.2; }
+.resultado p { margin: 6px 0 0; font-size: 13px; }
+.resultado small { display: block; margin-top: 6px; font-size: 11.5px; color: var(--texto-suave); }
+
+.lab-cuerpo { display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; align-items: start; }
+.lab-figura { display: block; width: 100%; padding: 0; border: 1px solid var(--borde); border-radius: var(--radio); background: #fff; cursor: zoom-in; overflow: hidden; }
+.lab-figura img { display: block; width: 100%; max-height: 380px; object-fit: contain; }
+.lab-figura-pie { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; font-size: 12.5px; color: var(--texto-suave); }
+.lab-miniaturas { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.lab-miniaturas button { width: 72px; height: 50px; padding: 0; border: 2px solid var(--borde); border-radius: 4px; background: #fff; cursor: pointer; overflow: hidden; }
+.lab-miniaturas button.activa { border-color: var(--acento); }
+.lab-miniaturas img { width: 100%; height: 100%; object-fit: cover; }
+.lab-lado h4 { display: flex; justify-content: space-between; font-size: 14px; margin: 0 0 8px; }
+.lab-lado h4 + .evidencias, .lab-lado .entregables + h4 { margin-top: 0; }
+.entregables { list-style: none; margin: 0 0 16px; padding: 0; }
+.entregables li { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; padding: 7px 0; border-bottom: 1px dashed var(--borde); font-size: 13px; }
+.entregables li > span { color: var(--texto); }
+.entregables small { display: block; color: var(--texto-suave); font-size: 11.5px; margin-top: 2px; }
+.entregables em { font-style: normal; font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; }
+.evidencias, .lab-enlaces { display: flex; flex-wrap: wrap; gap: 6px; }
+.lab-enlaces { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--borde); }
+.mono { font-family: var(--mono); }
+
+@media (max-width: 1100px) {
+  .lab-linea { grid-template-columns: repeat(4, 1fr); }
+  .chips-labs { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 860px) {
+  .accesos { grid-template-columns: repeat(2, 1fr); }
+  .lab-total { grid-template-columns: 1fr; gap: 12px; }
+  .lab-cuerpo { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .accesos, .chips-labs { grid-template-columns: repeat(2, 1fr); }
+  .lab-linea { grid-template-columns: repeat(2, 1fr); }
+  .lab-cabecera { flex-direction: column; }
+  .lab-cabecera-acciones { flex-direction: row; align-items: center; width: 100%; justify-content: space-between; }
+  .lab-detalle { padding: 16px; }
+}

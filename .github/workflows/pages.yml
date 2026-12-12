@@ -32,8 +32,8 @@ jobs:
       - name: Preparar sitio
         run: |
           mkdir -p _site
-          cp -r index.html README.md manifest.webmanifest sw.js web global semestres _site/
-          rm -rf _site/semestres/*/desarrollo   # material de trabajo: queda en el repositorio, no en la página
+          cp -r index.html README.md manifest.webmanifest sw.js web planta documentos programas galeria repositorio equipo versiones _site/
+          rm -rf _site/documentos/desarrollo _site/repositorio/*/desarrollo   # material de trabajo: queda en el repositorio, no en la página
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
