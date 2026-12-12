@@ -108,7 +108,9 @@
 
   const visibles = C.archivos.filter(a => !a.oculto);
   const CAT_NO_DOC = new Set(['programa', 'basedatos', 'imagen', 'video']);
-  const documentos = visibles.filter(a => !CAT_NO_DOC.has(a.categoria));
+  const todosDocumentos = visibles.filter(a => !CAT_NO_DOC.has(a.categoria));
+  // «Documentos» muestra el semestre en curso y los generales de la planta; los anteriores van en «Repositorio»
+  const documentos = todosDocumentos.filter(a => a.semestre === C.actual || a.semestre === 'global');
   const programas = visibles.filter(a => a.categoria === 'programa' || a.categoria === 'basedatos');
   const imagenes = visibles.filter(a => a.categoria === 'imagen' || a.categoria === 'video');
 
@@ -167,17 +169,38 @@
   }
 
   // ---------------------------------------------------------------- semestres
+  const pasados = C.semestres.filter(s => s.id !== C.actual);
+  let semestrePasado = pasados.length ? pasados[0].id : '';
+
   function renderSemestres() {
-    $('#semestres').innerHTML = C.semestres.map(s => `
+    $('#semestres').innerHTML = pasados.length ? pasados.map(s => `
       <div class="semestre">
-        <div class="semestre-id">${esc(s.etiqueta)}${s.id === C.actual ? '<em>EN CURSO</em>' : ''}</div>
+        <div class="semestre-id">${esc(s.etiqueta)}</div>
         <p>${esc(s.resumen || 'Sin resumen. Agréguelo en config/semestres.json.')}</p>
         <div class="semestre-acciones">
           <span>${s.archivos} archivos</span>
-          <button class="boton boton-chico" data-ver-semestre="${esc(s.id)}">Documentos</button>
+          <button class="boton boton-chico${s.id === semestrePasado ? ' boton-primario' : ''}" data-ver-semestre="${esc(s.id)}">Documentos</button>
           <button class="boton boton-chico" data-ir-carpeta="semestres/${esc(s.id)}">Carpeta</button>
         </div>
-      </div>`).join('');
+      </div>`).join('') : '<div class="vacio">Todavía no hay semestres anteriores.</div>';
+  }
+
+  function renderPasados() {
+    if (!semestrePasado) { $('#docs-pasados').innerHTML = ''; return; }
+    const lista = visibles.filter(a => a.semestre === semestrePasado && a.categoria !== 'imagen' && a.categoria !== 'video');
+    const grupos = Object.keys(C.categorias).map(k => [k, ordenar(lista.filter(a => a.categoria === k))]).filter(([, l]) => l.length);
+    $('#docs-pasados').innerHTML = `<h3 class="subtitulo">Documentos de ${esc(etiquetaSem(semestrePasado))}</h3>` + (grupos.length ? grupos.map(([k, l]) => `
+      <div class="grupo">
+        <div class="grupo-titulo">${esc(C.categorias[k])} <span>${l.length}</span></div>
+        <div class="archivos">${l.map(tarjetaArchivo).join('')}</div>
+      </div>`).join('') : '<div class="vacio">Ese semestre no tiene documentos publicados.</div>');
+  }
+
+  function verSemestre(id) {
+    if (id === C.actual) { filtrarDocumentos({ semestre: id }); return; }
+    semestrePasado = semestrePasado === id ? '' : id;
+    renderSemestres(); renderPasados();
+    $('#explorador').scrollIntoView();
   }
 
   // ---------------------------------------------------------------- tarjetas de archivo
@@ -215,7 +238,10 @@
 
   function prepararFiltrosDocs() {
     const sems = [...new Set(documentos.map(a => a.semestre))].sort((a, b) => ordenSem(b).localeCompare(ordenSem(a)));
-    llenarSelect($('#filtro-semestre'), sems.map(s => [s, etiquetaSem(s)]), 'Todos los semestres');
+    llenarSelect($('#filtro-semestre'), sems.map(s => [s, s === 'global' ? 'General (planta)' : etiquetaSem(s)]), `${etiquetaSem(C.actual)} y generales`);
+    $('#titulo-documentos').textContent = `Documentos · ${etiquetaSem(C.actual)}`;
+    filtros.semestre = C.actual;
+    sincronizarSelects();
     const cats = Object.keys(C.categorias).filter(k => documentos.some(a => a.categoria === k));
     llenarSelect($('#filtro-categoria'), cats.map(k => [k, C.categorias[k]]), 'Todas las categorías');
     llenarSelect($('#filtro-subsistema'), C.subsistemas.map(s => [String(s.id), s.nombre]), 'Todos los subsistemas');
@@ -240,7 +266,7 @@
       coincide(a, filtros.q));
 
     const chips = [];
-    if (filtros.semestre) chips.push(['semestre', etiquetaSem(filtros.semestre)]);
+    if (filtros.semestre) chips.push(['semestre', filtros.semestre === 'global' ? 'General (planta)' : etiquetaSem(filtros.semestre)]);
     if (filtros.categoria) chips.push(['categoria', C.categorias[filtros.categoria]]);
     if (filtros.subsistema) chips.push(['subsistema', subsistema(Number(filtros.subsistema)).nombre]);
     if (filtros.q) chips.push(['q', `“${filtros.q}”`]);
@@ -385,7 +411,7 @@
 
   // ---------------------------------------------------------------- equipo
   function renderEquipo() {
-    const conEquipo = C.semestres.filter(s => s.equipo.length);
+    const conEquipo = C.semestres.filter(s => s.equipo.length).sort((a, b) => (b.id === C.actual) - (a.id === C.actual));
     $('#equipo').hidden = !conEquipo.length;
     $('#lista-equipo').innerHTML = conEquipo.map(s => `
       <div class="equipo">
@@ -393,6 +419,49 @@
         ${s.docente ? `<p class="docente">Docente: ${esc(s.docente)}</p>` : ''}
         ${s.equipo.map(g => `<h4>${esc(g.grupo)}</h4><ul>${g.integrantes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`).join('')}
       </div>`).join('');
+  }
+
+  // ---------------------------------------------------------------- versiones
+  const fechaCorta = f => new Date(f).toLocaleDateString('es-BO', { day: 'numeric', month: 'short', year: 'numeric' });
+  const urlGit = r => `https://github.com/${C.repo}/${r}`;
+
+  function pintarVersiones(v) {
+    const prs = v.merges.filter(m => m.pr);
+    $('#cifras-versiones').innerHTML = [[v.total ?? '—', 'Commits en main'], [prs.length, 'Pull requests fusionados'],
+      [new Set(v.commits.map(c => c.autor)).size, 'Autores recientes']]
+      .map(([n, t]) => `<div class="cifra"><strong>${esc(n)}</strong><span>${esc(t)}</span></div>`).join('');
+    $('#lista-merges').innerHTML = prs.length ? `<div class="merges">${prs.map(m => `
+      <div class="merge">
+        <a class="merge-num" href="${esc(urlGit('pull/' + m.pr))}" target="_blank" rel="noopener">#${m.pr}</a>
+        <div>
+          <h4>${esc(m.detalle || m.titulo)}</h4>
+          <p><span class="rama">${esc(m.rama || '')}</span> → main · revisado y fusionado por ${esc(m.autor)}</p>
+        </div>
+        <span class="fecha">${esc(fechaCorta(m.fecha))}</span>
+      </div>`).join('')}</div>` : '<div class="vacio">Todavía no hay pull requests fusionados.</div>';
+    $('#lista-commits').innerHTML = v.commits.slice(0, 30).map(c => `
+      <li><a class="sha" href="${esc(urlGit('commit/' + c.sha))}" target="_blank" rel="noopener">${esc(c.sha)}</a>
+        <span class="titulo" title="${esc(c.titulo)}">${esc(c.titulo)}</span>
+        <span class="autor">${esc(c.autor)} · ${esc(fechaCorta(c.fecha))}</span></li>`).join('');
+  }
+
+  async function renderVersiones() {
+    if (C.versiones) { pintarVersiones(C.versiones); return; }
+    // Sin historial en la compilación (clon superficial): se pide a la API pública de GitHub
+    $('#lista-merges').innerHTML = '<div class="vacio">Cargando el historial desde GitHub…</div>';
+    try {
+      const api = r => fetch(`https://api.github.com/repos/${C.repo}/${r}`).then(x => { if (!x.ok) throw new Error(x.status); return x.json(); });
+      const [pulls, commits] = await Promise.all([api('pulls?state=closed&per_page=50'), api('commits?per_page=40')]);
+      pintarVersiones({
+        total: null,
+        merges: pulls.filter(p => p.merged_at).map(p => ({ pr: p.number, rama: p.head && p.head.ref, detalle: p.title,
+          autor: (p.merged_by && p.merged_by.login) || (p.user && p.user.login) || '', fecha: p.merged_at })),
+        commits: commits.filter(c => c.parents.length < 2).map(c => ({ sha: c.sha.slice(0, 7), titulo: c.commit.message.split('\n')[0],
+          autor: c.commit.author.name, fecha: c.commit.author.date }))
+      });
+    } catch (e) {
+      $('#lista-merges').innerHTML = `<div class="vacio">No se pudo leer el historial. Véalo en <a href="${esc(urlGit('pulls?q=is%3Apr+is%3Amerged'))}" target="_blank" rel="noopener">GitHub</a>.</div>`;
+    }
   }
 
   // ---------------------------------------------------------------- visor
@@ -484,7 +553,7 @@
     if (d.ver != null) verArchivo(d.ver);
     else if (d.video != null) verVideo(Number(d.video));
     else if (d.subsistema) filtrarDocumentos(filtros.subsistema === d.subsistema ? {} : { subsistema: d.subsistema });
-    else if (d.verSemestre) filtrarDocumentos({ semestre: d.verSemestre });
+    else if (d.verSemestre) verSemestre(d.verSemestre);
     else if (d.irCarpeta != null) irACarpeta(d.irCarpeta, !el.closest('#explorador'));
     else if (d.pestana) { pestanaGaleria = d.pestana; renderGaleria(); }
     else if (d.cerrar != null) cerrarVisor();
@@ -523,10 +592,12 @@
   const enlaces = [...menu.querySelectorAll('a')];
   const observador = new IntersectionObserver(entradas => {
     entradas.forEach(en => {
-      if (en.isIntersecting) enlaces.forEach(a => a.classList.toggle('activo', a.getAttribute('href') === '#' + en.target.id));
+      const destino = en.target.dataset.menu || '#' + en.target.id;
+      if (en.isIntersecting) enlaces.forEach(a => a.classList.toggle('activo', a.getAttribute('href') === destino));
     });
   }, { rootMargin: '-40% 0px -55% 0px' });
   enlaces.forEach(a => { const s = $(a.getAttribute('href')); if (s) observador.observe(s); });
+  document.querySelectorAll('section[data-menu]').forEach(s => observador.observe(s));
 
   // ---------------------------------------------------------------- inicio
   $('#enlace-github').href = `https://github.com/${C.repo}`;
@@ -537,6 +608,7 @@
   renderHardware();
   renderSubsistemas();
   renderSemestres();
+  renderPasados();
   prepararFiltrosDocs();
   renderDocumentos();
   prepararProgramas();
@@ -544,6 +616,7 @@
   renderGaleria();
   renderExplorador();
   renderEquipo();
+  renderVersiones();
 
   if (location.hash.startsWith('#ver=')) verArchivo(decodeURIComponent(location.hash.slice(5)));
 })();
