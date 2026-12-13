@@ -55,3 +55,7 @@ programas/gemelo-digital/app/tls_*.pem
 documentos/database/scripts/respaldos/
 programas/gemelo-digital/app/telemetria/
 programas/gemelo-digital/app/base_datos.json
+
+# Archivos de R (historial y datos de sesión)
+.Rhistory
+.RData

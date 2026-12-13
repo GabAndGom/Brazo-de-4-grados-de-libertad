@@ -237,7 +237,7 @@ INSERT INTO documento (sistema_id, tipo, titulo, version, idioma, ruta) VALUES
     (1, 'manual', 'Manual del brazo XK-JS1-1', NULL, 'en', 'planta/manuales/manual_xk-js1-1_en.pdf'),
     (1, 'plano', 'P&ID del brazo (ISA-5.1)', '2.0', 'es', 'documentos/documentacion/planos_isa/pid/brazo_pid_v2.pdf'),
     (1, 'plano', 'Esquema eléctrico (IEC 60617)', '2.0', 'es', 'documentos/documentacion/planos_isa/electrico/brazo_electrico_v2.pdf'),
-    (1, 'plano', 'Plano mecánico', 'R08', 'es', 'documentos/documentacion/plano mecanico/PLANO_MECANICO_R08.pdf'),
+    (1, 'plano', 'Plano mecánico', 'R08', 'es', 'documentos/documentacion/plano_mecanico/PLANO_MECANICO_R08.pdf'),
     (1, 'guía', 'Guía de lectura de los planos', NULL, 'es', 'documentos/documentacion/planos_isa/guia_lectura_planos.pdf'),
     (1, 'informe', 'Informe 1: auditoría y requerimientos', NULL, 'es', 'documentos/documentacion/manuales_inversa/informe_1_auditoria_y_requerimientos.pdf'),
     (1, 'manual', 'Manual técnico del gemelo digital', NULL, 'es', 'programas/gemelo-digital/manual/manual_tecnico.pdf');
