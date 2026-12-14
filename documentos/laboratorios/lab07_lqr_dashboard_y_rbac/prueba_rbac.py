@@ -6,6 +6,7 @@ deja el resultado de cada prueba en certificado_rbac_<fecha>.md. Las contraseña
 (o variables RBAC_CLAVE_OPERADOR y RBAC_CLAVE_OBSERVADOR); nunca se guardan.
 
     python3 prueba_rbac.py --url https://IP-DE-LA-PC:8443 --operador ana --observador visita
+    python3 prueba_rbac.py ... --publico visita2      también prueba el rol Público General (tarea 50)
 
 Con el certificado autofirmado del laboratorio use --inseguro (no verifica el certificado TLS).
 Prueba la app en modo simulación para no mover el brazo: ninguna orden de las pruebas debería aceptarse,
@@ -54,6 +55,7 @@ def main():
     ap.add_argument('--url', required=True)
     ap.add_argument('--operador', required=True, help='usuario con rol operador')
     ap.add_argument('--observador', required=True, help='usuario con rol observador')
+    ap.add_argument('--publico', help='usuario con rol publico (opcional): agrega las pruebas del Público General')
     ap.add_argument('--inseguro', action='store_true', help='no verificar el certificado TLS (autofirmado)')
     a = ap.parse_args()
     clave_op = os.environ.get('RBAC_CLAVE_OPERADOR') or getpass.getpass(f'Contraseña de {a.operador}: ')
@@ -85,6 +87,18 @@ def main():
         ('Clave incorrecta al pedir token', 'POST', '/api/v1/token', {'usuario': a.operador, 'clave': 'incorrecta'},
          None, None, 401),
     ]
+    if a.publico:
+        clave_pu = os.environ.get('RBAC_CLAVE_PUBLICO') or getpass.getpass(f'Contraseña de {a.publico}: ')
+        t_pu = c.token(a.publico, clave_pu)
+        pruebas += [
+            ('Público: orden de movimiento', 'POST', '/api/orden/mover', mover, t_pu, None, 403),
+            ('Público: tomar el mando', 'POST', '/api/mando', {'habilitado': True}, t_pu, None, 403),
+            ('Público: descarga de históricos en CSV', 'GET', '/api/v1/telemetria/planta/1?limite=5&formato=csv', None,
+             t_pu, None, 403),
+            ('Público: registro de órdenes', 'GET', '/api/v1/ordenes', None, t_pu, None, 403),
+            ('Público: curvas de telemetría (permitido)', 'GET', '/api/v1/telemetria/planta/1?limite=5', None, t_pu,
+             None, 200),
+        ]
     filas, aprobadas = [], 0
     for nombre, metodo, ruta, datos, token, cab, esperado in pruebas:
         codigo, cuerpo = c.pedir(metodo, ruta, datos, token, cab)

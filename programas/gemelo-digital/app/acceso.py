@@ -1,11 +1,15 @@
 """Usuarios, contraseñas y sesiones de la app del gemelo (red local).
 
-- Roles: "observador" (solo ve el brazo) y "operador" (lo manda y puede dar paro).
+- Roles (guía 7, tarea 50): solo "operador" manda el brazo, cambia setpoints y da paro. Los demás solo leen:
+    "publico"       Público General: ve el brazo en vivo y las curvas del dashboard; no descarga históricos
+                    ni ve el registro de órdenes.
+    "investigador"  además descarga los históricos (CSV) y ve órdenes, alertas y KPI de la API.
+    "observador"    nombre anterior, con los mismos permisos que investigador (usuarios ya creados).
 - Las contraseñas se guardan con PBKDF2-SHA256 y sal aleatoria en usuarios.json; nunca en claro.
 - Sesión por cookie (HttpOnly, SameSite=Strict) que vence a las 8 h sin uso.
 - Tras 5 intentos fallidos desde una misma dirección, esa dirección espera 60 s.
 - Observadores libres (opcional, apagado por defecto): con la opción activa, cualquiera de la red entra
-  como observador sin contraseña ("visita-N"). Nunca da mando; al apagarla se cierran esas sesiones.
+  con rol público sin contraseña ("visita-N"). Nunca da mando; al apagarla se cierran esas sesiones.
 """
 import hashlib
 import hmac
@@ -17,7 +21,8 @@ import time
 
 APP = os.path.dirname(os.path.abspath(__file__))
 ARCHIVO = os.path.join(APP, 'usuarios.json')
-ROLES = ('observador', 'operador')
+ROLES = ('publico', 'investigador', 'observador', 'operador')
+SOLO_LECTURA = ('publico', 'investigador', 'observador')
 ITERACIONES = 200_000
 DURACION = 8 * 3600
 MAX_FALLOS, ESPERA = 5, 60
@@ -77,7 +82,7 @@ class Acceso:
             self._visitas += 1
             usuario = f'visita-{self._visitas}'
             token = secrets.token_urlsafe(32)
-            self.sesiones[token] = {'usuario': usuario, 'rol': 'observador', 'vence': time.time() + DURACION,
+            self.sesiones[token] = {'usuario': usuario, 'rol': 'publico', 'vence': time.time() + DURACION,
                                     'ip': ip, 'libre': True}
             return token, usuario
 

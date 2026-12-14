@@ -929,7 +929,7 @@ function renderPlanta() {
   if (aviso) {
     if (!aviso.dataset.programa) aviso.dataset.programa = aviso.textContent;
     aviso.textContent = CONTROL_REAL ? aviso.dataset.programa
-      : (window.GEMELO_USUARIO ? 'Su usuario es observador: ve el brazo real en vivo pero no puede moverlo.'
+      : (window.GEMELO_USUARIO ? `Su rol (${window.GEMELO_USUARIO.rol || 'solo lectura'}) ve el brazo real en vivo pero no puede moverlo.`
         : 'Esta página solo muestra el brazo real. Para probar movimientos vuelva al modo Simulación en la pestaña Conexión.');
   }
   $('#m3d-garra').disabled = !ordenes.includes('garra');

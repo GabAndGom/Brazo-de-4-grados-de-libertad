@@ -144,7 +144,7 @@ dialog form { display: grid; gap: var(--e-3); }
       </table>
       <form class="alta" id="form-alta" autocomplete="off">
         <label class="sd-campo">Nuevo usuario<input name="nombre" required pattern="[A-Za-z0-9_.\-]{1,32}" title="Letras, números, punto, guion o guion bajo"></label>
-        <label class="sd-campo">Rol<select name="rol"><option value="operador">operador (ve y manda)</option><option value="observador" selected>observador (solo ve)</option></select></label>
+        <label class="sd-campo">Rol<select name="rol"><option value="operador">operador (ve y manda)</option><option value="investigador" selected>investigador (ve y descarga históricos)</option><option value="publico">público general (solo ve)</option><option value="observador">observador (nombre anterior de investigador)</option></select></label>
         <label class="sd-campo">Contraseña<input name="clave" type="password" minlength="8" required autocomplete="new-password" placeholder="mínimo 8 caracteres"></label>
         <label class="sd-campo">Repítala<input name="clave2" type="password" minlength="8" required autocomplete="new-password"></label>
         <button class="sd-boton ancho" type="submit">Agregar usuario</button>
@@ -188,7 +188,7 @@ async function pintarQR() {
   $('#qr-url').textContent = url;
   $('#qr-texto').textContent = qrActual === 'red'
     ? (estado.observadores_libres
-      ? 'Escanéelo con la cámara del celular conectado al mismo Wi-Fi. La primera vez acepte el aviso del certificado: entra directo como observador, sin contraseña.'
+      ? 'Escanéelo con la cámara del celular conectado al mismo Wi-Fi. La primera vez acepte el aviso del certificado: entra directo con rol público, sin contraseña.'
       : 'Escanéelo con la cámara del celular conectado al mismo Wi-Fi. La primera vez acepte el aviso del certificado e ingrese con su usuario.')
     : 'Abre la página pública del proyecto: documentación, planos y simulación del brazo.';
   if (qrMostrado !== url) {
@@ -247,7 +247,7 @@ function pintar(e) {
     tb.innerHTML = '';
     for (const u of e.usuarios) {
       const tr = document.createElement('tr');
-      tr.innerHTML = `<td></td><td><select aria-label="Rol"><option value="operador">operador</option><option value="observador">observador</option></select></td>
+      tr.innerHTML = `<td></td><td><select aria-label="Rol"><option value="operador">operador</option><option value="investigador">investigador</option><option value="publico">público</option><option value="observador">observador</option></select></td>
         <td><div class="acc"><button class="sd-boton chico" data-acc="clave">Contraseña</button><button class="sd-boton chico peligro" data-acc="quitar">Quitar</button></div></td>`;
       tr.cells[0].textContent = u.nombre;
       const sel = tr.querySelector('select'); sel.value = u.rol;

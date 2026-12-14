@@ -1,0 +1,44 @@
+1. Muestras por ciclo de la planta real (insertadas por programas/gemelo-digital/app/telemetria.py)
+ ciclo | modo  | muestras |  desde   |  hasta   
+-------+-------+----------+----------+----------
+    10 | red   |      744 | 09:24:10 | 09:28:20
+    11 | red   |        0 |          | 
+    12 | red   |        0 |          | 
+    13 | local |       65 | 09:37:40 | 09:37:52
+    14 | red   |      415 | 09:37:53 | 09:39:15
+    15 | local |     7335 | 09:39:16 | 10:38:31
+    16 | red   |      230 | 10:38:32 | 10:39:17
+    17 | red   |        0 |          | 
+    18 | local |        0 |          | 
+    19 | red   |        0 |          | 
+    20 | local |        0 |          | 
+    21 | red   |      990 | 10:56:15 | 11:01:06
+    22 | red   |     4456 | 11:05:03 | 11:41:54
+    23 | red   |        0 |          | 
+    24 | red   |    12839 | 11:46:51 | 12:29:40
+
+2. Muestras por variable
+ tag_isa |             nombre             | unidad | muestras | minimo  | maximo  
+---------+--------------------------------+--------+----------+---------+---------
+ SY-100  | frecuencia del tren X/Y        | Hz     |     5270 |    0.00 | 4000.00
+ SY-101  | frecuencia del tren de la base | Hz     |     5270 |    0.00 | 2500.00
+ ZI-101  | posición de la base            | deg    |     5518 | -171.50 |  191.92
+ ZI-102  | posición del carro X           | mm     |     5510 |    0.00 |  166.41
+ ZI-103  | posición del carro Y           | mm     |     5506 |    0.00 |  167.61
+
+3. Registros duplicados (mismo ciclo, variable e instante): debe ser 0
+ duplicados 
+------------
+          0
+
+4. Valores truncados o inválidos (NaN, infinito, fuera del rango de la variable): debe ser 0
+ no_finitos | fuera_de_rango 
+------------+----------------
+          0 |              0
+
+5. Periodo de registro (segundos entre muestras consecutivas de una variable)
+ intervalos | mediana |  p99  | pausas_mayores_a_2s 
+------------+---------+-------+---------------------
+      27036 |   1.000 | 1.001 |                  24
+
+Las pausas son tramos sin brazo referenciado (homing, desconexión): el registrador solo guarda posiciones válidas.

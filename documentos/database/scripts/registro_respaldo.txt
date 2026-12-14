@@ -1,0 +1,13 @@
+# Respaldo programado de la base (guía 8, tarea 63), PC del laboratorio
+# crontab:
+0 23 * * * R="~/MIS COSAS/ETN/ETN 1034/GIT_BRAZO/Brazo-de-4-grados-de-libertad"; S="$R/documentos/database/scripts/respaldo.sh"; [ -f "$S" ] || S="$R/semestres/2026_II/database/scripts/respaldo.sh"; BRAZO_RESPALDOS="$HOME/respaldos_brazo4gdl" sh "$S" >> "$HOME/respaldos_brazo4gdl/respaldo.log" 2>&1
+
+# respaldo manual de verificación:
+2026-12-14 14:12:01 respaldo ~/respaldos_brazo4gdl/brazo4gdl_2026-12-14_1411.dump (544K)
+
+# restauración de prueba en una base nueva (brazo4gdl_prueba_restauracion) y comparación con la original:
+muestra: original 73010  restaurada 73010
+orden: original 579  restaurada 579
+evento_alarma: original 199  restaurada 199
+ciclo_operacion: original 29  restaurada 29
+usuario: original 2  restaurada 2

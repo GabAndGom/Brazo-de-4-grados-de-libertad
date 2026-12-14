@@ -28,7 +28,7 @@
 \draw[dflecha] (c) -- node[above]{PPI RS-485} node[below]{9600 bit/s} (m);
 \draw[dflecha] (m) -- node[above]{HTTP/HTTPS} node[below]{JSON} (s);
 \end{tikzpicture}
-\caption{Capas del sistema. La capa de campo y el middleware funcionan con la planta real; la inserción en PostgreSQL se probó con el PLC simulado.}
+\caption{Capas del sistema. Las tres capas funcionaron con la planta real: lectura PPI, JSON e inserción en PostgreSQL.}
 \end{figure}
 
 \section{ETN-902: control discreto en el PLC}
@@ -133,7 +133,9 @@ Además escribe siempre un CSV por sesión en \codigo{app/telemetria/}, con o si
 INSERT INTO muestra (ciclo_id, variable_id, instante, valor) VALUES (%s, %s, %s, %s)
 \end{lstlisting}
 
-\paragraph{Auditoría de inserción (tarea 39).} Prueba con el PLC simulado sobre una base de prueba (\codigo{brazo4gdl\_prueba}, 18/11/2026): 3360 muestras, \textbf{ninguna duplicada} (clave ciclo--variable--instante), periodo entre muestras de 1,000~s (mínimo 0,998, máximo 1,002), 122 cambios de señales y 23 órdenes registradas. El trigger del laboratorio 5 sigue activo: una muestra fuera de rango no se guarda y deja la alarma.
+\paragraph{Auditoría de inserción con la planta real (tarea 39).} En la operación real el brazo trabajó unas 3~h con la telemetría activa (ciclos 10 a 24, modos local y red). La consulta \codigo{auditoria\_insercion.sql} sobre la base \codigo{brazo4gdl} da: \textbf{27\,074 muestras} de ZI-101, ZI-102, ZI-103, SY-100 y SY-101; \textbf{0 duplicadas} (clave ciclo--variable--instante); 0 valores no finitos y 0 fuera del rango de su variable; periodo entre muestras de una variable con mediana 1,000~s y percentil 99 de 1,001~s. Hay 24 pausas mayores a 2~s: son tramos sin el brazo referenciado (homing, desconexión), en los que el registrador no guarda posiciones a propósito. Salida completa en \codigo{salida\_auditoria\_insercion.txt}.
+
+\paragraph{Prueba previa con el PLC simulado.} Prueba con el PLC simulado sobre una base de prueba (\codigo{brazo4gdl\_prueba}, 18/11/2026): 3360 muestras, \textbf{ninguna duplicada} (clave ciclo--variable--instante), periodo entre muestras de 1,000~s (mínimo 0,998, máximo 1,002), 122 cambios de señales y 23 órdenes registradas. El trigger del laboratorio 5 sigue activo: una muestra fuera de rango no se guarda y deja la alarma.
 
 \subsection{Latencia y carga sobre el PLC}
 El PLC tiene un solo maestro PPI (la app) y la tasa de lectura está limitada por el protocolo, no por la app: unos 6 ciclos por segundo. Los clientes web no consultan al PLC; leen el último estado guardado por la app. Así, aunque haya varios navegadores conectados, el PLC recibe siempre la misma carga.
@@ -141,13 +143,12 @@ El PLC tiene un solo maestro PPI (la app) y la tasa de lectura está limitada po
 \section{Entregables (Definition of Done)}
 \begin{dod}
 Código del PLC (.mwp) con interrupción y ecuación de diferencias & \parcial & \codigo{brazo\_gemelo.mwp} (posicionamiento y watchdog) y \codigo{pi\_lazo\_flotante.awl} (PI por interrupción, SMB34 = 25~ms); falta cargarlo y probarlo en el PLC\\
-Flujo del middleware (Python) con JSON e inserción en PostgreSQL & \cumple & \codigo{brazo.py} (PPI), \codigo{gemelo\_brazo.py} (JSON) y \codigo{telemetria.py} (PostgreSQL); inserción probada con el PLC simulado, falta una corrida con la planta\\
+Flujo del middleware (Python) con JSON e inserción en PostgreSQL & \cumple & \codigo{brazo.py} (PPI), \codigo{gemelo\_brazo.py} (JSON) y \codigo{telemetria.py} (PostgreSQL); probado con la planta real: 27\,074 muestras sin duplicados ni truncadas (\codigo{salida\_auditoria\_insercion.txt})\\
 Bitácora lazo abierto frente a lazo cerrado & \falta & no hay lazo cerrado (sin sensor de posición)\\
 \end{dod}
 
 \section{Pendientes antes de la entrega}
 \begin{enumerate}
-\item Instalar PostgreSQL y \codigo{psycopg} en la PC del laboratorio, crear la base y operar el brazo una sesión con la telemetría activa.
 \item Cargar \codigo{pi\_lazo\_flotante.awl}, correr la prueba de lazo flotante contra el PLC con los drivers desenergizados y medir Q1.0 con el osciloscopio (periodo y jitter).
 \item Para cerrar el lazo: sensor de posición (encoder leído con HSC); sin él, la bitácora lazo abierto frente a lazo cerrado solo puede ser simulada.
 \end{enumerate}
