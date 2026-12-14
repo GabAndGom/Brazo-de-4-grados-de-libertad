@@ -1,7 +1,8 @@
 // Dashboard del ERP (laboratorio 7): lee la API /api/v1 de la app, que consulta PostgreSQL.
 // Gráficos propios en canvas (sin librerías, la app funciona sin internet): un gráfico por variable,
 // cada uno con su propia escala y unidad, cruz y valor al pasar el puntero.
-// RBAC: el observador solo lee; «Rearmar planta» y el registro de ingresos son solo del operador
+// RBAC: solo el operador rearma la planta y ve el registro de ingresos; investigador y observador leen todo lo
+// demás; el público ve solo las curvas y las alarmas (sin CSV ni órdenes)
 // (la vista los oculta y el servidor los vuelve a comprobar).
 'use strict';
 const $ = (id) => document.getElementById(id);
@@ -158,6 +159,7 @@ async function cargarSeries() {
   const r = rango();
   const q = `desde=${encodeURIComponent(r.desde)}&hasta=${encodeURIComponent(r.hasta)}&cada=${r.cada}&limite=100000`;
   $('csv').href = `api/v1/telemetria/planta/1?${q}&formato=csv`;
+  $('csv').hidden = yo.rol === 'publico';           // Público General: solo curvas, sin descarga
   const filas = await api(`api/v1/telemetria/planta/1?${q}`);
   series = {};
   filas.forEach((f) => (series[f.tag] = series[f.tag] || []).push({ t: Date.parse(f.instante), y: f.valor }));
@@ -171,7 +173,10 @@ async function cargarSeries() {
 }
 
 async function cargarTablas() {
-  const [activas, alarmas, ordenes] = await Promise.all([api('api/v1/alertas/activas'), api('api/v1/alertas?limite=15'), api('api/v1/ordenes?limite=15')]);
+  const publico = yo.rol === 'publico';
+  const [activas, alarmas, ordenes] = await Promise.all([api('api/v1/alertas/activas'), api('api/v1/alertas?limite=15'),
+    publico ? Promise.resolve([]) : api('api/v1/ordenes?limite=15')]);
+  $('t-ordenes').parentElement.hidden = publico;
   const sev = (s) => ['', 'aviso', 'falla', 'crítica'][s] || s;
   tabla('t-activas', [['Alarma', (f) => f.codigo], ['Severidad', (f) => sev(f.severidad)], ['Desde', (f) => hora(f.instante), 'num'], ['Detalle', (f) => f.detalle]], activas);
   tabla('t-alarmas', [['Instante', (f) => hora(f.instante), 'num'], ['Alarma', (f) => f.codigo], ['Estado', (f) => (f.activa ? 'activa' : 'despejada')], ['Detalle', (f) => f.detalle]], alarmas);

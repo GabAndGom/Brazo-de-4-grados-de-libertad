@@ -92,6 +92,12 @@ class ERP:
         """Devuelve (código, cuerpo, tipo) para una ruta /api/v1/..."""
         p = ruta[len('/api/v1/'):].strip('/').split('/')
         g = lambda k: (q.get(k) or [None])[0]
+        # Rol Público General (guía 7, tarea 50): solo curvas de lectura pasivas en el dashboard
+        if rol == 'publico':
+            if g('formato') == 'csv':
+                raise ErrorAPI(403, 'el rol público ve las curvas pero no descarga históricos: pida el rol investigador')
+            if p == ['ordenes']:
+                raise ErrorAPI(403, 'el rol público no ve el registro de órdenes')
         if p == ['plantas']:
             return self._ok(self.plantas())
         if len(p) == 3 and p[:2] == ['telemetria', 'planta']:

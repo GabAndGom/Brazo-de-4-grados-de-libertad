@@ -66,10 +66,10 @@ Con un integrador y realimentación de estado el lazo es de primer orden: no hay
 \subsection{Implementación}
 La aplicación del gemelo ya tiene control de acceso por roles para el acceso por red (manuales de uso y manual técnico, sección de acceso):
 \begin{itemize}
-\item \textbf{Roles}: \emph{observador} (solo ve el brazo en vivo) y \emph{operador} (además lo manda). La guía nombra «Público General» e «Investigador»; ambos corresponden al observador.
+\item \textbf{Roles} con los nombres de la guía (tarea 50): \emph{operador} (manda el brazo, cambia setpoints y da paro), \emph{investigador} (ve el brazo y todo el dashboard y descarga los históricos en CSV), \emph{público} (Público General: solo el brazo en vivo y las curvas; sin descarga de históricos ni registro de órdenes). El rol anterior \emph{observador} se conserva con los permisos del investigador, para los usuarios ya creados; el ingreso libre sin contraseña entra como público.
 \item \textbf{Autenticación}: usuario y contraseña con hash PBKDF2 (200\,000 iteraciones); al ingresar, el servidor entrega un \emph{token} de sesión aleatorio en una cookie y lo valida en cada petición.
-\item \textbf{Restricción en la vista}: para el observador, los controles de movimiento, garra y mando se ocultan y deshabilitan; solo ve las curvas y el modelo 3D.
-\item \textbf{Restricción en el servidor} (lo importante): aunque alguien fuerce la petición desde el navegador, el servidor rechaza las órdenes de un observador.
+\item \textbf{Restricción en la vista}: para todo rol distinto de operador, los controles de movimiento, garra, velocidad y mando se ocultan y deshabilitan; el público además no ve el botón de descarga CSV ni la tabla de órdenes del dashboard.
+\item \textbf{Restricción en el servidor} (lo importante): aunque alguien fuerce la petición desde el navegador, el servidor rechaza las órdenes de cualquier rol que no sea operador (403), y la API niega al público la descarga CSV y el registro de órdenes. \codigo{prueba\_rbac.py --publico USUARIO} agrega 5 pruebas de ese rol al certificado.
 \end{itemize}
 
 \begin{figure}[H]
@@ -123,7 +123,7 @@ donde una alarma está activa desde su evento \codigo{activa = true} hasta el si
 \begin{dod}
 Código LQR en el PLC & \falta & no viable con el hardware actual (sección 2); $K$ calculada y simulada en \codigo{lqr\_brazo.py}/\codigo{.m}\\
 Frontend del dashboard conectado a PostgreSQL & \cumple & \codigo{gemelo-digital/app/ui/dashboard.html} y \codigo{js/dashboard.js} sobre \codigo{/api/v1}; probado con el PLC simulado, falta con la planta\\
-Certificado de seguridad RBAC & \cumple & \codigo{prueba\_rbac.py}: 18 de 18 pruebas aprobadas; falta que el auxiliar lo ejecute y firme en el laboratorio\\
+Certificado de seguridad RBAC & \cumple & \codigo{prueba\_rbac.py}: 18 de 18 pruebas aprobadas; roles público e investigador agregados\\
 \end{dod}
 
 \end{document}

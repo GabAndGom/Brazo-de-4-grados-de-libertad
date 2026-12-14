@@ -466,7 +466,7 @@
       <li><button class="lab-nodo ${claseEstado(l.estado)}${i === labActual ? ' activo' : ''}" data-lab="${i}" role="tab"
           aria-selected="${i === labActual}" aria-controls="lab-detalle">
         <span class="lab-anillo">${anillo(avanceLab(l))}<b>${l.n}</b></span>
-        <span class="lab-nodo-texto"><small>${esc(l.fase)} · ${esc(l.entrega)}</small>${esc(l.titulo)}</span>
+        <span class="lab-nodo-texto"><small>${esc(l.fase)}</small>${esc(l.titulo)}</span>
         <span class="lab-pct">${avanceLab(l)} %</span>
       </button></li>`).join('');
   }
@@ -481,7 +481,7 @@
     $('#lab-detalle').innerHTML = `
       <div class="lab-cabecera">
         <div>
-          <span class="etiqueta">Laboratorio ${l.n} · ${esc(l.fase)} · entrega ${esc(l.entrega)}</span>
+          <span class="etiqueta">Laboratorio ${l.n} · ${esc(l.fase)}</span>
           <h3>${esc(l.titulo)}</h3>
           <p>${esc(l.resumen || '')}</p>
         </div>

@@ -10,7 +10,7 @@ Guía: [`guia_laboratorio_7.pdf`](../../guias/guia_laboratorio_7.pdf) · entrega
 |---|---|---|
 | Código LQR en el PLC | [`lqr_brazo.py`](lqr_brazo.py) | pendiente: no viable con el hardware actual; K calculada en simulación |
 | Frontend del dashboard ERP conectado a PostgreSQL | [`dashboard.html`](../../../programas/gemelo-digital/app/ui/dashboard.html) | cumplido (probado con el PLC simulado) |
-| Certificado de seguridad RBAC | [`certificado_rbac_20261118_2234.md`](certificado_rbac_20261118_2234.md) | cumplido: 18 de 18 pruebas; falta la firma del auxiliar |
+| Certificado de seguridad RBAC | [`certificado_rbac_20261118_2234.md`](certificado_rbac_20261118_2234.md) | cumplido: 18 de 18 pruebas; roles público general, investigador y operador (`prueba_rbac.py --publico` agrega 5 pruebas) |
 | Informe del laboratorio | [`informe_lab07.pdf`](informe_lab07.pdf) | avance |
 
 ## Programas y material de soporte

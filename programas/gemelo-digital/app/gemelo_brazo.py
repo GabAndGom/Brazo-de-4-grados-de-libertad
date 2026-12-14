@@ -98,7 +98,7 @@ body{display:grid;place-items:center;padding:var(--e-4)}
 </form></body></html>"""
 
 
-BOTON_LIBRE = ('<a class="sd-boton ancho" href="libre">Entrar como observador (sin contraseña)</a>'
+BOTON_LIBRE = ('<a class="sd-boton ancho" href="libre">Entrar como público (sin contraseña)</a>'
                '<p class="ayuda">El ingreso libre solo permite ver el brazo; para mandarlo ingrese con un usuario operador.</p>')
 
 
@@ -424,7 +424,7 @@ class Manejador(SimpleHTTPRequestHandler):
                     token, usuario = ACCESO.entrar_libre(self.client_address[0])
                 except ValueError as ex:
                     return self._html(403, pagina_login(html.escape(str(ex))))
-                registrar(f'ingreso libre de {usuario} (observador) desde {self.client_address[0]}')
+                registrar(f'ingreso libre de {usuario} (público) desde {self.client_address[0]}')
                 if REGISTRADOR:
                     REGISTRADOR.sesion(usuario, self.client_address[0], True)
                 return self._ir('./', [self._cookie(token, acceso.DURACION)])
@@ -447,7 +447,7 @@ class Manejador(SimpleHTTPRequestHandler):
             cual = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get('d', ['pagina'])[0]
             texto = APLICACION['url_red'] if cual == 'red' else URL_PAGINA
             if cual == 'red' and texto and ACCESO.libres:
-                texto += 'libre'                      # el celular entra directo como observador
+                texto += 'libre'                      # el celular entra directo con rol público
             if not texto:
                 return self._json(404, {'ok': False, 'error': 'el acceso por red no está activo'})
             cuerpo = qr.svg(texto).encode('utf-8')
@@ -562,7 +562,7 @@ class Manejador(SimpleHTTPRequestHandler):
             return self._json(503, {'ok': False, 'error': 'elija un modo en el menú de la app'})
         if s['rol'] != 'operador' and (ruta in SOLO_OPERADOR or ruta.startswith('/api/orden/')):
             registrar(f'RECHAZADO {ruta} de {s["usuario"]} ({s["rol"]}): solo puede ver')
-            return self._json(403, {'ok': False, 'error': 'su usuario es observador: solo puede ver el brazo'})
+            return self._json(403, {'ok': False, 'error': f'su rol ({s["rol"]}) solo permite ver el brazo'})
         try:
             datos = json.loads(cuerpo or b'{}')
             quien = s['usuario']

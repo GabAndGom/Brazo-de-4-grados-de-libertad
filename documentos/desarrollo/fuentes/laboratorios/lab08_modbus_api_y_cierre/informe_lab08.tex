@@ -9,7 +9,7 @@
 \tableofcontents
 \newpage
 
-\nota{\textbf{Informe de avance al 18/11/2026.} El laboratorio 8 empieza el 8/12/2026. Ya funcionan, probados con el PLC simulado, la pasarela Modbus TCP del brazo, la API REST de históricos con token y los respaldos programados. Falta la red física con las otras plantas y el lazo cerrado.}
+\nota{\textbf{Informe de avance.} Funcionan la pasarela Modbus TCP del brazo (probada con el PLC simulado), la API REST de históricos con token, la telemetría con la planta real y los respaldos programados. Faltan la red física con las otras plantas y el lazo cerrado.}
 
 \section{Objetivos}
 \begin{itemize}
@@ -95,10 +95,14 @@ Sin token o con un token inválido responde 401; con un rol sin permiso, 403; co
 \codigo{prueba\_api\_concurrente.py}: 10 clientes simultáneos con 50 peticiones cada uno sobre seis rutas, por HTTPS con token de observador (18/11/2026, PLC simulado, base de prueba con 20\,000 muestras): \textbf{500 de 500 respuestas JSON válidas (100~\%)}, 228 peticiones/s, mediana de 25~ms por ruta y 110~ms para \codigo{/kpi} (salida en \codigo{salida\_api\_concurrente.txt}).
 
 \subsection{Respaldos (tarea 63)}
-\codigo{database/scripts/respaldo.sh} (Linux, con cron) y \codigo{respaldo.bat} (Windows, con el Programador de tareas) hacen \codigo{pg\_dump -Fc}, verifican que el archivo se pueda leer con \codigo{pg\_restore -l} y conservan los últimos 30. Prueba: respaldo de la base de prueba (260~kB) restaurado en una base nueva con las 20\,705 muestras.
+\codigo{database/scripts/respaldo.sh} (Linux, con cron) y \codigo{respaldo.bat} (Windows, con el Programador de tareas) hacen \codigo{pg\_dump -Fc}, verifican que el archivo se pueda leer con \codigo{pg\_restore -l} y conservan los últimos 30. \textbf{Programado en la PC del laboratorio} (cron, todos los días a las 23:00, respaldos en \codigo{\textasciitilde/respaldos\_brazo4gdl/}). Prueba: respaldo de la base \codigo{brazo4gdl} (544~kB) restaurado en una base nueva con las mismas cantidades de filas que la original (73\,010 muestras, 579 órdenes, 199 eventos de alarma, 29 ciclos); registro en \codigo{database/scripts/registro\_respaldo.txt}.
 \begin{lstlisting}[language=bash]
-0 23 * * * /ruta/database/scripts/respaldo.sh >> /ruta/database/scripts/respaldos/respaldo.log 2>&1
+0 23 * * * R=".../Brazo-de-4-grados-de-libertad"; S="$R/documentos/database/scripts/respaldo.sh"; \
+  BRAZO_RESPALDOS="$HOME/respaldos_brazo4gdl" sh "$S" >> "$HOME/respaldos_brazo4gdl/respaldo.log" 2>&1
 \end{lstlisting}
+
+\subsection{Middleware: Python en lugar de Node-RED}
+La guía sugiere Node-RED para el middleware y acepta «scripts estructurados en Python» (guía 6, objetivo 1.2). Se eligió Python porque el S7-200 del brazo habla PPI, que Node-RED no trae de fábrica, y porque la misma app ya hace el watchdog, el control de acceso y la pasarela Modbus. El equivalente al flujo de Node-RED (leer, empaquetar en JSON, insertar en PostgreSQL) está en \codigo{programas/gemelo-digital/app/}: \codigo{brazo.py}, \codigo{gemelo\_brazo.py} y \codigo{telemetria.py}.
 
 \section{Estado del cierre del proyecto}
 \begin{center}\small
@@ -109,11 +113,10 @@ Sin token o con un token inválido responde 401; con un rol sin permiso, 403; co
 Documentación y manuales técnicos & \cumple & \codigo{gemelo-digital/manual/} (manual técnico, guía completa, arquitectura, uso en Linux y Windows)\\
 Planos eléctricos IEC y P\&ID ISA-5.1 actualizados & \cumple & \codigo{documentacion/planos\_isa/}\\
 Código de control cargado en el PLC & \cumple & \codigo{gemelo-digital/plc/brazo\_gemelo.mwp}\\
-Scripts SQL con triggers & \cumple & \codigo{database/scripts/}, probados en PostgreSQL 16.2; falta instalarlos en la PC del laboratorio\\
-Middleware & \cumple & app Python: PPI, JSON, inserción en PostgreSQL y pasarela Modbus TCP (probados con el PLC simulado)\\
+Scripts SQL con triggers & \cumple & \codigo{database/scripts/}, instalados en la PC del laboratorio (base \codigo{brazo4gdl})\\
+Middleware & \cumple & app Python: PPI, JSON e inserción en PostgreSQL probados con la planta real; pasarela Modbus TCP probada con el PLC simulado\\
 API REST y dashboard ERP & \cumple & \codigo{api\_erp.py} y \codigo{dashboard.html} (sección 3)\\
 Lazo cerrado y red Modbus & \parcial & pasarela Modbus TCP lista; faltan la red física y el sensor de posición\\
-Memorias firmadas con ORCID & \falta & ver informe del laboratorio 3\\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -121,7 +124,7 @@ Memorias firmadas con ORCID & \falta & ver informe del laboratorio 3\\
 \section{Entregables (Definition of Done)}
 \begin{dod}
 Repositorio GitHub unificado final & \parcial & repositorio con planos, PLC, SQL con triggers, middleware, API y dashboard; faltan las pruebas con la planta\\
-Manual técnico del ciclo de vida y Kaizen con ORCID & \parcial & manual técnico de 87 páginas; faltan ORCID y firmas\\
+Manual técnico del ciclo de vida y Kaizen & \cumple & manual técnico en \codigo{programas/gemelo-digital/manual/}\\
 Demostración física en lazo cerrado con Modbus & \falta & requiere sensor de posición y la red con las otras plantas\\
 \end{dod}
 

@@ -2,13 +2,15 @@
 """Administra los usuarios de la app del gemelo (las contraseñas se piden sin mostrarlas).
 
     python3 usuarios.py agregar ana --rol operador
-    python3 usuarios.py agregar visita --rol observador
+    python3 usuarios.py agregar visita --rol publico
+    python3 usuarios.py agregar tesista --rol investigador
     python3 usuarios.py clave ana            # cambiar la contraseña
     python3 usuarios.py rol visita operador  # cambiar el rol
     python3 usuarios.py quitar visita
     python3 usuarios.py listar
 
-Roles: observador (solo ve el brazo) y operador (lo manda y puede dar paro).
+Roles: operador (lo manda y puede dar paro), investigador (lee todo y descarga históricos), publico (solo ve el
+brazo y las curvas) y observador (nombre anterior, igual que investigador).
 Los cambios valen en la siguiente petición de cada sesión, sin reiniciar la app.
 """
 import argparse
