@@ -1,4 +1,4 @@
-% Informe del laboratorio 8: redes industriales, API REST y cierre del proyecto
+% Informe del laboratorio 8: Modbus, API REST del ERP y cierre del proyecto
 % Compilar desde esta carpeta: pdflatex informe_lab08.tex (dos veces), o python3 desarrollo/compilar_documentos.py lab08
 \documentclass[a4paper,11pt]{article}
 \input{../informe_comun}
@@ -9,8 +9,11 @@
 \tableofcontents
 \newpage
 
+% =====================================================================================================
 \section{Introducción}
-El laboratorio 8 cierra el semestre: integra las plantas del laboratorio en una red industrial Modbus, expone los históricos de la base por una API REST, deja el dashboard en producción y entrega el repositorio y el manual técnico finales. Este informe documenta cómo se integró el brazo XK-JS1-1 a esa arquitectura, qué se probó, qué no se puede demostrar con el hardware actual y por qué, y reúne en un solo lugar las mejoras propuestas para el brazo en el siguiente semestre.
+El laboratorio 8 cierra el semestre. Tiene tres partes: integrar las plantas del laboratorio en una \textbf{red industrial Modbus}, exponer los históricos de la base por una \textbf{API REST} para que otros sistemas los consulten de forma segura, y entregar el repositorio y el manual técnico finales.
+
+Este informe documenta cómo se integró el brazo XK-JS1-1 a esa arquitectura, qué se probó y con qué resultados, qué no se puede demostrar con el hardware actual y por qué, y reúne en un solo lugar las mejoras propuestas para el siguiente semestre. Como en los informes 6 y 7, cada concepto se explica en palabras (recuadros azules), cada cálculo se trabaja con números (recuadros verdes) y cada programa se describe en una ficha: qué hace, cómo lo hace y con qué herramientas.
 
 \section{Objetivos}
 \begin{itemize}
@@ -18,36 +21,100 @@ El laboratorio 8 cierra el semestre: integra las plantas del laboratorio en una 
 \item \textbf{ETN-1000}: exponer la base PostgreSQL con una API REST protegida por token, programar respaldos y poner en producción el dashboard.
 \end{itemize}
 
-\section{Punto de partida y plan del laboratorio}
-Al empezar el laboratorio el brazo ya tenía: la app del gemelo comunicada con el PLC por PPI, con watchdog y control de acceso por roles; la telemetría en PostgreSQL probada con la planta real; y el dashboard sobre la API de la app. Faltaba que el brazo hablara el protocolo común del laboratorio (Modbus) y que la base fuera accesible para agentes externos de forma segura. El plan:
+% =====================================================================================================
+\section{Cómo leer este informe: términos}
+\begin{glosario}
+Modbus & Protocolo de comunicación industrial abierto, muy usado entre PLC y sistemas de supervisión. Funciona por pregunta y respuesta.\\
+Maestro y esclavo & El maestro (cliente) pregunta; el esclavo (servidor) solo responde. Un esclavo nunca habla por iniciativa propia.\\
+Modbus RTU & Modbus por línea serie (RS-485), con los datos en binario y un CRC al final de cada trama.\\
+Modbus TCP & Modbus sobre Ethernet (TCP/IP), con una cabecera MBAP en lugar del CRC.\\
+RS-485 & Norma eléctrica de comunicación serie por par trenzado; permite varios equipos en el mismo bus.\\
+PDU & \emph{Protocol Data Unit}: la parte del mensaje que es igual en RTU y en TCP (código de función y datos).\\
+Registro de retención & Palabra de 16 bits que el esclavo publica; se numeran desde 40001. Se leen con la función 03.\\
+Código de función & Número que dice qué se pide: 03 leer registros de retención, 04 leer registros de entrada, 06 y 16 escribir.\\
+Excepción & Respuesta de error: 01 función no permitida, 02 dirección fuera del mapa, 03 valor de dato no válido.\\
+CRC & Código de redundancia cíclica: 16 bits calculados con todos los bytes de la trama, que permiten detectar errores de transmisión.\\
+MBAP & Cabecera de Modbus TCP: transacción, protocolo, largo y unidad.\\
+PPI & Protocolo propio de Siemens para el S7-200, por el mismo puerto RS-485.\\
+Pasarela & Programa que traduce de un protocolo a otro: aquí, de PPI a Modbus TCP.\\
+PV, MV, DV & Variable de proceso (lo que se mide), variable manipulada (lo que el controlador ajusta) y variable de perturbación.\\
+int16, int32 & Entero con signo de 16 bits ($-32\,768$ a $32\,767$) o de 32 bits.\\
+API REST & Interfaz para que otros programas pidan datos por HTTP con una URL por recurso y respuestas en JSON.\\
+Endpoint & Cada URL de la API, por ejemplo \codigo{/api/v1/kpi}.\\
+Latencia & Tiempo entre enviar una petición y recibir la respuesta.\\
+Mediana y percentil 95 & La mediana es el valor del medio de las latencias ordenadas; el percentil 95, el valor que solo supera el 5~\% más lento.\\
+cron & Programador de tareas de Linux: ejecuta un comando a una hora fija.\\
+pg\_dump / pg\_restore & Herramientas de PostgreSQL para sacar una copia de la base a un archivo y para restaurarla.\\
+Node-RED & Herramienta de programación visual por flujos, sugerida por la guía para el middleware.\\
+\end{glosario}
+
+% =====================================================================================================
+\section{Punto de partida y plan}
+Al empezar el laboratorio el brazo ya tenía: la app del gemelo comunicada con el PLC por PPI, con watchdog y control de acceso por roles; la telemetría en PostgreSQL probada con la planta real (laboratorio 6); y el dashboard sobre la API de la app (laboratorio 7). Faltaba que el brazo hablara el protocolo común del laboratorio (Modbus) y que la base fuera accesible para agentes externos de forma segura. El plan:
 \begin{enumerate}
-\item Elegir cómo exponer el brazo por Modbus sin perder la comunicación PPI de la que dependen la app y el watchdog.
-\item Definir el mapa de registros y medir la calidad de las tramas.
-\item Completar la API de históricos, auditarla con clientes concurrentes y programar los respaldos.
-\item Preparar la prueba de estrés con setpoints aleatorios para correrla en la planta.
-\item Revisar el estado del repositorio final y proponer el camino del siguiente semestre.
+\item elegir cómo exponer el brazo por Modbus sin perder la comunicación PPI de la que dependen la app y el watchdog;
+\item definir el mapa de registros y medir la calidad de las tramas;
+\item completar la API de históricos, auditarla con clientes concurrentes y programar los respaldos;
+\item preparar la prueba de estrés con setpoints aleatorios para correrla en la planta;
+\item revisar el estado del repositorio final y proponer el camino del siguiente semestre.
 \end{enumerate}
+\paragraph{Alcance y limitaciones.} La red física con las otras plantas (cableado, direccionamiento IP con la planta de nivel) depende de las otras escuadras y del auxiliar; aquí se deja el brazo listo para conectarse. La demostración en lazo cerrado avanzado (entregable 70) requiere el sensor de posición que el brazo no tiene (laboratorios 6 y 7). La pasarela Modbus TCP y la API se probaron con el PLC simulado; la telemetría y la base, con la planta real.
 
-\section{Alcance y limitaciones}
-\begin{itemize}
-\item La red física con las otras plantas (cableado STP, direccionamiento IP con la planta de nivel) depende de las otras escuadras y del auxiliar; aquí se deja el brazo listo para conectarse.
-\item La demostración en lazo cerrado avanzado (entregable 70) requiere el sensor de posición que el brazo no tiene (laboratorios 6 y 7).
-\item La pasarela Modbus TCP y la API se probaron con el PLC simulado; la telemetría y la base, con la planta real.
-\end{itemize}
-
+% =====================================================================================================
 \section{Marco teórico}
-\subsection{Modbus RTU y Modbus TCP}
-Modbus es un protocolo maestro--esclavo: el maestro pide y el esclavo responde. Los datos se organizan en tablas; los \textbf{registros de retención} (direcciones 4xxxx) son palabras de 16 bits que se leen con la función 03 y se escriben con las 06 y 16.
-\begin{itemize}
-\item \textbf{Modbus RTU} viaja por línea serie (RS-485): cada trama lleva la dirección del esclavo, la función, los datos y un \textbf{CRC-16} (polinomio 0xA001 reflejado, valor inicial 0xFFFF). Si el CRC no coincide, el receptor descarta la trama; las estadísticas de CRC incorrecto miden la calidad del bus.
-\item \textbf{Modbus TCP} lleva la misma PDU sobre TCP/IP, con una cabecera MBAP (identificador de transacción, protocolo, longitud y unidad) en lugar del CRC, porque TCP ya garantiza la integridad.
-\end{itemize}
-\subsection{API REST}
-Una API REST expone recursos por URL (\codigo{/api/v1/telemetria/planta/1}) con métodos HTTP (GET para leer, POST para acciones) y respuestas en JSON. El acceso se controla con un token en la cabecera \codigo{Authorization: Bearer}.
+\subsection{Cómo es una trama Modbus RTU}
+Una petición de lectura tiene seis campos. Esta pide «al esclavo 1, leer 1 registro de retención a partir del primero (40001)»:
+\begin{center}\small
+\begin{tabular}{l c c c c c}
+\toprule
+\textbf{Campo} & esclavo & función & dirección inicial & cantidad & CRC-16\\
+\midrule
+\textbf{Bytes (hex)} & \codigo{01} & \codigo{03} & \codigo{00 00} & \codigo{00 01} & \codigo{84 0A}\\
+\textbf{Significado} & dirección 1 & leer retención & registro 0 = 40001 & 1 registro & control\\
+\bottomrule
+\end{tabular}
+\end{center}
+La respuesta del esclavo repite la dirección y la función, dice cuántos bytes de datos siguen ($2\times$ cantidad), da los valores (palabra alta primero) y termina con su propio CRC. Si algo está mal, responde con la función + 0x80 y un código de excepción.
 
+\subsection{El CRC-16 de Modbus, paso a paso}
+El CRC permite al receptor detectar si algún bit cambió en el camino. El algoritmo de Modbus es:
+\begin{enumerate}
+\item empezar con \codigo{crc = 0xFFFF};
+\item por cada byte de la trama: hacer \codigo{crc = crc XOR byte};
+\item repetir 8 veces: si el bit menos significativo de \codigo{crc} es 1, desplazar a la derecha y hacer XOR con \codigo{0xA001}; si es 0, solo desplazar;
+\item al final, enviar el CRC con el \textbf{byte bajo primero}.
+\end{enumerate}
+\ejemplo{Valor del CRC después de procesar cada byte de \codigo{01 03 00 00 00 01}:
+\begin{center}
+\begin{tabular}{c c c c c c c}
+byte & \codigo{01} & \codigo{03} & \codigo{00} & \codigo{00} & \codigo{00} & \codigo{01}\\
+CRC & \codigo{807E} & \codigo{2140} & \codigo{F020} & \codigo{D8F1} & \codigo{8419} & \codigo{0A84}
+\end{tabular}
+\end{center}
+El CRC final es \codigo{0x0A84}; se envía \codigo{84} (byte bajo) y luego \codigo{0A}. Así la trama completa es \codigo{01 03 00 00 00 01 84 0A}.}
+\significa{\codigo{0xA001} es el polinomio generador de Modbus escrito «al revés» (por eso se desplaza a la derecha). Si un solo bit de la trama cambia por ruido en el bus, el CRC que calcula el receptor no coincide con el recibido y la trama se descarta. Contar las tramas con CRC incorrecto mide la calidad del bus.}
+
+\subsection{Modbus TCP: la misma PDU con otra envoltura}
+Modbus TCP lleva la misma PDU (función y datos) sobre Ethernet, pero cambia la dirección del esclavo y el CRC por una cabecera MBAP de 7 bytes:
+\begin{center}\small
+\begin{tabular}{l c c c c | c c c}
+\toprule
+\textbf{Campo} & transacción & protocolo & largo & unidad & función & inicio & cantidad\\
+\midrule
+\textbf{Bytes} & \codigo{00 01} & \codigo{00 00} & \codigo{00 06} & \codigo{01} & \codigo{03} & \codigo{00 00} & \codigo{00 01}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\significa{La \emph{transacción} es un número que el maestro elige y el esclavo devuelve igual: así el maestro sabe a qué pregunta corresponde cada respuesta. \emph{Protocolo} siempre vale 0 (Modbus). \emph{Largo} es la cantidad de bytes que siguen (unidad + PDU = 6). No hace falta CRC porque TCP ya garantiza que los datos llegan íntegros.}
+
+\subsection{API REST}
+Una API REST expone recursos por URL (\codigo{/api/v1/telemetria/planta/1}) con métodos HTTP: GET para leer, POST para acciones. Las respuestas son JSON y el acceso se controla con un token en la cabecera \codigo{Authorization: Bearer}. Los códigos de respuesta siguen la norma HTTP: 200 correcto, 400 petición mal formada, 401 sin autenticación válida, 403 sin permiso.
+
+% =====================================================================================================
 \section{ETN-902 / ETN-1034: integración del brazo a la red}
 \subsection{Protocolo actual y el conflicto del puerto}
-El brazo se comunica con la PC por \textbf{PPI} (protocolo de Siemens) en el puerto 0 RS-485 a 9600~bit/s; el manual técnico (capítulo 9) lo documenta byte a byte. La CPU 224 tiene \textbf{un solo puerto}. Si el PLC se configura como esclavo Modbus RTU (librería Modbus de STEP 7-Micro/WIN, \codigo{MBUS\_INIT} / \codigo{MBUS\_SLAVE}), ese puerto deja de hablar PPI mientras el esclavo está activo: la app pierde la comunicación y con ella el watchdog. Por eso se implementaron los dos caminos.
+El brazo se comunica con la PC por \textbf{PPI} en el puerto 0 RS-485 a 9600~bit/s; el manual técnico (capítulo 9) lo documenta byte a byte. La CPU 224 tiene \textbf{un solo puerto}. Si el PLC se configura como esclavo Modbus RTU (librería Modbus de STEP 7-Micro/WIN, instrucciones \codigo{MBUS\_INIT} y \codigo{MBUS\_SLAVE}), ese puerto deja de hablar PPI mientras el esclavo está activo: la app pierde la comunicación y con ella el watchdog. Si el esclavo queda activo y no se puede apagar por el puerto, pasar el interruptor del PLC a STOP devuelve el puerto a PPI.
+\significa{Con un solo puerto, el PLC puede hablar PPI \emph{o} Modbus, no los dos a la vez. Pasar a Modbus RTU directo significaría perder la app, el gemelo y la protección del watchdog mientras dure. Por eso se implementaron dos caminos.}
 
 \begin{figure}[H]
 \centering
@@ -69,8 +136,28 @@ El brazo se comunica con la PC por \textbf{PPI} (protocolo de Siemens) en el pue
 \caption{Arquitectura de la guía 8 y cómo entra el brazo: por la pasarela Modbus TCP de su PC (implementada). El esclavo RTU directo (escrito, sin probar) reemplazaría la flecha PPI.}
 \end{figure}
 
+\subsection{Camino 1, implementado: la pasarela Modbus TCP}
+La PC del brazo publica lo que ya lee por PPI como \textbf{esclavo Modbus TCP} (\codigo{programas/gemelo-digital/app/modbus.py}, opción \codigo{--modbus}, puerto 5020). Funciona así:
+\begin{enumerate}
+\item la app sigue leyendo el PLC por PPI unas 6 veces por segundo, como siempre, y renueva el watchdog;
+\item un servidor TCP escucha en el puerto 5020; cuando llega una petición, separa la cabecera MBAP de la PDU;
+\item arma los 15 registros con el \emph{último estado ya leído} (no le pregunta al PLC: no agrega carga al único puerto) y responde;
+\item atiende las funciones 03 y 04; cualquier escritura responde la excepción 01 (función no permitida).
+\end{enumerate}
+\significa{El PLC no se entera de que existe Modbus: sigue con su programa y su protocolo. La red industrial ve al brazo como un esclavo Modbus TCP más. Y como la pasarela es de solo lectura, nadie puede mover el brazo desde la red sin pasar por el mando y el watchdog de la app.}
+
+\subsection{Camino 2, escrito: esclavo Modbus RTU en el S7-200}
+\codigo{programas/gemelo-digital/plc/modbus\_esclavo\_rtu.awl} configura el esclavo con la librería de Micro/WIN:
+\begin{itemize}
+\item \codigo{MBUS\_INIT}: 9600~bit/s, paridad par, dirección de esclavo 1, registros de retención desde \codigo{VW2000}. Se ejecuta al cambiar la marca M10.0.
+\item \codigo{MBUS\_SLAVE}: atiende las peticiones en cada ciclo.
+\item Una red que copia en cada ciclo el estado de \codigo{brazo\_gemelo} a la zona \codigo{VW2000}: posiciones (\codigo{VD1124}, \codigo{VD1128}, \codigo{VD1132}), entradas (\codigo{IB0}, \codigo{IB1}) y salidas (\codigo{QB0}).
+\item La frecuencia de cada tren se calcula como $f = 1\,000\,000 / \text{ciclo}[\mu s]$ a partir del ciclo de pulso que usa el generador.
+\end{itemize}
+El esclavo se habilita con la marca M10.0 para poder volver a PPI. \textbf{No se probó en el PLC}; el procedimiento seguro está en el paso E de la sesión en la planta.
+
 \subsection{Mapa de registros (tarea 58)}
-El mismo mapa sirve para los dos caminos (\codigo{mapa\_registros\_modbus.md}, en la carpeta del laboratorio):
+El mismo mapa sirve para los dos caminos (\codigo{mapa\_registros\_modbus.md}):
 \begin{center}\small
 \begin{tabular}{c >{\ttfamily}l l l}
 \toprule
@@ -81,24 +168,25 @@ El mismo mapa sirve para los dos caminos (\codigo{mapa\_registros\_modbus.md}, e
 40005--40006 & ZI-103 & posición del carro Y (pulsos, 32 bits) & PV\\
 40007 & SY-100 & frecuencia del tren X/Y (Hz) & MV\\
 40008 & SY-101 & frecuencia del tren de la base (Hz) & MV\\
-40009 & -- & entradas I0.0--I1.5 (bits) & estado\\
-40010 & -- & salidas Q0.0--Q0.7 (bits) & estado\\
+40009 & -- & entradas I0.0--I1.5 (bit 0 = I0.0) & estado\\
+40010 & -- & salidas Q0.0--Q0.7 (bit 0 = Q0.0) & estado\\
 40011--40013 & ZI-10x & posiciones en 0,1° y 0,1~mm (solo pasarela) & PV escalada\\
-40014 & -- & conectado, referenciado, en movimiento, garra, automático, error & estado\\
+40014 & -- & bits: conectado, referenciado, en movimiento, garra, automático, error & estado\\
 40015 & -- & contador de lecturas (la pasarela está viva) & diagnóstico\\
 \bottomrule
 \end{tabular}
 \end{center}
-\paragraph{Por qué no es 40001 = PV, 40002 = MV, 40003 = DV.} El brazo tiene tres PV y dos MV; las posiciones en pulsos (34\,000 en un recorrido completo, $\pm$50\,000 en la base) no caben siempre en 16 bits con signo, por eso usan dos registros. El brazo \textbf{no tiene DV medible}: no hay sensor de perturbación.
+\paragraph{Los tags.} Siguen la norma ISA-5.1 usada en los planos: \codigo{ZI} es indicador de posición (Z = posición, I = indicador) y \codigo{SY} es un relé o convertidor de velocidad (S = velocidad, Y = función de cálculo o conversión). El número identifica el lazo.
 
-\subsection{Esclavo Modbus RTU en el S7-200}
-\codigo{programas/gemelo-digital/plc/modbus\_esclavo\_rtu.awl} configura \codigo{MBUS\_INIT} a 9600~bit/s, paridad par, esclavo 1, registros desde \codigo{VW2000}, y copia en cada ciclo el estado de \codigo{brazo\_gemelo} a esa zona. El esclavo se habilita con la marca M10.0 para poder volver a PPI. Si el esclavo queda activo y no se puede apagar por el puerto, pasar el interruptor del PLC a STOP devuelve el puerto a PPI. \textbf{No se probó en el PLC}; el procedimiento está en el paso E de la sesión en la planta.
-
-\subsection{Pasarela Modbus TCP (implementada)}
-Para no perder la app ni el watchdog, la PC del brazo publica lo que lee por PPI como \textbf{esclavo Modbus TCP} (\codigo{programas/gemelo-digital/app/modbus.py}, opción \codigo{--modbus}, puerto 5020). Atiende las funciones 03 y 04; las escrituras responden con la excepción 01 (función no permitida): nadie puede mover el brazo desde la red industrial sin pasar por el mando y el watchdog de la app.
+\paragraph{Por qué no es 40001 = PV, 40002 = MV, 40003 = DV como en el ejemplo de la guía.} Por dos razones:
+\begin{itemize}
+\item El brazo tiene tres PV y dos MV, y las posiciones en pulsos no caben en un registro: un int16 llega a 32\,767, y un recorrido completo de un carro son unos 34\,000 pulsos ($170~\text{mm}\cdot200$) y la base llega a $\pm$50\,000. Por eso cada posición usa dos registros.
+\item El brazo \textbf{no tiene DV medible}: no hay ningún sensor de perturbación.
+\end{itemize}
+\ejemplo{Carro X en 34\,000 pulsos $=$ \codigo{0x000084D0}. Palabra alta primero: 40003 $=$ \codigo{0x0000} y 40004 $=$ \codigo{0x84D0}. El maestro reconstruye $0\cdot65\,536 + 34\,000 = 34\,000$. La misma posición escalada en 40012: 170,0~mm $\to$ 1700 (décimas de milímetro), que sí cabe en 16 bits.}
 
 \subsection{Estadísticas de tramas (tarea 59)}
-El mismo módulo trae un maestro de prueba TCP y RTU que cuenta respuestas correctas, sin respuesta, con CRC incorrecto y excepciones:
+\codigo{modbus.py} trae también un maestro de prueba, TCP y RTU, que pide los 15 registros muchas veces y cuenta las respuestas correctas, sin respuesta, con CRC incorrecto y con excepción:
 \begin{lstlisting}[language=bash]
 python3 modbus.py cliente --tcp 127.0.0.1:5020 --repetir 1000                            # pasarela
 python3 modbus.py cliente --rtu /dev/ttyUSB0 --baudios 9600 --esclavo 1 --repetir 1000   # S7-200
@@ -117,52 +205,135 @@ Escritura (función 06) & excepción 01, función no permitida\\
 \end{tabular}
 \end{center}
 La posición leída por Modbus coincidió con la de la app (salida completa en \codigo{salida\_modbus\_tcp.txt}).
+\significa{La pasarela responde en una fracción de milisegundo porque no consulta al PLC: devuelve el último estado ya leído. Lo que limita la frescura del dato es la lectura PPI, unas 6 veces por segundo. Las estadísticas del bus RS-485 real (errores de CRC) quedan para el paso E de la sesión.}
 
 \subsection{Prueba de estrés con setpoints aleatorios (tarea 61)}
-\codigo{prueba\_estres.py} manda poses aleatorias (base $\pm$60°, carros 10--160~mm, 1000--4000~Hz, dentro de los límites probados) y, en paralelo, lee la pasarela Modbus TCP cada 0,2~s. Registra si cada orden se aceptó, la duración, la posición que informa el PLC al terminar, los errores del PLC, las lecturas sin conexión y la tasa de error de las tramas. La semilla aleatoria queda en el registro para repetir la misma secuencia. Ensayada contra la app con el PLC simulado: 4 movimientos aceptados y 235 lecturas Modbus sin errores.
-\paragraph{Limitación.} Sin sensor de posición la prueba no detecta pasos perdidos: la posición registrada es la cuenta del PLC. El procedimiento de la sesión en la planta agrega una marca en una pose fija antes y después de la prueba para medir a mano cuánto se corrió la garra.
-\pendiente{Correr \codigo{prueba\_estres.py --movimientos 20 --modbus} con la planta real y medir la deriva de la marca (paso A de la sesión en la planta).}
+\codigo{prueba\_estres.py} somete al sistema a operación continua con órdenes impredecibles:
+\begin{enumerate}
+\item genera una pose aleatoria: base entre $-60^\circ$ y $+60^\circ$, carros entre 10 y 160~mm, frecuencia entre 1000 y 4000~Hz (en pasos de 500), dentro de los límites ya probados sin pérdida de pasos;
+\item manda la orden a la app por su API, espera a que el PLC termine el movimiento y registra si se aceptó, cuánto duró, la posición que informa el PLC al terminar, los errores del PLC y las lecturas sin conexión;
+\item en paralelo, un hilo (\codigo{LectorModbus}) lee los registros 40001--40015 por Modbus TCP cada 0,2~s y cuenta respuestas correctas, sin respuesta y con error, con su tiempo de respuesta;
+\item guarda la semilla aleatoria, para poder repetir exactamente la misma secuencia.
+\end{enumerate}
+Ensayada contra la app con el PLC simulado: 4 movimientos aceptados y 235 lecturas Modbus sin errores.
+\paragraph{Limitación.} Sin sensor de posición la prueba no detecta pasos perdidos: la posición registrada es la cuenta del PLC. El procedimiento de la sesión en la planta agrega una marca con cinta en una pose fija antes y después de la prueba, para medir a mano cuánto se corrió la garra.
+\pendiente{Correr \codigo{prueba\_estres.py --movimientos 20 --modbus 127.0.0.1:5020} con la planta real y medir la deriva de la marca (paso A de la sesión en la planta).}
 
 \subsection{Por qué no hay demostración en lazo cerrado avanzado}
 El entregable 70 pide la planta funcionando en lazo cerrado avanzado y transmitiendo por Modbus. La transmisión sí se puede demostrar (pasarela TCP). El lazo cerrado no, por las dos razones de los laboratorios 6 y 7: no hay medición de la posición real (la cuenta de pulsos no ve los pasos perdidos) y los dos carros comparten un tren de pulsos, lo que hace imposible el LQR de los tres ejes. Lo que se puede mostrar en la defensa es el gemelo siguiendo a la planta, la telemetría real en el dashboard, la API, Modbus y la simulación de lo que daría el lazo cerrado con un encoder.
 
+% =====================================================================================================
 \section{ETN-1000: API REST del ERP}
-\subsection{API de operación}
-La app del gemelo expone desde los laboratorios 6 y 7 la API de \emph{operación} en tiempo real: \codigo{GET /api/estado}, \codigo{GET /api/info}, \codigo{POST /api/orden/\{nombre\}} y \codigo{POST /api/mando}.
+\subsection{Dos API en la misma app}
+\begin{itemize}
+\item \textbf{API de operación} (laboratorios 6 y 7), en tiempo real: \codigo{GET /api/estado}, \codigo{GET /api/info}, \codigo{POST /api/orden/\{nombre\}} y \codigo{POST /api/mando}.
+\item \textbf{API de históricos} (tarea 62), \codigo{api\_erp.py}: lee la base PostgreSQL. Se implementó con la biblioteca estándar de Python y \codigo{psycopg}, en lugar de FastAPI, para no agregar dependencias a la PC del laboratorio.
+\end{itemize}
 
-\subsection{API de históricos (tarea 62)}
-\codigo{programas/gemelo-digital/app/api\_erp.py}, servida por la misma app, con JSON y acceso por token. Se implementó con la biblioteca estándar de Python y \codigo{psycopg}, en lugar de FastAPI, para no agregar dependencias a la PC del laboratorio:
+\subsection{Endpoints de la API de históricos}
 \begin{center}\small
 \begin{tabularx}{\linewidth}{>{\ttfamily\raggedright}p{6.4cm} >{\raggedright\arraybackslash}X}
 \toprule
 \textrm{\textbf{Endpoint}} & \textbf{Respuesta}\\
 \midrule
 POST /api/v1/token & \{usuario, clave\} $\to$ token para \codigo{Authorization: Bearer}\\
-GET /api/v1/telemetria/planta/\{id\} & serie de tiempo: \codigo{?tag=\&desde=\&hasta=\&cada=\&limite=}; \codigo{\&formato=csv} para descargar (no para el rol público)\\
+GET /api/v1/plantas & plantas registradas y si están en operación\\
+GET /api/v1/telemetria/planta/\{id\} & serie de tiempo; parámetros \codigo{tag} (variable), \codigo{desde}, \codigo{hasta}, \codigo{cada} (promedio cada N segundos), \codigo{limite}; \codigo{formato=csv} para descargar (no para el rol público)\\
 GET /api/v1/alertas/activas & alarmas cuyo último evento está activo\\
 GET /api/v1/alertas & historial de eventos de alarma\\
-GET /api/v1/ciclos, /api/v1/ordenes & ciclos de operación y órdenes con su resultado (órdenes: no para el rol público)\\
+GET /api/v1/ciclos & ciclos de operación\\
+GET /api/v1/ordenes & órdenes con su resultado (no para el rol público)\\
 GET /api/v1/kpi & indicadores del dashboard (eficiencia homeostática)\\
 GET /api/v1/sesiones & registro de ingresos (solo operador)\\
 POST /api/v1/planta/rearmar & vuelve a poner la planta en operación tras un disparo del trigger (solo operador)\\
 \bottomrule
 \end{tabularx}
 \end{center}
-Sin token o con un token inválido responde 401; con un rol sin permiso, 403; con parámetros mal formados (fecha, id), 400 con el motivo. Todas las consultas son parametrizadas.
+\ejemplo{\codigo{GET /api/v1/telemetria/planta/1?tag=ZI-102\&cada=60\&limite=500} devuelve hasta 500 puntos de la posición del carro X promediada por minuto, como \codigo{\{"ok": true, "datos": [...]\}}.}
+Sin token o con un token inválido la API responde 401; con un rol sin permiso, 403; con parámetros mal formados (una fecha o un id que no se puede leer), 400 con el motivo. Todas las consultas son parametrizadas y la API solo lee, salvo \codigo{rearmar}.
 
 \subsection{Auditoría de endpoints (tarea 65)}
-\codigo{prueba\_api\_concurrente.py}: 10 clientes simultáneos con 50 peticiones cada uno sobre seis rutas, por HTTPS con token (PLC simulado, base de prueba con 20\,000 muestras): \textbf{500 de 500 respuestas JSON válidas (100~\%)}, 228 peticiones/s, mediana de 25~ms por ruta y 110~ms para \codigo{/kpi} (salida en \codigo{salida\_api\_concurrente.txt}).
+\codigo{prueba\_api\_concurrente.py} lanza 10 clientes simultáneos (10 hilos), cada uno con 50 peticiones que rotan por seis rutas, por HTTPS con token. Para cada respuesta comprueba que el código sea 200, que el cuerpo sea JSON válido con \codigo{ok = true} y un campo \codigo{datos}, y mide la latencia.
+\begin{center}\small
+\begin{tabular}{l c c c}
+\toprule
+\textbf{Ruta} & \textbf{Éxito} & \textbf{Mediana} & \textbf{Percentil 95}\\
+\midrule
+\codigo{/alertas/activas} & 100~\% & 25,3~ms & 52,7~ms\\
+\codigo{/ciclos} & 100~\% & 25,6~ms & 56,0~ms\\
+\codigo{/kpi} & 100~\% & 109,6~ms & 161,2~ms\\
+\codigo{/ordenes} & 100~\% & 24,4~ms & 46,9~ms\\
+\codigo{/plantas} & 100~\% & 25,4~ms & 52,9~ms\\
+\codigo{/telemetria/planta/1} & 100~\% & 29,5~ms & 52,6~ms\\
+\bottomrule
+\end{tabular}
+\end{center}
+Resultado: \textbf{500 de 500 respuestas JSON válidas (100~\%)}, 228 peticiones por segundo (PLC simulado, base de prueba con 20\,000 muestras; salida en \codigo{salida\_api\_concurrente.txt}).
+\significa{La mediana dice cuánto tarda una petición típica; el percentil 95, cuánto tardan las más lentas. \codigo{/kpi} es la más lenta porque calcula la unión de los intervalos de alarma y cuenta las muestras de siete días. Aun así, 10 usuarios simultáneos reciben respuestas en menos de un quinto de segundo.}
 
 \subsection{Respaldos programados (tarea 63)}
-\codigo{documentos/database/scripts/respaldo.sh} (Linux, con cron) y \codigo{respaldo.bat} (Windows, con el Programador de tareas) hacen \codigo{pg\_dump -Fc}, verifican que el archivo se pueda leer con \codigo{pg\_restore -l} y conservan los últimos 30. Quedó \textbf{programado en la PC del laboratorio} todos los días a las 23:00, con los respaldos en \codigo{\textasciitilde/respaldos\_brazo4gdl/}. Prueba: el respaldo de la base \codigo{brazo4gdl} (544~kB) se restauró en una base nueva con las mismas cantidades de filas que la original (73\,010 muestras, 579 órdenes, 199 eventos de alarma, 29 ciclos); registro en \codigo{registro\_respaldo.txt}.
+\codigo{documentos/database/scripts/respaldo.sh} (Linux) y \codigo{respaldo.bat} (Windows) hacen tres cosas:
+\begin{enumerate}
+\item \codigo{pg\_dump -Fc}: copia toda la base a un archivo en formato propio comprimido de PostgreSQL;
+\item \codigo{pg\_restore -l}: lista el contenido de ese archivo; si se puede leer, el respaldo es válido;
+\item conservan los últimos 30 respaldos y borran los más viejos.
+\end{enumerate}
+Quedó \textbf{programado en la PC del laboratorio} todos los días a las 23:00, con los respaldos en \codigo{\textasciitilde/respaldos\_brazo4gdl/}:
 \begin{lstlisting}[language=bash]
 0 23 * * * R=".../Brazo-de-4-grados-de-libertad"; S="$R/documentos/database/scripts/respaldo.sh"; \
   BRAZO_RESPALDOS="$HOME/respaldos_brazo4gdl" sh "$S" >> "$HOME/respaldos_brazo4gdl/respaldo.log" 2>&1
 \end{lstlisting}
+\significa{Los cinco primeros campos de la línea de cron son minuto, hora, día del mes, mes y día de la semana: \codigo{0 23 * * *} es «a las 23:00 de todos los días». El resto ejecuta el script, le indica la carpeta de destino y guarda lo que imprime en un archivo de registro.}
+\paragraph{Prueba de restauración.} Un respaldo solo vale si se puede restaurar. El respaldo de la base \codigo{brazo4gdl} (544~kB) se restauró en una base nueva y tenía las mismas cantidades de filas que la original: 73\,010 muestras, 579 órdenes, 199 eventos de alarma y 29 ciclos (registro en \codigo{registro\_respaldo.txt}).
 
 \subsection{Middleware: Python en lugar de Node-RED}
 La guía sugiere Node-RED y acepta «scripts estructurados en Python» (guía 6, objetivo 1.2). Se eligió Python porque el S7-200 del brazo habla PPI, que Node-RED no trae de fábrica, y porque la misma app ya hace el watchdog, el control de acceso y la pasarela Modbus. El equivalente al flujo de Node-RED (leer, empaquetar en JSON, insertar en PostgreSQL) está en \codigo{programas/gemelo-digital/app/}: \codigo{brazo.py}, \codigo{gemelo\_brazo.py} y \codigo{telemetria.py}.
 
+% =====================================================================================================
+\section{Herramientas y programas utilizados}
+\script{modbus.py}{programas/gemelo-digital/app/}
+{Esclavo Modbus TCP (la pasarela) y maestro de prueba TCP y RTU.}
+{\codigo{crc16()} calcula el CRC con el algoritmo de la sección teórica. \codigo{responder()} tiene la lógica común a TCP y RTU: valida función, largo y cantidad, y devuelve los registros o una excepción. \codigo{ServidorModbus} abre un servidor TCP con un hilo por cliente; cada hilo lee la cabecera MBAP, separa la PDU, la responde y devuelve la misma transacción. Los registros se arman con el último estado leído por PPI. El maestro de prueba pide los registros N veces y cuenta los resultados.}
+{Python 3, biblioteca estándar: \codigo{socketserver} y \codigo{socket} (TCP), \codigo{struct} (empaquetar enteros de 16 y 32 bits), \codigo{threading}; para RTU, el puerto serie de \codigo{serie.py}.}
+{Pasarela: \codigo{python3 gemelo\_brazo.py --modbus}. Prueba: \codigo{python3 modbus.py cliente --tcp 127.0.0.1:5020 --repetir 1000}.}
+{El esclavo en el puerto 5020 y, en la prueba, el conteo de tramas (\codigo{salida\_modbus\_tcp.txt}).}
+
+\script{modbus\_esclavo\_rtu.awl}{programas/gemelo-digital/plc/}
+{Esclavo Modbus RTU directo en el S7-200, con el mismo mapa.}
+{\codigo{MBUS\_INIT} y \codigo{MBUS\_SLAVE} de la librería Modbus; una red copia el estado del programa a \codigo{VW2000} en cada ciclo; se habilita con M10.0.}
+{STEP 7-Micro/WIN con la librería «Modbus Protocol» (779 bytes de memoria de librería, desde \codigo{VB3000}).}
+{Importar en \codigo{brazo\_gemelo.mwp}, asignar la memoria de librería, compilar y descargar; forzar M10.0 = 1 (paso E de la sesión).}
+{El PLC responde Modbus RTU en el puerto 0 (sin PPI mientras está activo).}
+
+\script{prueba\_estres.py}{documentos/laboratorios/lab08\_modbus\_api\_y\_cierre/}
+{Prueba de estrés con setpoints aleatorios y lectura Modbus en paralelo (tarea 61).}
+{Usa el mismo cliente HTTP de la app del laboratorio 4 (\codigo{App}, de \codigo{prueba\_escalon.py}) para tomar el mando, hacer homing si hace falta y mandar cada pose; espera el fin del movimiento consultando \codigo{/api/estado}; el hilo \codigo{LectorModbus} arma tramas Modbus TCP a mano y cuenta respuestas. Ctrl+C manda «detener».}
+{Python 3, biblioteca estándar: \codigo{random} (con semilla), \codigo{threading}, \codigo{socket}, \codigo{struct}, \codigo{csv}, \codigo{urllib}.}
+{\codigo{python3 prueba\_estres.py --movimientos 20 --modbus 127.0.0.1:5020}, con la app abierta con \codigo{--modbus}.}
+{\codigo{salida\_estres\_<fecha>.txt} (resumen) y \codigo{.csv} (un movimiento por fila); con PLC simulado el nombre lleva \codigo{\_SIMULADO}.}
+
+\script{api\_erp.py}{programas/gemelo-digital/app/}
+{La API REST de históricos y los indicadores del dashboard.}
+{Recibe la ruta, los parámetros y el rol que ya validó \codigo{gemelo\_brazo.py}; valida fechas y números; ejecuta consultas parametrizadas sobre la base y devuelve JSON (o CSV para la telemetría). Comprueba el rol en las rutas restringidas.}
+{Python 3, \codigo{psycopg} (conector de PostgreSQL), módulos \codigo{json}, \codigo{csv}, \codigo{datetime}.}
+{La sirve la app en el mismo puerto: \codigo{https://<PC>:8443/api/v1/...}.}
+{Respuestas JSON \codigo{\{"ok": ..., "datos": ...\}} o un archivo CSV.}
+
+\script{prueba\_api\_concurrente.py}{documentos/laboratorios/lab08\_modbus\_api\_y\_cierre/}
+{Auditoría de endpoints con clientes concurrentes (tarea 65).}
+{Pide un token; lanza N hilos que hacen M peticiones cada uno rotando por seis rutas; para cada respuesta verifica código, JSON, \codigo{ok} y \codigo{datos}, y mide la latencia con \codigo{time.perf\_counter}; al final calcula éxito, mediana y percentil 95 por ruta.}
+{Python 3, biblioteca estándar: \codigo{threading}, \codigo{urllib.request}, \codigo{ssl}, \codigo{json}, \codigo{statistics}.}
+{\codigo{python3 prueba\_api\_concurrente.py --url https://IP:8443 --usuario U --inseguro --hilos 10 --peticiones 50}.}
+{La tabla de resultados (\codigo{salida\_api\_concurrente.txt}).}
+
+\script{respaldo.sh y respaldo.bat}{documentos/database/scripts/}
+{Respaldo diario de la base con verificación y rotación.}
+{\codigo{pg\_dump -Fc} al archivo \codigo{brazo4gdl\_<fecha>\_<hora>.dump}, \codigo{pg\_restore -l} para verificarlo y borrado de los que pasan de 30. La base, la carpeta y la cantidad se cambian con variables de entorno, sin editar el script.}
+{\codigo{sh} (Linux) o \codigo{cmd} (Windows), \codigo{pg\_dump} y \codigo{pg\_restore} de PostgreSQL, cron o el Programador de tareas.}
+{Manual: \codigo{./respaldo.sh}. Programado: la línea de cron de la sección de respaldos.}
+{Un \codigo{.dump} por día en \codigo{\textasciitilde/respaldos\_brazo4gdl/} y el registro \codigo{respaldo.log}.}
+
+% =====================================================================================================
 \section{Estado del cierre del proyecto}
 \begin{center}\small
 \begin{tabularx}{\linewidth}{>{\raggedright}p{5cm} >{\raggedright}p{1.8cm} >{\raggedright\arraybackslash}X}
@@ -182,37 +353,38 @@ Lazo cerrado y red Modbus física & \parcial & pasarela Modbus TCP lista; faltan
 \end{tabularx}
 \end{center}
 
+% =====================================================================================================
 \section{Mejoras propuestas para el brazo en el siguiente semestre}\label{sec:mejoras}
-Esta sección reúne las propuestas de los laboratorios 6 y 7 con las de mantenimiento, seguridad y software. Están ordenadas por el esfuerzo que requieren; cada una se puede hacer sola.
-\begin{center}\small
-\begin{longtable}{>{\raggedright}p{3.6cm} >{\raggedright}p{7.2cm} >{\raggedright\arraybackslash}p{3.6cm}}
-\toprule
-\textbf{Mejora} & \textbf{Qué permite} & \textbf{Requiere}\\
-\midrule
-\endhead
-\multicolumn{3}{l}{\textbf{Con el hardware actual}}\\
-Detección de pasos perdidos en el homing & medir por primera vez el error real de posición acumulado: el PLC guarda su cuenta al pisar el final y la compara con la esperada & cambio en \codigo{brazo\_gemelo}\\
-Perfiles de velocidad con rampa & reducir la pérdida de pasos al arrancar y frenar; medir la frecuencia máxima segura & cambio en \codigo{brazo\_gemelo}\\
-LQR de un eje en el PLC sobre la cuenta & ejecutar la ley de la guía 7 en el PLC con frenado exponencial; sintonía de $\rho$ desde la HMI & interrupción del laboratorio 6\\
-Recalibrar la geometría & subir la fidelidad del gemelo del 82,3~\% al 95~\% que pide la guía 5: volver a medir las cotas del carro Y y el paso real de los husillos (hoy SUPUESTO) & medición en la planta\\
-Probar el esclavo Modbus RTU & integrar el brazo directo al bus RS-485 del laboratorio & sesión en la planta\\
-\midrule
-\multicolumn{3}{l}{\textbf{Con hardware moderado}}\\
-Encoders en los ejes & lazo cerrado real del PI (lab 6) y del LQR por eje (lab 7); bitácora lazo abierto / cerrado medida & encoders y un módulo de entradas para la botonera, que libera las entradas de los contadores rápidos\\
-Drivers paso a paso de lazo cerrado & que el driver corrija solo los pasos perdidos y avise con una alarma al PLC & motores con encoder y drivers nuevos\\
-Sensor en la garra & saber si tomó la pieza; hoy la garra se cierra a ciegas & sensor inductivo u óptico y una entrada de ampliación\\
-Visión con cámara & medir la posición de la garra desde afuera (marcador en la garra y una cámara USB en la PC): una medición independiente para la fidelidad y una corrección lenta de la posición final & cámara y desarrollo en la app\\
-\midrule
-\multicolumn{3}{l}{\textbf{Con un cambio mayor}}\\
-Un tren de pulsos por eje & LQR de los tres ejes (la $K$ diagonal del laboratorio 7) y movimientos coordinados con velocidades distintas & módulo de posicionamiento, microcontrolador generador de pulsos o PLC nuevo\\
-Migrar a un PLC con Ethernet & más salidas de pulsos y contadores rápidos, Modbus TCP nativo sin la PC como pasarela & PLC nuevo (por ejemplo familia S7-1200) y reescribir \codigo{brazo\_gemelo}\\
-\bottomrule
-\end{longtable}
-\end{center}
+Esta sección reúne las propuestas de los laboratorios 6 y 7 con las de mantenimiento, seguridad y software, ordenadas por el esfuerzo que requieren. Cada una se puede hacer sola.
+
+\subsection{Con el hardware actual}
+\begin{description}
+\item[Detección de pasos perdidos en el homing.] Al volver a la referencia, el PLC sabe cuántos pulsos debería tardar en pisar el final de carrera: los que tiene contados. Si guarda su cuenta en el instante en que el final cambia de estado (interrupción por flanco), la diferencia entre lo esperado y lo contado es el \textbf{error real de posición acumulado}. Sería la primera medición real de cuántos pasos pierde la planta. \emph{Requiere}: un cambio en \codigo{brazo\_gemelo}.
+\item[Perfiles de velocidad con rampa.] Arrancar y frenar en rampa con los perfiles de varios segmentos del generador de pulsos reduce el par de aceleración, la causa más común de pérdida de pasos; con el punto anterior se mide la frecuencia máxima segura. \emph{Requiere}: un cambio en \codigo{brazo\_gemelo}.
+\item[LQR de un eje en el PLC sobre la cuenta.] Ejecutar la ley de la guía 7 en el PLC, con frenado exponencial y sintonía de $\rho$ desde la HMI. \emph{Requiere}: la interrupción del laboratorio 6.
+\item[Recalibrar la geometría.] Subir la fidelidad del gemelo del 82,3~\% al 95~\% que pide la guía 5: volver a medir las cotas del carro Y y el paso real de los husillos (hoy supuesto). \emph{Requiere}: medición en la planta.
+\item[Probar el esclavo Modbus RTU.] Integrar el brazo directo al bus RS-485 del laboratorio. \emph{Requiere}: la sesión en la planta.
+\end{description}
+
+\subsection{Con hardware moderado}
+\begin{description}
+\item[Encoders en los ejes.] Lazo cerrado real del PI (laboratorio 6) y del LQR por eje (laboratorio 7); bitácora lazo abierto / cerrado medida. La CPU 224 lee 2 encoders en cuadratura hasta 20~kHz; con 1000 pulsos por vuelta y husillo de 5~mm la resolución es 0,00125~mm. \emph{Requiere}: encoders y un módulo de entradas para la botonera, que libera las entradas de los contadores rápidos.
+\item[Drivers paso a paso de lazo cerrado.] El driver corrige solo los pasos perdidos y avisa con una alarma al PLC. \emph{Requiere}: motores con encoder y drivers nuevos.
+\item[Sensor en la garra.] Saber si tomó la pieza; hoy la garra se cierra a ciegas. \emph{Requiere}: sensor inductivo u óptico y una entrada de ampliación.
+\item[Visión con cámara.] Medir la posición de la garra desde afuera (marcador en la garra y una cámara USB en la PC): una medición independiente para la fidelidad y una corrección lenta de la posición final. \emph{Requiere}: cámara y desarrollo en la app.
+\end{description}
+
+\subsection{Con un cambio mayor}
+\begin{description}
+\item[Un tren de pulsos por eje.] LQR de los tres ejes (la $K$ diagonal del laboratorio 7) y movimientos coordinados con velocidades distintas. \emph{Requiere}: un módulo de posicionamiento, un microcontrolador generador de pulsos o un PLC nuevo.
+\item[Migrar a un PLC con Ethernet.] Más salidas de pulsos y contadores rápidos, y Modbus TCP nativo sin la PC como pasarela. \emph{Requiere}: un PLC nuevo (por ejemplo de la familia S7-1200) y reescribir \codigo{brazo\_gemelo}.
+\end{description}
+
 \paragraph{Mantenimiento y seguridad.} Además: lubricar y revisar los husillos y guías (la pérdida de pasos suele empezar por fricción); verificar en el plano eléctrico v2.0 y en el tablero que la seta de emergencia corte la potencia de los drivers por hardware y no solo como entrada del PLC; y actualizar los planos con cada cambio de cableado (por ejemplo, la salida Q1.0 que usa la rutina del PI y los módulos de ampliación).
 
-\paragraph{Orden sugerido.} Para el siguiente semestre, el orden que más rinde es: (1) detección de pasos perdidos y rampas, porque dan datos reales sin comprar nada; (2) recalibrar la geometría, para aprobar el gemelo; (3) encoders en los carros, que destraban el control de las guías 6 y 7; (4) el tren de pulsos por eje o el cambio de PLC, si el laboratorio decide invertir.
+\paragraph{Orden sugerido.} (1) Detección de pasos perdidos y rampas, porque dan datos reales sin comprar nada; (2) recalibrar la geometría, para aprobar el gemelo; (3) encoders en los carros, que destraban el control de las guías 6 y 7; (4) el tren de pulsos por eje o el cambio de PLC, si el laboratorio decide invertir.
 
+% =====================================================================================================
 \section{Evaluación frente a la guía 8}
 \begin{center}\small
 \begin{tabularx}{\linewidth}{c >{\raggedright}p{1.7cm} >{\raggedright}p{4.2cm} >{\raggedright}X c}
@@ -235,7 +407,7 @@ Migrar a un PLC con Ethernet & más salidas de pulsos y contadores rápidos, Mod
 \bottomrule
 \end{tabularx}
 \end{center}
-\noindent N/R: no realizable con la planta actual o fuera del alcance de la escuadra, justificado en este informe.
+\noindent N/R: no realizable con la planta actual o fuera del alcance de la escuadra, justificado en este informe. Resumen: 8 cumplidas, 3 parciales y 2 no realizables.
 
 \section{Entregables (Definition of Done)}
 \begin{dod}
@@ -248,23 +420,35 @@ Demostración física en lazo cerrado con Modbus & \falta & requiere sensor de p
 \subsection{Equipo de control (ETN-902 / ETN-1034)}
 \begin{enumerate}
 \item El brazo quedó integrable a la red Modbus del laboratorio sin perder la comunicación PPI ni el watchdog, gracias a la pasarela TCP de su PC; el esclavo RTU directo está escrito y tiene un procedimiento de prueba seguro.
-\item El mapa de registros sigue la idea de la guía (PV y MV) adaptada al brazo: tres posiciones de 32 bits, dos frecuencias y el estado.
-\item La demostración en lazo cerrado no es posible con el hardware actual; las mejoras propuestas dan un camino ordenado para lograrla.
+\item El mapa de registros sigue la idea de la guía (PV y MV) adaptada al brazo: tres posiciones de 32 bits, dos frecuencias y el estado; es de solo lectura por seguridad.
+\item La pasarela respondió 1000 de 1000 lecturas sin errores; faltan las estadísticas del bus RS-485 real y la prueba de estrés con la planta.
+\item La demostración en lazo cerrado avanzado no es realizable sin sensor de posición; el camino para hacerla posible está en la sección~\ref{sec:mejoras}.
 \end{enumerate}
 \subsection{Equipo de cómputo (ETN-1000)}
 \begin{enumerate}
-\item La API de históricos cumple los endpoints de la guía, con token, roles y consultas parametrizadas, y respondió 500 de 500 peticiones concurrentes.
-\item Los respaldos quedaron programados y se comprobó que se pueden restaurar.
+\item La API de históricos expone la base con token, roles y consultas parametrizadas; respondió 500 de 500 peticiones concurrentes con JSON válido.
+\item Los respaldos están programados en la PC del laboratorio y su restauración se comprobó fila por fila.
+\item El repositorio quedó con la misma estructura que la página y con todo el ciclo de vida del proyecto documentado.
 \end{enumerate}
 
 \appendix
-\section{Código fuente}\label{anx:codigo8}
-Código sin cambios del repositorio (rutas relativas a \codigo{documentos/laboratorios/lab08\_modbus\_api\_y\_cierre/}).
-\subsection{Prueba de estrés: \codigo{prueba\_estres.py}}
-\lstinputlisting[style=py]{../../../../laboratorios/lab08_modbus_api_y_cierre/prueba_estres.py}
-\subsection{Auditoría de la API: \codigo{prueba\_api\_concurrente.py}}
-\lstinputlisting[style=py]{../../../../laboratorios/lab08_modbus_api_y_cierre/prueba_api_concurrente.py}
-\subsection{Respaldo: \codigo{respaldo.sh}}
-\lstinputlisting[style=salida]{../../../../database/scripts/respaldo.sh}
+\section{Dónde está cada archivo}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\ttfamily\raggedright}p{6.6cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textrm{\textbf{Archivo}} & \textbf{Contenido}\\
+\midrule
+programas/gemelo-digital/app/modbus.py & pasarela y maestro de prueba\\
+programas/gemelo-digital/plc/modbus\_esclavo\_rtu.awl & esclavo RTU para el S7-200\\
+documentos/laboratorios/lab08\_.../mapa\_registros\_modbus.md & mapa de registros\\
+documentos/laboratorios/lab08\_.../prueba\_estres.py & prueba de estrés\\
+documentos/laboratorios/lab08\_.../prueba\_api\_concurrente.py & auditoría de la API\\
+documentos/laboratorios/lab08\_.../salida\_*.txt & resultados\\
+programas/gemelo-digital/app/api\_erp.py & API de históricos\\
+documentos/database/scripts/respaldo.sh, respaldo.bat, registro\_respaldo.txt & respaldos\\
+documentos/laboratorios/SESION\_PLANTA\_FASE3.pdf & procedimiento de la sesión en la planta\\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 \end{document}

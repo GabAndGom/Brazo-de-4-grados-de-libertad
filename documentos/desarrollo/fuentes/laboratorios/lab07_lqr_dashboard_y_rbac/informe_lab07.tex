@@ -1,4 +1,4 @@
-% Informe del laboratorio 7: control LQR, dashboard web y control de acceso por roles (RBAC)
+% Informe del laboratorio 7: control LQR, dashboard analítico y control de acceso por roles
 % Compilar desde esta carpeta: pdflatex informe_lab07.tex (dos veces), o python3 desarrollo/compilar_documentos.py lab07
 \documentclass[a4paper,11pt]{article}
 \input{../informe_comun}
@@ -9,8 +9,11 @@
 \tableofcontents
 \newpage
 
+% =====================================================================================================
 \section{Introducción}
-El laboratorio 7 pide pasar del control clásico al control por realimentación de estados: calcular una ganancia óptima $K$ con el regulador cuadrático lineal (LQR) y ejecutar $u(k) = -K\mathbf{x}(k) + K_r r(k)$ en el PLC. Del lado de cómputo pide el dashboard analítico del ERP y la seguridad por roles. Este informe explica con detalle por qué el LQR de los tres ejes no existe para el brazo tal como está, qué parte sí se puede plantear eje por eje, qué hardware lo haría posible y qué se puede implementar el siguiente semestre con lo que ya se tiene.
+El laboratorio 7 pide dar el paso del control clásico (un PI que mira un solo error) al \textbf{control por realimentación de estados}: una ley que mira todas las variables internas del sistema a la vez y que se calcula de forma óptima con el regulador cuadrático lineal (LQR). Del lado de cómputo pide dos piezas del ERP: el dashboard analítico sobre la base de datos y la seguridad por roles, que impide que un usuario sin permiso mande el brazo.
+
+Este informe explica con detalle, y con las fórmulas deducidas paso a paso, por qué el LQR de los tres ejes \textbf{no existe} para el brazo tal como está, qué parte sí se puede plantear eje por eje, qué hardware lo haría posible y qué se puede implementar el siguiente semestre. Cada fórmula se acompaña de su interpretación (recuadros azules «Qué significa») y de un cálculo con números (recuadros verdes). Cada programa se describe en una ficha: qué hace, cómo lo hace y con qué herramientas.
 
 \section{Objetivos}
 \begin{itemize}
@@ -19,59 +22,134 @@ El laboratorio 7 pide pasar del control clásico al control por realimentación 
 \item \textbf{ETN-1000}: programar el dashboard web conectado a PostgreSQL y el control de acceso por roles (RBAC) que bloquee los comandos críticos a los usuarios sin permiso.
 \end{itemize}
 
-\section{Punto de partida y plan del laboratorio}
-Los laboratorios 4 y 5 dejaron el modelo de estado del brazo y su análisis estructural: cada eje es un integrador, $A = 0$, la matriz $B$ depende de qué relé (K1, K2) lleva el tren de pulsos compartido, y la matriz de controlabilidad tiene rango 2 en cualquier modo fijo de los relés. El laboratorio 6 agregó que la cuenta de pulsos no es una medición del estado. Con eso, el plan fue:
+% =====================================================================================================
+\section{Cómo leer este informe: términos y símbolos}
+\subsection{Términos}
+\begin{glosario}
+Estado & Conjunto mínimo de variables que resume todo lo que el sistema «recuerda». En el brazo: el ángulo de la base y la posición de los dos carros.\\
+Realimentación de estados & Ley de control que calcula la acción a partir de \emph{todo} el estado medido, no solo de un error.\\
+LQR & Regulador cuadrático lineal: método que calcula la ganancia de realimentación que minimiza un costo que pesa el error y el esfuerzo.\\
+Controlable & Un sistema es controlable si con la entrada se lo puede llevar desde cualquier estado a cualquier otro.\\
+Estabilizable & Más débil que controlable: lo que la entrada no puede mover tiene que apagarse solo.\\
+Observable & Se puede deducir el estado completo a partir de las mediciones disponibles.\\
+Autovalor (polo) & Número que describe un modo del sistema; en tiempo discreto, si su módulo es menor que 1 el modo se apaga.\\
+Rango de una matriz & Cantidad de columnas (o filas) linealmente independientes: cuántas direcciones distintas genera.\\
+Ecuación de Riccati & Ecuación matricial cuya solución $P$ da la ganancia óptima del LQR.\\
+Precompensación & Ganancia $K_r$ que multiplica la referencia para que el sistema la siga sin error.\\
+Tren de pulsos compartido & La salida Q0.1 del PLC alimenta a los dos carros; los relés K1 y K2 solo la conectan o la cortan.\\
+RBAC & Control de acceso basado en roles: los permisos se asignan a roles y cada usuario tiene un rol.\\
+Hash & Resumen de una contraseña que no se puede invertir: se guarda el hash, nunca la contraseña.\\
+Sal & Valor aleatorio que se mezcla con la contraseña antes del hash, para que dos contraseñas iguales den hashes distintos.\\
+PBKDF2 & Función que aplica el hash muchas veces (aquí 200\,000) para que probar contraseñas por fuerza bruta sea lento.\\
+Token & Valor aleatorio largo que el servidor entrega al ingresar; las peticiones siguientes lo presentan en lugar de la contraseña.\\
+Cookie HttpOnly / SameSite & Opciones de la cookie de sesión: HttpOnly impide que un script de la página la lea; SameSite=Strict impide que otra página la use.\\
+Bearer & Forma de enviar el token en la cabecera HTTP \codigo{Authorization: Bearer <token>}.\\
+401, 403, 200 & Códigos HTTP: 401 sin sesión válida; 403 sesión válida pero sin permiso; 200 petición correcta.\\
+Dashboard & Panel web con indicadores, gráficos y tablas de la operación.\\
+KPI & Indicador clave de desempeño.\\
+\end{glosario}
+
+\subsection{Símbolos}
+\begin{simbolos}
+$\mathbf{x}(k)$ & vector de estado $(\theta, s_X, s_Y)$ en la muestra $k$ & rad o °, mm\\
+$\mathbf{u}(k)$ & vector de entradas $(f_0, f_1)$: frecuencia del tren de la base y del tren compartido & Hz\\
+$G$, $H$ & matrices del modelo discreto $\mathbf{x}(k+1) = G\mathbf{x}(k) + H\mathbf{u}(k)$ & --\\
+$\kappa_1, \kappa_2$ & estado de los relés K1 y K2 (1 cerrado, 0 abierto) & --\\
+$b_\theta$, $b_{XY}$ & avance por pulso de la base y de los carros & rad/pulso, mm/pulso\\
+$T_s$ & periodo de muestreo (25~ms) & s\\
+$h$ & $h = bT_s$, avance por Hz en un periodo (modelo de un eje) & mm/Hz o °/Hz\\
+$Q$, $R$ & matrices de ponderación del error de estado y del esfuerzo & --\\
+$J$ & costo que minimiza el LQR & --\\
+$P$ & solución de la ecuación de Riccati & --\\
+$K$ & ganancia de realimentación & Hz/mm, Hz/° o Hz/rad\\
+$K_r$ & ganancia de precompensación de la referencia & igual que $K$\\
+$\rho$ & parámetro de sintonía de un eje: $R = 1/\rho^2$ & Hz/mm\\
+$r$ & referencia (posición deseada) & mm o °\\
+$\lambda$ & autovalor & --\\
+$\eta_H$ & eficiencia homeostática (KPI) & --\\
+\end{simbolos}
+
+% =====================================================================================================
+\section{Punto de partida}
+Los laboratorios 4 y 5 dejaron el modelo de estado del brazo y su análisis estructural:
+\begin{itemize}
+\item cada eje es un integrador: la posición es la suma de los pulsos recibidos;
+\item la matriz $A$ del modelo continuo es cero y la matriz $B$ depende de qué relé (K1, K2) lleva el tren compartido;
+\item la matriz de controlabilidad tiene rango 2 en cualquier modo fijo de los relés, y rango 3 solo conmutando.
+\end{itemize}
+El laboratorio 6 agregó que la cuenta de pulsos no es una medición del estado: la diferencia entre la posición real y la cuenta es la suma de los pasos perdidos, y nada en el sistema la ve. Con eso, el plan del laboratorio 7 fue:
 \begin{enumerate}
-\item Responder con números, no solo con el rango, si existe un LQR de los tres ejes con el hardware actual.
-\item Calcular lo que sí existe: el LQR de un eje con su precompensación $K_r$, y el de tres ejes con el hardware propuesto.
-\item Mostrar en simulación qué hace ese LQR con la medición disponible hoy (la cuenta) y con un encoder.
-\item Del lado de cómputo: dashboard sobre la base real, roles con los nombres de la guía y certificado de seguridad automatizado.
+\item responder con números, no solo con el rango, si existe un LQR de los tres ejes con el hardware actual;
+\item calcular lo que sí existe: el LQR de un eje con su precompensación $K_r$, y el de tres ejes con el hardware propuesto;
+\item mostrar en simulación qué hace ese LQR con la medición disponible hoy (la cuenta) y con un encoder;
+\item del lado de cómputo: dashboard sobre la base real, roles con los nombres de la guía y certificado de seguridad automatizado.
 \end{enumerate}
 
-\section{Alcance, seguridad y limitaciones}
-\begin{itemize}
-\item Todos los resultados del LQR son de \textbf{simulación} con el modelo identificado: el brazo no tiene sensor de posición para medir $\mathbf{x}(k)$.
-\item La constante de los carros, 200 pulsos/mm, sale de un paso de husillo de 5~mm \textbf{supuesto}; la de la base, 190,3 pulsos/°, está medida con transportador.
-\item Las pruebas de seguridad se hacen con la app en modo PLC simulado, para que ninguna orden de prueba pueda mover el brazo.
-\end{itemize}
+\paragraph{Alcance y limitaciones.} Todos los resultados del LQR son de \textbf{simulación} con el modelo identificado: el brazo no tiene sensor de posición para medir $\mathbf{x}(k)$. La constante de los carros, 200 pulsos/mm, sale de un paso de husillo de 5~mm \textbf{supuesto}; la de la base, 190,3 pulsos/°, está medida con transportador. Las pruebas de seguridad se hicieron con la app en modo PLC simulado, para que ninguna orden de prueba pudiera mover el brazo.
 
+% =====================================================================================================
 \section{Marco teórico}
-\subsection{Realimentación de estados y LQR discreto}
-Para un sistema $\mathbf{x}(k+1) = G\mathbf{x}(k) + H\mathbf{u}(k)$, el LQR busca la ley $\mathbf{u}(k) = -K\mathbf{x}(k)$ que minimiza
+\subsection{El modelo de estado discreto del brazo}
+Cada eje cumple, en tiempo discreto con retención de orden cero (laboratorio 6), $x(k+1) = x(k) + b\,T_s\,u(k)$. Juntando los tres ejes en un vector, con el estado $\mathbf{x} = (\theta, s_X, s_Y)$ y las dos entradas $\mathbf{u} = (f_0, f_1)$:
 \[
-J = \sum_{k=0}^{\infty} \left(\mathbf{x}^T(k)\,Q\,\mathbf{x}(k) + \mathbf{u}^T(k)\,R\,\mathbf{u}(k)\right),
+\underbrace{\begin{pmatrix}\theta\\ s_X\\ s_Y\end{pmatrix}_{k+1}}_{\mathbf{x}(k+1)}
+=
+\underbrace{\begin{pmatrix}1&0&0\\0&1&0\\0&0&1\end{pmatrix}}_{G = I_3}
+\begin{pmatrix}\theta\\ s_X\\ s_Y\end{pmatrix}_{k}
++
+\underbrace{T_s\begin{pmatrix} b_\theta & 0\\ 0 & \kappa_1 b_{XY}\\ 0 & \kappa_2 b_{XY}\end{pmatrix}}_{H(\kappa_1,\kappa_2)}
+\begin{pmatrix} f_0\\ f_1\end{pmatrix}_{k}
 \]
-donde $Q \succeq 0$ pesa el error de estado y $R \succ 0$ pesa el esfuerzo del actuador. La solución es
+con $b_\theta = 1/(190{,}3\cdot180/\pi) = 9{,}17\cdot10^{-5}$~rad/pulso y $b_{XY} = 0{,}005$~mm/pulso.
+\significa{$G = I$ porque sin pulsos nada se mueve: cada posición se queda igual de una muestra a la siguiente. Toda la dinámica está en $H$. La primera columna de $H$ dice que $f_0$ solo mueve la base. La segunda dice que $f_1$ mueve al carro X si $\kappa_1 = 1$ y al carro Y si $\kappa_2 = 1$, \textbf{con el mismo valor}: hay tres estados y solo dos entradas.}
+
+\subsection{Realimentación de estados y LQR}
+La ley de realimentación de estados es $\mathbf{u}(k) = -K\,\mathbf{x}(k)$: cada entrada es una combinación de todos los estados. El LQR elige la matriz $K$ que minimiza el costo
 \[
-K = (R + H^TPH)^{-1}H^TPG,
+J = \sum_{k=0}^{\infty}\Big(\mathbf{x}^T(k)\,Q\,\mathbf{x}(k) + \mathbf{u}^T(k)\,R\,\mathbf{u}(k)\Big).
 \]
-con $P$ la solución de la ecuación algebraica de Riccati discreta
+\significa{$\mathbf{x}^TQ\mathbf{x}$ es una medida del error de estado acumulado y $\mathbf{u}^TR\mathbf{u}$ del esfuerzo del actuador. $Q$ y $R$ son las «tarifas»: si el error es caro ($Q$ grande) el LQR da un lazo rápido que gasta mucho; si el esfuerzo es caro ($R$ grande) da un lazo suave. El LQR encuentra el mejor compromiso entre ambos.}
+
+\paragraph{De dónde sale la fórmula de $K$.} Se supone que el costo óptimo desde un estado $\mathbf{x}$ es una forma cuadrática, $J^*(\mathbf{x}) = \mathbf{x}^TP\mathbf{x}$. En una muestra se paga el costo de esa muestra más el costo óptimo desde el estado siguiente:
+\[
+J^*(\mathbf{x}) = \min_{\mathbf{u}}\Big[\mathbf{x}^TQ\mathbf{x} + \mathbf{u}^TR\mathbf{u} + (G\mathbf{x} + H\mathbf{u})^TP\,(G\mathbf{x} + H\mathbf{u})\Big].
+\]
+Derivando respecto de $\mathbf{u}$ e igualando a cero:
+\[
+2R\mathbf{u} + 2H^TP\,(G\mathbf{x} + H\mathbf{u}) = 0
+\;\Longrightarrow\;
+(R + H^TPH)\,\mathbf{u} = -H^TPG\,\mathbf{x}
+\;\Longrightarrow\;
+\mathbf{u} = -\underbrace{(R + H^TPH)^{-1}H^TPG}_{K}\,\mathbf{x}.
+\]
+Sustituyendo esa $\mathbf{u}$ y exigiendo que el resultado sea $\mathbf{x}^TP\mathbf{x}$ para todo $\mathbf{x}$ se obtiene la \textbf{ecuación algebraica de Riccati discreta}:
 \[
 P = G^TPG - G^TPH\,(R + H^TPH)^{-1}H^TPG + Q.
 \]
-Existe una solución estabilizante si el par $(G, H)$ es \textbf{estabilizable}: todo modo que no se pueda mover con $\mathbf{u}$ debe ser estable por sí solo ($|\lambda| < 1$). Además, la ley necesita $\mathbf{x}(k)$ \textbf{medido} o estimado con un observador, lo que exige que el sistema sea observable con los sensores disponibles.
+\paragraph{Cuándo existe una solución útil.} La ecuación de Riccati tiene una solución que estabiliza el lazo si el par $(G, H)$ es \textbf{estabilizable}: todo modo que la entrada no pueda mover debe ser estable por sí solo ($|\lambda| < 1$). Además, la ley necesita $\mathbf{x}(k)$ \textbf{medido} o estimado con un observador, lo que exige que el sistema sea observable con los sensores disponibles.
+
+\subsection{Controlabilidad y rango}
+La matriz de controlabilidad de un sistema de orden 3 es $\mathcal{C} = [H\ \ GH\ \ G^2H]$. Sus columnas son las direcciones en las que la entrada puede empujar al estado en tres muestras. Si su rango es 3, la entrada llega a todas las direcciones (controlable); si es menor, hay direcciones a las que nunca llega.
 
 \subsection{Precompensación de la referencia}
-Para seguir una referencia $r$ se usa $u(k) = -Kx(k) + K_r r(k)$. En régimen permanente $x(k+1) = x(k) = x_{ss}$; para un eje integrador, $x(k+1) = x(k) + bT_s u(k)$:
+Para seguir una referencia $r$ en lugar de llevar el estado a cero se usa $u(k) = -Kx(k) + K_r\,r(k)$. Para un eje integrador, $x(k+1) = x(k) + h\,u(k)$, en régimen permanente el estado ya no cambia, $x(k+1) = x(k) = x_{ss}$:
 \[
-x_{ss} = x_{ss} + bT_s\,(-Kx_{ss} + K_r r) \;\Rightarrow\; Kx_{ss} = K_r r \;\Rightarrow\; x_{ss} = r \iff K_r = K.
+x_{ss} = x_{ss} + h\,(-Kx_{ss} + K_r r)
+\;\Longrightarrow\;
+0 = -Kx_{ss} + K_r r
+\;\Longrightarrow\;
+x_{ss} = \frac{K_r}{K}\,r .
 \]
-Es decir, como la planta ya tiene un integrador, basta $K_r = K$ para seguir la referencia sin error.
+Para que $x_{ss} = r$ hace falta $\boxed{K_r = K}$.
+\significa{Como la planta ya tiene un integrador, no hace falta agregar otro al controlador: basta multiplicar la referencia por la misma ganancia del estado. La ley queda $u = K\,(r - x)$, un proporcional sobre el error, pero con $K$ calculada de forma óptima.}
 
 \subsection{Seguridad por roles y tokens}
-El control de acceso por roles (RBAC) asigna permisos a roles y no a personas: cada usuario tiene un rol y cada operación exige un rol mínimo. Un token de sesión es un valor aleatorio largo que el servidor entrega tras validar la contraseña; las peticiones siguientes lo presentan y el servidor verifica en cada una que exista, no haya vencido y que su rol tenga el permiso. Lo importante es que la verificación ocurra en el \textbf{servidor}: ocultar un botón en la pantalla no impide que alguien envíe la petición a mano.
+El control de acceso por roles (RBAC) asigna permisos a roles y no a personas: cada usuario tiene un rol y cada operación exige un rol mínimo. Un token de sesión es un valor aleatorio largo que el servidor entrega tras validar la contraseña; las peticiones siguientes lo presentan y el servidor verifica en cada una que exista, que no haya vencido y que su rol tenga el permiso. Lo importante es que la verificación ocurra en el \textbf{servidor}: ocultar un botón en la pantalla no impide que alguien envíe la petición a mano.
 
+% =====================================================================================================
 \section{ETN-902 / ETN-1034: control LQR}
-\subsection{Modelo discreto por modo de los relés}
-Con retención de orden cero y $T_s = 25$~ms (laboratorio 5), con $\mathbf{x} = (\theta, s_X, s_Y)$ y $\mathbf{u} = (f_0, f_1)$:
-\[
-G = I_3, \qquad H(\kappa_1, \kappa_2) = T_s\begin{pmatrix} b_\theta & 0\\ 0 & \kappa_1 b_{XY}\\ 0 & \kappa_2 b_{XY}\end{pmatrix},
-\qquad b_\theta = 9{,}17\cdot10^{-5}~\tfrac{\text{rad}}{\text{pulso}},\; b_{XY} = 0{,}005~\tfrac{\text{mm}}{\text{pulso}},
-\]
-donde $\kappa_1, \kappa_2 \in \{0, 1\}$ son los relés K1 y K2. Hay dos entradas para tres estados.
-
 \subsection{Por qué no existe un LQR de los tres ejes}\label{sec:porque}
-\paragraph{1. La razón física: un solo tren de pulsos para dos carros.} La CPU 224 tiene solo dos generadores de pulsos por hardware (Q0.0 y Q0.1). Q0.0 mueve la base. Q0.1 es \textbf{uno solo} para los dos carros: los relés K1 y K2 eligen a qué driver llega, pero no pueden darle a cada carro una frecuencia distinta.
+\paragraph{Razón 1, física: un solo tren de pulsos para dos carros.} La CPU 224 tiene solo dos generadores de pulsos por hardware, Q0.0 y Q0.1. Q0.0 mueve la base. Q0.1 es \textbf{uno solo} para los dos carros: los relés K1 y K2 eligen a qué driver llega, pero no pueden darle a cada carro una frecuencia distinta.
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[node distance=5mm and 12mm, every node/.style={font=\scriptsize}]
@@ -89,20 +167,54 @@ donde $\kappa_1, \kappa_2 \in \{0, 1\}$ son los relés K1 y K2. Hay dos entradas
 \end{tikzpicture}
 \caption{Cómo llegan los pulsos a cada eje. Los dos carros comparten el mismo tren $f_1$; los relés solo lo conectan o lo cortan.}
 \end{figure}
-Si se quiere que X avance a 2~kHz y Y a 4~kHz al mismo tiempo, no hay forma: los dos reciben $f_1$. Por eso el programa los mueve juntos el tramo común y luego abre el relé del que llegó primero. Un LQR, en cambio, calcula en cada periodo una frecuencia propia para cada eje.
+Si se quiere que X avance a 2~kHz y Y a 4~kHz al mismo tiempo, no hay forma: los dos reciben $f_1$. Por eso el programa del PLC los mueve juntos el tramo común y luego abre el relé del que llegó primero. Un LQR, en cambio, calcula en cada periodo una frecuencia propia para cada eje.
 
-\paragraph{2. La razón matemática: un modo no controlable.} Con K1 y K2 cerrados, las columnas de $H$ son $T_s(b_\theta, 0, 0)^T$ y $T_s(0, b_{XY}, b_{XY})^T$. La matriz de controlabilidad $[H\;GH\;G^2H] = [H\;H\;H]$ tiene rango 2: el vector $(0, 1, -1)$, es decir la diferencia $s_X - s_Y$, no está en el espacio que alcanza la entrada. Y como $G = I$, ese modo tiene autovalor $\lambda = 1$: no es estable por sí solo. El par $(G, H)$ \textbf{no es estabilizable}, así que no existe un LQR que estabilice los tres ejes.
+\paragraph{Razón 2, matemática: un modo no controlable que no se apaga solo.} Con K1 y K2 cerrados ($\kappa_1 = \kappa_2 = 1$), las columnas de $H$ son
+\[
+\mathbf{h}_1 = T_s\,(b_\theta,\ 0,\ 0)^T, \qquad \mathbf{h}_2 = T_s\,(0,\ b_{XY},\ b_{XY})^T .
+\]
+Como $G = I$, $GH = G^2H = H$, y la matriz de controlabilidad es $[H\ H\ H]$: tiene solo dos columnas distintas, así que su \textbf{rango es 2 de 3}. Hay una dirección a la que la entrada no llega. Para encontrarla se mira la diferencia entre los carros, $w = s_X - s_Y$:
+\[
+w(k+1) = s_X(k+1) - s_Y(k+1) = \big[s_X(k) + T_sb_{XY}f_1(k)\big] - \big[s_Y(k) + T_sb_{XY}f_1(k)\big] = w(k).
+\]
+\significa{La frecuencia $f_1$ se cancela: haga lo que haga el controlador, la diferencia entre los dos carros se queda exactamente igual. Es un modo del sistema que la entrada no puede tocar, y su autovalor es $\lambda = 1$ (ni crece ni decae). Como no es estable por sí solo ($|\lambda| = 1$, no menor que 1), el par $(G, H)$ \textbf{no es estabilizable} y no existe un LQR que estabilice los tres ejes.}
+Con un solo relé cerrado el problema es el mismo con otro modo: el carro cuyo relé está abierto no recibe pulsos y su posición tampoco se puede mover.
 
-\paragraph{3. La comprobación numérica.} \codigo{lqr\_brazo.py} resuelve igual la ecuación de Riccati con $Q = \operatorname{diag}(1/(1°)^2, 1/\text{mm}^2, 1/\text{mm}^2)$ y $R = 1/(2500~\text{Hz})^2$: devuelve una $K$, pero los polos de lazo cerrado son $0{,}72$, $0{,}65$ y $\mathbf{1{,}00}$. El polo en $z = 1$ es exactamente el modo $s_X - s_Y$: ninguna $K$ lo mueve.
+\paragraph{Razón 3, la comprobación numérica.} \codigo{lqr\_brazo.py} resuelve igual la ecuación de Riccati con
+\[
+Q = \operatorname{diag}\!\Big(\frac{1}{(1^\circ)^2},\ \frac{1}{\text{mm}^2},\ \frac{1}{\text{mm}^2}\Big), \qquad R = \operatorname{diag}\!\Big(\frac{1}{(2500~\text{Hz})^2},\ \frac{1}{(2500~\text{Hz})^2}\Big).
+\]
+\significa{Esta $Q$ dice que un error de 1° en la base «cuesta» lo mismo que 1~mm en un carro; esta $R$ dice que una frecuencia de 2500~Hz es un esfuerzo «aceptable» de referencia. Son ponderaciones de diseño, no medidas.}
+El algoritmo devuelve una $K$, pero los autovalores del lazo cerrado $G - HK$ son $0{,}72$, $0{,}65$ y $\mathbf{1{,}00}$. El autovalor en 1 es exactamente el modo $s_X - s_Y$: ninguna $K$ lo mueve.
 
-\paragraph{4. Aunque existiera, no habría $\mathbf{x}(k)$.} La ley $u = -K\mathbf{x}$ necesita medir el estado. Como se demostró en el laboratorio 6, la cuenta de pulsos es la integral de la propia entrada: un LQR realimentado con ella no ve los pasos perdidos y se comporta como un lazo abierto con otro perfil de velocidad (sección~\ref{sec:cuenta}).
+\paragraph{Razón 4: aunque existiera, no habría $\mathbf{x}(k)$.} La ley $u = -K\mathbf{x}$ necesita medir el estado. Como se demostró en el laboratorio 6, la cuenta de pulsos es la integral de la propia entrada: un LQR realimentado con ella no ve los pasos perdidos y se comporta como un lazo abierto con otro perfil de velocidad (sección~\ref{sec:cuenta}).
 
 \subsection{Lo que sí existe: el LQR de un eje}
-Para un solo eje (la base, o un carro con su relé cerrado y el otro abierto) el modelo es escalar, $x(k+1) = x(k) + h\,u(k)$ con $h = bT_s$, y la ecuación de Riccati tiene solución cerrada. Con $Q = 1$ y $R = 1/\rho^2$:
+Para un solo eje (la base, o un carro con su relé cerrado y el otro abierto) el modelo es escalar, $x(k+1) = x(k) + h\,u(k)$ con $h = bT_s$. Con $G = 1$, $H = h$, $Q = 1$ y $R = 1/\rho^2$, la ecuación de Riccati se resuelve a mano.
+
+\paragraph{Paso 1: Riccati escalar.} Sustituyendo en la ecuación general:
 \[
-P = P - \frac{P^2h^2}{R + h^2P} + 1 \;\Rightarrow\; P^2h^2 = R + h^2P, \qquad K = \frac{hP}{R + h^2P}, \qquad \text{polo: } z = 1 - hK.
+P = P - \frac{P^2h^2}{R + h^2P} + 1
+\;\Longrightarrow\;
+\frac{P^2h^2}{R + h^2P} = 1
+\;\Longrightarrow\;
+h^2P^2 - h^2P - R = 0 .
 \]
-$\rho$ se lee como «cuántos Hz se aceptan gastar por cada mm de error»: un $\rho$ mayor da un lazo más rápido y más esfuerzo. Con $K_r = K$ (sección anterior):
+\paragraph{Paso 2: resolver la cuadrática.} Se toma la raíz positiva ($P$ es un costo, no puede ser negativo):
+\[
+P = \frac{h^2 + \sqrt{h^4 + 4h^2R}}{2h^2}.
+\]
+\paragraph{Paso 3: la ganancia y el polo.}
+\[
+K = \frac{hP}{R + h^2P}, \qquad x(k+1) = x(k) + h\,(-Kx(k) + Kr) = (1 - hK)\,x(k) + hK\,r .
+\]
+El polo de lazo cerrado es $z = 1 - hK$.
+\significa{El lazo cerrado es de \textbf{primer orden}: el error se multiplica por $(1 - hK)$ en cada muestra. Si ese número está entre 0 y 1, el error se achica siempre en la misma proporción, sin cambiar de signo: no puede haber sobreimpulso, con ninguna ponderación.}
+\ejemplo{Carro, $\rho = 1000$~Hz/mm: $R = 10^{-6}$, $h = 1{,}25\cdot10^{-4}$, $h^2 = 1{,}5625\cdot10^{-8}$.\\
+$\sqrt{h^4 + 4h^2R} = \sqrt{2{,}44\cdot10^{-16} + 6{,}25\cdot10^{-14}} = 2{,}505\cdot10^{-7}$, así que $P = (1{,}5625\cdot10^{-8} + 2{,}505\cdot10^{-7})/(3{,}125\cdot10^{-8}) = 8{,}516$.\\
+$K = (1{,}25\cdot10^{-4}\cdot8{,}516)/(10^{-6} + 1{,}5625\cdot10^{-8}\cdot8{,}516) = 1{,}0645\cdot10^{-3}/1{,}1331\cdot10^{-6} = 939{,}5$~Hz/mm.\\
+Polo: $1 - 1{,}25\cdot10^{-4}\cdot939{,}5 = 0{,}883$. El error cae al 5~\% cuando $0{,}883^k = 0{,}05$, es decir $k = \ln 0{,}05/\ln 0{,}883 = 24$ muestras $= 0{,}60$~s; la simulación da 0,65--0,68~s porque al principio la acción se satura en 5000~Hz.}
+\paragraph{Cómo leer $\rho$.} Con $R = 1/\rho^2$, $\rho$ se interpreta como «cuántos Hz se aceptan gastar por cada mm de error». Un $\rho$ mayor da un lazo más rápido y más esfuerzo. Resultados de la simulación, con $K_r = K$ y saturación de 5000~Hz:
 \begin{center}\small
 \begin{tabular}{l c c c c c c}
 \toprule
@@ -120,16 +232,16 @@ carro & 2000 & 1765,6~Hz/mm & 0,779 & 10~mm & 0,48~s & 5000~Hz\\
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.72\linewidth]{../../../../laboratorios/lab07_lqr_dashboard_y_rbac/lqr_respuesta_simulada.png}
-\caption{LQR de un carro con distintas ponderaciones (\textbf{simulación}).}
+\caption{LQR de un carro con distintas ponderaciones (\textbf{simulación}). Arriba la posición, abajo la frecuencia del tren.}
 \end{figure}
-Con un integrador y realimentación de estado el lazo es de primer orden: \textbf{no hay sobreimpulso} con ninguna ponderación, a diferencia del PI del laboratorio 6, cuyo cero producía 15~\% en escalones de 1~mm. Es justo lo que evalúa el docente en la tarea 53 (supresión de sobreimpulsos). Un $\rho$ mayor acelera la respuesta hasta que manda la saturación de 5~kHz.
+\significa{Ninguna curva tiene sobreimpulso, a diferencia del PI del laboratorio 6, cuyo cero producía 15~\% en escalones de 1~mm. Es justo lo que evalúa el docente en la tarea 53 (supresión de sobreimpulsos). Un $\rho$ mayor acelera la respuesta hasta que manda la saturación de 5~kHz: a partir de ahí, subir $\rho$ casi no cambia nada.}
 
 \subsection{Qué hace ese LQR con la cuenta y con un encoder}\label{sec:cuenta}
 \codigo{lqr\_un\_eje.py} simula el LQR del carro ($\rho = 1000$, $K = K_r = 939{,}5$~Hz/mm) de 0 a 100~mm con la misma pérdida de pasos supuesta del laboratorio 6 (5~\% de los pulsos entre 40 y 70~mm):
 \begin{center}\small
 \begin{tabular}{l c c}
 \toprule
-\textbf{$\mathbf{x}(k)$ medido con} & \textbf{Posición real final} & \textbf{Error}\\
+\textbf{$x(k)$ medido con} & \textbf{Posición real final} & \textbf{Error}\\
 \midrule
 cuenta de pulsos (hoy) & 98,41~mm & 1,59~mm\\
 encoder de 0,01~mm (propuesta) & 100,00~mm & 0,00~mm\\
@@ -141,17 +253,24 @@ encoder de 0,01~mm (propuesta) & 100,00~mm & 0,00~mm\\
 \includegraphics[width=\linewidth]{../../../../laboratorios/lab07_lqr_dashboard_y_rbac/lqr_un_eje.png}
 \caption{LQR de un carro con la cuenta de pulsos y con un encoder, ante pérdida de pasos (\textbf{simulación}).}
 \end{figure}
-Dos lecturas. Con la cuenta, el LQR no corrige el error, igual que el PI del laboratorio 6. Pero aun así es útil: la frecuencia del tren baja de forma exponencial al acercarse al destino (figura derecha), en lugar de llegar a la máxima y parar en seco. Ese frenado suave reduce el par de desaceleración, que es una de las causas de la pérdida de pasos. Con un encoder, el mismo LQR llega a la referencia real.
+\significa{Con la cuenta, el LQR no corrige el error, igual que el PI. Pero aun así es útil: la frecuencia del tren baja de forma exponencial al acercarse al destino (figura derecha), en lugar de ir a la máxima y parar en seco como hoy. Ese frenado suave reduce el par de desaceleración, que es una de las causas de la pérdida de pasos. Con un encoder, el mismo LQR, sin cambiar $K$, llega a la referencia real.}
 
 \subsection{Tres ejes con el hardware propuesto}
 Con un tren de pulsos por eje, $H = T_s\operatorname{diag}(b_\theta, b_{XY}, b_{XY})$ tiene rango 3 y el LQR existe. Con las mismas $Q$ y $R$:
 \[
 K = \operatorname{diag}(121\,636~\text{Hz/rad},\ 2140~\text{Hz/mm},\ 2140~\text{Hz/mm}), \qquad \text{polos: } 0{,}72;\ 0{,}73;\ 0{,}73.
 \]
-Como los ejes quedan desacoplados en el modelo, $K$ es diagonal: cada eje tiene su propio LQR escalar. El acoplamiento aparece en la cinemática (la garra depende de los tres), no en la dinámica de los motores.
+\significa{Como los ejes quedan desacoplados en el modelo, $K$ es diagonal: cada eje tiene su propio LQR escalar. 121\,636~Hz/rad son 2123~Hz/°: la base, por su ponderación en grados, recibe una ganancia parecida a la de los carros en milímetros. El acoplamiento entre ejes aparece en la cinemática (la posición de la garra depende de los tres), no en la dinámica de los motores.}
 
 \subsection{Sintonía en vivo desde la HMI (tarea 48)}
-La sintonía que pide la guía se puede plantear así, sin cambiar la estructura de la app: el operador mueve un control de $\rho$ en la HMI; la PC calcula $K$ con la fórmula cerrada de un eje y la escribe en la memoria del PLC (la zona de órdenes ya existe); la rutina de interrupción la usa desde el siguiente periodo. El RBAC ya garantiza que solo el operador pueda escribir $K$ (sección~\ref{sec:rbac}). Queda como propuesta porque no tiene sentido sintonizar en vivo un lazo que no está cerrado.
+La sintonía que pide la guía se puede plantear así, sin cambiar la estructura de la app:
+\begin{enumerate}
+\item el operador mueve un control de $\rho$ en la HMI;
+\item la PC calcula $K$ con la fórmula cerrada de un eje (pasos 1 a 3 de la sección anterior);
+\item la escribe en la memoria del PLC, en la zona de órdenes que ya existe;
+\item la rutina de interrupción la usa desde el siguiente periodo.
+\end{enumerate}
+El RBAC ya garantiza que solo el operador pueda escribir $K$ (sección~\ref{sec:rbac}). Queda como propuesta porque no tiene sentido sintonizar en vivo un lazo que no está cerrado.
 
 \subsection{Tareas en la planta: corrientes y sobreimpulso}
 \begin{itemize}
@@ -160,29 +279,43 @@ La sintonía que pide la guía se puede plantear así, sin cambiar la estructura
 \end{itemize}
 \pendiente{Corriente máxima de los drivers al conmutar 1000 $\to$ 4000~Hz (paso C de la sesión en la planta).}
 
+% =====================================================================================================
 \section{ETN-1000: control de acceso por roles (RBAC)}\label{sec:rbac}
 \subsection{Roles y permisos}
 \begin{center}\small
-\begin{tabularx}{\linewidth}{>{\raggedright}p{3cm} >{\raggedright\arraybackslash}X}
+\begin{tabular}{l c c c c c c c}
 \toprule
-\textbf{Rol} & \textbf{Permisos}\\
+\textbf{Rol} & \rotatebox{70}{ver el brazo} & \rotatebox{70}{curvas} & \rotatebox{70}{descargar CSV} & \rotatebox{70}{ver órdenes} & \rotatebox{70}{mandar el brazo} & \rotatebox{70}{tomar el mando} & \rotatebox{70}{ver ingresos}\\
 \midrule
-operador & ve todo, manda el brazo (mover, garra, homing, velocidad), toma el mando, rearma la planta y ve el registro de ingresos\\
-investigador & ve el brazo en vivo y todo el dashboard; descarga los históricos en CSV; no manda nada\\
-público (Público General) & ve el brazo en vivo y las curvas del dashboard; no descarga históricos ni ve el registro de órdenes; no manda nada\\
-observador & nombre anterior, con los permisos del investigador (usuarios ya creados)\\
+operador & sí & sí & sí & sí & sí & sí & sí\\
+investigador & sí & sí & sí & sí & no & no & no\\
+público general & sí & sí & no & no & no & no & no\\
+observador & sí & sí & sí & sí & no & no & no\\
 \bottomrule
-\end{tabularx}
+\end{tabular}
 \end{center}
-El ingreso libre sin contraseña (opcional, apagado por defecto) entra con rol público.
+«Observador» es el nombre anterior del rol de solo lectura, con los permisos del investigador, para no romper los usuarios ya creados. El ingreso libre sin contraseña (opcional, apagado por defecto) entra con rol público.
 
-\subsection{Implementación}
+\subsection{Cómo funciona por dentro}
+\paragraph{1. La contraseña.} Nunca se guarda en claro. Al crear un usuario se genera una \emph{sal} aleatoria de 16 bytes y se guarda
+\[
+\text{hash} = \text{PBKDF2-HMAC-SHA256}(\text{contraseña},\ \text{sal},\ 200\,000\ \text{iteraciones}).
+\]
+\significa{Si alguien copiara el archivo de usuarios, no encontraría las contraseñas: solo hashes. Para adivinar una tendría que probar candidatas, y cada prueba cuesta 200\,000 aplicaciones de SHA-256. La sal hace que la misma contraseña en dos usuarios dé hashes distintos, así no se puede atacar a todos a la vez.}
+Al ingresar, el servidor calcula el hash de lo que se escribió con la sal guardada y lo compara con \codigo{hmac.compare\_digest}, que tarda lo mismo sea cual sea la diferencia (así el tiempo de respuesta no da pistas). Si el usuario no existe, calcula igual un hash de relleno, para que el tiempo no delate qué usuarios existen. Tras 5 intentos fallidos desde una misma dirección, esa dirección espera 60~s.
+
+\paragraph{2. El token.} Si la contraseña es correcta, el servidor genera un token con \codigo{secrets.token\_urlsafe(32)}: 32 bytes aleatorios de calidad criptográfica, imposibles de adivinar. Lo guarda en memoria con el usuario, su rol y su vencimiento (8~h sin uso).
+
+\paragraph{3. Cómo viaja.} En el navegador, en una cookie con \codigo{HttpOnly} (un script de la página no la puede leer) y \codigo{SameSite=Strict} (otra página no la puede usar). Para la API, en la cabecera \codigo{Authorization: Bearer <token>}. Todo por HTTPS con el certificado del laboratorio.
+
+\paragraph{4. Cada petición.} El servidor busca el token; si no existe o venció, responde \textbf{401}. Si existe, vuelve a leer el rol del usuario desde el archivo (si se le cambió el rol o se lo borró, el cambio vale en la siguiente petición) y comprueba el permiso de la operación; si no lo tiene, responde \textbf{403}.
+
+\paragraph{5. Dos capas.}
 \begin{itemize}
-\item \textbf{Autenticación}: usuario y contraseña con hash PBKDF2-SHA256 (200\,000 iteraciones) y sal aleatoria, nunca guardadas en claro; tras 5 intentos fallidos desde una dirección, esa dirección espera 60~s.
-\item \textbf{Sesión}: el servidor entrega un token aleatorio en una cookie (HttpOnly, SameSite=Strict) o como \codigo{Authorization: Bearer} para la API; vence a las 8~h sin uso. El rol se vuelve a leer en cada petición: si se cambia o se borra el usuario, vale en la siguiente.
-\item \textbf{Restricción en la vista} (tarea 50): para todo rol distinto de operador, los controles de movimiento, garra, velocidad y mando se ocultan y deshabilitan; el público además no ve el botón de descarga CSV ni la tabla de órdenes del dashboard.
-\item \textbf{Restricción en el servidor}: aunque se fuerce la petición, el servidor rechaza con 403 las órdenes de cualquier rol que no sea operador, y la API niega al público la descarga CSV y el registro de órdenes.
+\item \textbf{En la vista} (tarea 50): para todo rol distinto de operador, los controles de movimiento, garra, velocidad y mando se ocultan y deshabilitan; el público además no ve el botón de descarga CSV ni la tabla de órdenes del dashboard.
+\item \textbf{En el servidor}: aunque se fuerce la petición, el servidor rechaza con 403 las órdenes de cualquier rol que no sea operador, y la API niega al público la descarga CSV y el registro de órdenes.
 \end{itemize}
+\significa{La primera capa es comodidad: no mostrar botones que no se pueden usar. La segunda es la seguridad real: aunque alguien escriba la petición a mano, el servidor la rechaza.}
 \begin{figure}[H]
 \centering
 \includegraphics[height=6.2cm, width=0.32\linewidth, keepaspectratio]{remoto_login.jpg}\hfill
@@ -192,7 +325,7 @@ El ingreso libre sin contraseña (opcional, apagado por defecto) entra con rol p
 \end{figure}
 
 \subsection{Certificado de seguridad con tokens inválidos (tarea 52)}
-\codigo{prueba\_rbac.py} automatiza la tarea del auxiliar: pide un token por \codigo{POST /api/v1/token} para cada rol y lanza peticiones que deben fallar o pasar, y deja el resultado en un certificado en Markdown:
+\codigo{prueba\_rbac.py} automatiza la tarea del auxiliar: pide un token por \codigo{POST /api/v1/token} para cada rol y lanza peticiones que deben fallar o pasar. Para cada una compara el código HTTP obtenido con el esperado y deja el resultado en un certificado en Markdown.
 \begin{center}\small
 \begin{tabularx}{\linewidth}{>{\raggedright}X c c}
 \toprule
@@ -200,25 +333,27 @@ El ingreso libre sin contraseña (opcional, apagado por defecto) entra con rol p
 \midrule
 Sin token, token inventado, vacío o alterado en un carácter & 401 & 4\\
 Estado en vivo y órdenes sin token o con token inventado & 401 & 3\\
-Rol de solo lectura: mover, garra, tomar el mando, rearmar, ver ingresos & 403 & 5\\
-Rol de solo lectura: telemetría y KPI (permitidos) & 200 & 2\\
-Operador: ingresos (permitido); administración y cambio de modo desde la red & 200 / 403 & 3\\
 Clave incorrecta al pedir token & 401 & 1\\
-Público (con \codigo{--publico}): mover, mando, CSV, órdenes; curvas permitidas & 403 / 200 & 5\\
+Rol de solo lectura: mover, garra, tomar el mando, rearmar, ver ingresos & 403 & 5\\
+Operador: menú de administración y cambio de modo desde la red & 403 & 2\\
+Público: mover, tomar el mando, descargar CSV, ver órdenes & 403 & 4\\
+Permitidas: telemetría y KPI (solo lectura), ingresos (operador), curvas (público) & 200 & 4\\
 \bottomrule
 \end{tabularx}
 \end{center}
-Resultado con la app en acceso por red con el PLC simulado, por HTTPS y con un usuario de prueba por rol (operador, investigador y público): \textbf{23 de 23 pruebas aprobadas} (\codigo{certificado\_rbac\_20261215\_0731.md}). Las 8 peticiones sin sesión válida (o con clave incorrecta) dan 401; las 11 de un rol sin permiso dan 403 (incluidas las 4 del público: mover, tomar el mando, descargar CSV y ver órdenes); y las 4 permitidas dan 200. Una primera versión del certificado, sin el rol público, tenía 18 de 18. Los usuarios de prueba se borraron al terminar.
+\significa{El «token alterado en un carácter» comprueba que el servidor compara el token completo y no solo una parte. Las pruebas de «administración desde la red» comprueban que ni siquiera el operador puede cambiar la configuración de la app si no está sentado en la PC del laboratorio.}
+Resultado con la app en acceso por red con el PLC simulado, por HTTPS y con un usuario de prueba por rol (operador, investigador y público): \textbf{23 de 23 pruebas aprobadas} (\codigo{certificado\_rbac\_20261215\_0731.md}): 8 respuestas 401, 11 respuestas 403 y 4 respuestas 200, todas las esperadas. Una primera versión del certificado, sin el rol público, tenía 18 de 18. Los usuarios de prueba se borraron al terminar.
 
+% =====================================================================================================
 \section{ETN-1000: dashboard analítico}
-\subsection{Implementación}
+\subsection{Qué muestra}
 La vista \codigo{dashboard.html} de la app (botón «Dashboard» de la barra) lee la API \codigo{/api/v1} (laboratorio 8), que consulta PostgreSQL:
 \begin{itemize}
 \item \textbf{Indicadores}: eficiencia homeostática, horas en operación y ciclos, porcentaje de órdenes aceptadas, alarmas activas y muestras guardadas (últimos 7 días).
 \item \textbf{Series de tiempo}: un gráfico por variable (ZI-101, ZI-102, ZI-103, SY-100, SY-101), cada uno con su escala y unidad, con cruz y valor al pasar el puntero; periodos de 10 minutos a 30 días (promediados por minuto, 10 minutos u hora en los largos) y descarga en CSV. Se actualiza cada 5~s.
 \item \textbf{Tablas}: alarmas activas, historial de alarmas, órdenes recientes y, solo para el operador, el registro de ingresos.
 \end{itemize}
-Los gráficos se dibujan en canvas sin librerías externas, para que la app funcione sin internet en el laboratorio. La base ya tiene la telemetría de la operación con la planta real (27\,074 muestras, laboratorio 6), que el dashboard muestra con los periodos largos.
+Los gráficos se dibujan con el elemento \codigo{canvas} de HTML y JavaScript propio, sin librerías externas, para que la app funcione sin internet en el laboratorio. La base ya tiene la telemetría de la operación con la planta real (27\,074 muestras, laboratorio 6), que el dashboard muestra con los periodos largos.
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.85\linewidth]{dashboard_erp.png}
@@ -226,12 +361,67 @@ Los gráficos se dibujan en canvas sin librerías externas, para que la app func
 \end{figure}
 
 \subsection{KPI de eficiencia homeostática (tarea 54)}
-La guía no da su fórmula. Se implementó la propuesta del equipo:
+\emph{Homeostasis} es la capacidad de un sistema de mantenerse en su estado normal. La guía pide un indicador de eficiencia homeostática pero no da su fórmula; se implementó la propuesta del equipo:
 \[
-\eta_H = 1 - \frac{\text{tiempo con al menos una alarma de severidad} \ge 2 \text{ activa}}{\text{tiempo en operación}},
+\eta_H = 1 - \frac{\text{tiempo con al menos una alarma de severidad} \ge 2 \text{ activa}}{\text{tiempo en operación}}.
 \]
-donde una alarma está activa desde su evento \codigo{activa = true} hasta el siguiente evento de esa alarma o el fin del ciclo, y los solapes no se cuentan dos veces. Se calcula en \codigo{api\_erp.py} con lecturas directas de \codigo{evento\_alarma} y \codigo{ciclo\_operacion}. Debe acordarse con el docente.
+\significa{$\eta_H$ es la fracción del tiempo en operación en que la planta estuvo «sana», sin ninguna alarma importante activa. $\eta_H = 1$ es operación perfecta; $\eta_H = 0$, alarma todo el tiempo.}
+\paragraph{Cómo se mide el tiempo con alarma.} Una alarma está activa desde su evento \codigo{activa = true} hasta el siguiente evento de esa misma alarma o hasta el fin del ciclo. Varias alarmas pueden solaparse, y ese tiempo no debe contarse dos veces: se suma la \textbf{unión} de los intervalos.
+\ejemplo{En 100~min de operación hay alarma de watchdog de 10 a 25~min, de comunicación de 20 a 32, de paro de 55 a 62 y de fuera de recorrido de 80 a 86. Las dos primeras se solapan: juntas cubren de 10 a 32, o sea 22~min (no $15 + 12 = 27$). El total es $22 + 7 + 6 = 35$~min y $\eta_H = 1 - 35/100 = 0{,}65$.}
+En el código, una consulta SQL usa la función de ventana \codigo{lead()} para obtener, para cada evento de alarma, el instante del siguiente evento de la misma alarma (su fin); luego Python recorre los intervalos ordenados por inicio y acumula solo la parte que no se solapa con lo ya contado. La fórmula debe acordarse con el docente.
 
+% =====================================================================================================
+\section{Herramientas y programas utilizados}
+\script{lqr\_brazo.py}{documentos/laboratorios/lab07\_lqr\_dashboard\_y\_rbac/}
+{Discretiza el modelo, demuestra que no hay LQR de tres ejes con el hardware actual, calcula el LQR con el hardware propuesto y el LQR de un carro para varias $\rho$.}
+{Arma $G = I$ y $H$ con los relés cerrados; calcula el rango de $[H\ GH\ G^2H]$ con \codigo{numpy.linalg.matrix\_rank}; resuelve la ecuación de Riccati con \codigo{scipy.linalg.solve\_discrete\_are} y calcula $K = (R + H^TPH)^{-1}H^TPG$; obtiene los autovalores de $G - HK$ con \codigo{numpy.linalg.eigvals}. Luego simula el carro con $u = -Kx + Kr$, saturación a 5000~Hz, y mide sobreimpulso, tiempo al 5~\% y esfuerzo máximo.}
+{Python 3, NumPy, SciPy, Matplotlib.}
+{\codigo{python3 lqr\_brazo.py}}
+{\codigo{salida\_lqr.txt} (rango, polos, $K$ y tabla de $\rho$) y \codigo{lqr\_respuesta\_simulada.png}.}
+
+\script{lqr\_brazo.m}{documentos/laboratorios/lab07\_lqr\_dashboard\_y\_rbac/}
+{El mismo cálculo en MATLAB.}
+{\codigo{c2d} discretiza con ZOH, \codigo{ctrb} y \codigo{rank} dan la controlabilidad y \codigo{dlqr} calcula $K$.}
+{MATLAB con Control System Toolbox. No se ejecutó en la PC de desarrollo (sin licencia); la referencia es la versión Python.}
+{Abrir y ejecutar en MATLAB.}
+{Rango, $K$ y polos en la consola.}
+
+\script{lqr\_un\_eje.py}{documentos/laboratorios/lab07\_lqr\_dashboard\_y\_rbac/}
+{Completa el cálculo con la ley de la guía, $u = -Kx + K_rr$ con $K_r = K$, para la base y el carro, y repite la prueba de pérdida de pasos del laboratorio 6 con el LQR.}
+{Reutiliza \codigo{dlqr} de \codigo{lqr\_brazo.py} con el modelo escalar; simula cada eje llevando dos variables, la cuenta y la posición real, y elige como medición la cuenta o un encoder de 0,01~mm.}
+{Python 3, NumPy, SciPy, Matplotlib.}
+{\codigo{python3 lqr\_un\_eje.py}}
+{\codigo{salida\_lqr\_un\_eje.txt} y \codigo{lqr\_un\_eje.png}.}
+
+\script{prueba\_rbac.py}{documentos/laboratorios/lab07\_lqr\_dashboard\_y\_rbac/}
+{Certifica la seguridad del acceso por red (tarea 52).}
+{Pide un token para cada rol con \codigo{POST /api/v1/token}; genera un token falso con \codigo{secrets}, otro alterado en un carácter y peticiones sin token; lanza cada petición con el método, ruta y cuerpo de la prueba y compara el código HTTP con el esperado. Las contraseñas se piden por teclado (\codigo{getpass}) o se toman de variables de entorno, y nunca se guardan.}
+{Python 3, biblioteca estándar: \codigo{urllib.request} (HTTP), \codigo{ssl} (HTTPS con el certificado autofirmado), \codigo{json}, \codigo{getpass}, \codigo{secrets}.}
+{\codigo{python3 prueba\_rbac.py --url https://localhost:8443 --inseguro --operador U1 --observador U2 --publico U3}, con la app en red y PLC simulado.}
+{\codigo{certificado\_rbac\_<fecha>.md} con cada prueba, lo esperado, lo obtenido y la respuesta del servidor.}
+
+\script{acceso.py y usuarios.py}{programas/gemelo-digital/app/}
+{Usuarios, contraseñas, sesiones y roles de la app.}
+{\codigo{acceso.py} guarda los usuarios en \codigo{usuarios.json} con su sal y su hash, valida el ingreso, limita los intentos fallidos, entrega y vence los tokens y relee el rol en cada petición. \codigo{usuarios.py} es la herramienta de consola para agregar, cambiar la clave o el rol y quitar usuarios.}
+{Python 3, biblioteca estándar: \codigo{hashlib} (PBKDF2), \codigo{hmac} (comparación en tiempo constante), \codigo{secrets} (tokens), \codigo{threading} (bloqueo entre peticiones simultáneas).}
+{\codigo{python3 usuarios.py agregar ana --rol operador}; la app usa \codigo{acceso.py} sola.}
+{\codigo{usuarios.json} (sin contraseñas en claro) y las sesiones en memoria.}
+
+\script{dashboard.html y js/dashboard.js}{programas/gemelo-digital/app/ui/}
+{La vista del dashboard.}
+{Pide cada 5~s los indicadores, series y tablas a \codigo{/api/v1} y los dibuja en \codigo{canvas}; oculta la descarga CSV y la tabla de órdenes al rol público.}
+{HTML, CSS y JavaScript sin librerías externas.}
+{Botón «Dashboard» de la app, o \codigo{http://localhost:8050/dashboard}.}
+{La página del dashboard.}
+
+\script{api\_erp.py (función kpi)}{programas/gemelo-digital/app/}
+{Calcula los indicadores del dashboard, entre ellos $\eta_H$.}
+{Consultas parametrizadas sobre \codigo{ciclo\_operacion}, \codigo{orden}, \codigo{muestra} y \codigo{evento\_alarma}; la función de ventana \codigo{lead()} da el fin de cada alarma y Python suma la unión de los intervalos.}
+{Python 3, \codigo{psycopg}, PostgreSQL.}
+{\codigo{GET /api/v1/kpi} desde la app.}
+{Un JSON con los indicadores y la fórmula usada.}
+
+% =====================================================================================================
 \section{Propuestas para el siguiente semestre}\label{sec:propuestas}
 \subsection{Nivel 1: con el hardware actual}
 \begin{enumerate}
@@ -240,7 +430,7 @@ donde una alarma está activa desde su evento \codigo{activa = true} hasta el si
 \item \textbf{KPI acordado con el docente} y el dashboard publicado en la red del laboratorio.
 \end{enumerate}
 \subsection{Nivel 2: con encoders}
-Con encoders leídos por los contadores rápidos (laboratorio 6, sección de propuestas), el LQR de cada eje se cierra sobre la posición real. Un paso más es un \textbf{observador} (por ejemplo un filtro de Kalman) que combine la cuenta de pulsos, que es suave pero se deriva, con el encoder, que es exacto pero cuantizado, para estimar también la velocidad que menciona la guía.
+Con encoders leídos por los contadores rápidos (laboratorio 6, sección de propuestas), el LQR de cada eje se cierra sobre la posición real. Un paso más es un \textbf{observador} (por ejemplo un filtro de Kalman) que combine la cuenta de pulsos, que es suave pero se deriva con los pasos perdidos, con el encoder, que es exacto pero cuantizado, para estimar también la velocidad que menciona la guía.
 \subsection{Nivel 3: un tren de pulsos por eje}
 Para el LQR de los tres ejes hace falta que cada carro tenga su propia frecuencia. Opciones, de menor a mayor cambio:
 \begin{itemize}
@@ -250,6 +440,7 @@ Para el LQR de los tres ejes hace falta que cada carro tenga su propia frecuenci
 \end{itemize}
 Con cualquiera de ellas, la $K$ diagonal calculada en este informe se usa tal cual.
 
+% =====================================================================================================
 \section{Evaluación frente a la guía 7}
 \begin{center}\small
 \begin{tabularx}{\linewidth}{c >{\raggedright}p{1.7cm} >{\raggedright}p{4.2cm} >{\raggedright}X c}
@@ -272,7 +463,7 @@ Con cualquiera de ellas, la $K$ diagonal calculada en este informe se usa tal cu
 \bottomrule
 \end{tabularx}
 \end{center}
-\noindent N/R: no realizable con la planta actual, justificado en la sección~\ref{sec:porque}.
+\noindent N/R: no realizable con la planta actual, justificado en la sección~\ref{sec:porque}. Resumen: 7 cumplidas, 3 parciales y 3 no realizables.
 
 \section{Entregables (Definition of Done)}
 \begin{dod}
@@ -284,27 +475,34 @@ Certificado de seguridad RBAC & \cumple & \codigo{prueba\_rbac.py}: 23 de 23 pru
 \section{Conclusiones}
 \subsection{Equipo de control (ETN-902 / ETN-1034)}
 \begin{enumerate}
-\item El LQR de los tres ejes no existe para el brazo actual por una razón física concreta: los dos carros comparten un solo tren de pulsos. Matemáticamente, el modo $s_X - s_Y$ no es controlable y tiene autovalor 1, y la ecuación de Riccati lo confirma dejando un polo en $z = 1$.
+\item El LQR de los tres ejes no existe para el brazo actual: con un solo tren para dos carros, la diferencia $s_X - s_Y$ no depende de la entrada ($w(k+1) = w(k)$), su autovalor es 1 y el par $(G, H)$ no es estabilizable. La ecuación de Riccati lo confirma con un polo de lazo cerrado en $z = 1$.
 \item Aunque existiera, faltaría medir el estado: la cuenta de pulsos no ve los pasos perdidos.
-\item El LQR de un eje sí existe, con $K_r = K$, y no tiene sobreimpulso. Con la cuenta funciona como un generador de perfil con frenado exponencial; con un encoder corrige los pasos perdidos.
-\item Con un tren de pulsos por eje el LQR de tres ejes existe y es diagonal; el camino para el siguiente semestre está en tres niveles de inversión.
+\item Lo que sí existe es el LQR de un eje: tiene solución cerrada, el lazo es de primer orden y no tiene sobreimpulso con ninguna ponderación; basta $K_r = K$ para seguir la referencia. Sobre la cuenta sirve como generador de un perfil de frenado suave; con encoder, como lazo cerrado real.
+\item Con un tren de pulsos por eje, la $K$ diagonal ya calculada daría el LQR de tres ejes.
 \end{enumerate}
 \subsection{Equipo de cómputo (ETN-1000)}
 \begin{enumerate}
-\item El dashboard muestra indicadores, series y tablas sobre la base con datos de la planta real, sin depender de internet.
-\item El RBAC tiene los roles de la guía, se verifica en el servidor y está certificado con pruebas automatizadas.
+\item El RBAC tiene los roles de la guía, guarda las contraseñas con PBKDF2 y sal, verifica el rol en el servidor en cada petición y está certificado con 23 pruebas automatizadas aprobadas.
+\item El dashboard muestra la telemetría real desde PostgreSQL sin depender de internet, e incluye el indicador de eficiencia homeostática con una fórmula explícita que falta acordar con el docente.
 \end{enumerate}
 
 \appendix
-\section{Código fuente}\label{anx:codigo7}
-Código sin cambios del repositorio (rutas relativas a \codigo{documentos/laboratorios/lab07\_lqr\_dashboard\_y\_rbac/}).
-\subsection{LQR de los tres ejes: \codigo{lqr\_brazo.py}}
-\lstinputlisting[style=py]{../../../../laboratorios/lab07_lqr_dashboard_y_rbac/lqr_brazo.py}
-\subsection{LQR de un eje: \codigo{lqr\_un\_eje.py}}
-\lstinputlisting[style=py]{../../../../laboratorios/lab07_lqr_dashboard_y_rbac/lqr_un_eje.py}
-\subsection{Salida del cálculo: \codigo{salida\_lqr.txt}}
-\lstinputlisting[style=salida]{../../../../laboratorios/lab07_lqr_dashboard_y_rbac/salida_lqr.txt}
-\subsection{Certificado RBAC: \codigo{prueba\_rbac.py}}
-\lstinputlisting[style=py]{../../../../laboratorios/lab07_lqr_dashboard_y_rbac/prueba_rbac.py}
+\section{Dónde está cada archivo}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\ttfamily\raggedright}p{6.4cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textrm{\textbf{Archivo}} & \textbf{Contenido}\\
+\midrule
+documentos/laboratorios/lab07\_.../lqr\_brazo.py y .m & controlabilidad, Riccati y LQR\\
+documentos/laboratorios/lab07\_.../lqr\_un\_eje.py & LQR de un eje con $K_r = K$\\
+documentos/laboratorios/lab07\_.../salida\_lqr*.txt, *.png & resultados\\
+documentos/laboratorios/lab07\_.../prueba\_rbac.py & pruebas de seguridad\\
+documentos/laboratorios/lab07\_.../certificado\_rbac\_*.md & certificados\\
+programas/gemelo-digital/app/acceso.py, usuarios.py & usuarios, contraseñas y sesiones\\
+programas/gemelo-digital/app/api\_erp.py & API y KPI\\
+programas/gemelo-digital/app/ui/dashboard.html, js/dashboard.js & dashboard\\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 \end{document}
