@@ -5,7 +5,7 @@ planta. Está ordenada de menor a mayor riesgo: primero lo que **no cambia el pr
 
 | # | Qué | Para qué (guía) | Cambia el PLC | Tiempo |
 |---|---|---|---|---|
-| A | Telemetría, dashboard en vivo y prueba de estrés con Modbus TCP | Lab 7 (49, 54), lab 8 (59, 61) | no | ≈ 25 min |
+| A | Telemetría, dashboard en vivo y prueba de estrés con Modbus TCP (**hecho**: `lab08/resultados_estres_planta.md`) | Lab 7 (49, 54), lab 8 (59, 61) | no | ≈ 25 min |
 | B | Corte del tren de pulsos ante falla y paro (**hecho**: `lab06/resultados_corte_tren.md`) | Lab 6, tarea 35 | no | ≈ 10 min |
 | C | Corriente de los drivers al conmutar (pendiente: falta la pinza) | Lab 7, tarea 51 (auxiliar) | no | ≈ 5 min |
 | D | PI por interrupción en lazo flotante, Ts y jitter con osciloscopio (**hecho** salvo el jitter: `lab06/resultados_pi_plc.md`) | Lab 6, tareas 32, 38 y 40; entregable 42 | **sí** | ≈ 30 min |
