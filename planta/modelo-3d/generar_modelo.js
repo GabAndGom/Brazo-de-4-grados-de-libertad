@@ -11,8 +11,8 @@
  *
  *   brazo_xk_js1_1
  *   ├─ base_fija                       disco inferior 11 (fijo a la mesa)
- *   └─ base_giratoria      R  θ (eje Y del glTF)   disco superior, columna 7, bloque 2, NEMA 17 (primitivas)
- *      └─ carro_x          P  sX (eje X)           placas 5 y 10, guías 16; husillos y 2 NEMA 23 (primitivas)
+ *   └─ base_giratoria      R  θ (eje Y del glTF)   disco superior, columna 7, bloque 2; NEMA 17 e inductivo (primitivas)
+ *      └─ carro_x          P  sX (eje X)           placas 5 y 10, guías 16; husillos, 2 NEMA 23 y 4 finales (primitivas)
  *         ├─ carro_y       P  sY (eje X)           bloque 1, escuadra 6
  *         │  └─ biela_12   R  pasiva (pivote C)
  *         ├─ brazo_9       R  pasiva φ (pivote A)  brazo 9 + escuadra 8
@@ -214,6 +214,12 @@ const baseFija = nodo('base_fija', raiz);
 cilindro(baseFija.geo, 'aluminio', [0, 0, 0], [0, P.hDiscoInf, 0], P.rDisco, 48);
 cilindro(baseFija.geo, 'acero', [0, P.hDiscoInf, 0], [0, hSup, 0], 30, 32);
 
+// Sensor inductivo LJ12A3-4-Z/BX (I0.0): va en el disco giratorio y apunta hacia abajo, a una leva (cabeza de
+// tornillo) del disco fijo que queda debajo cuando θ = 0 (planilla de levantamiento: «sobre el disco
+// superior»; foto galeria/eje_z_sensor_inductivo.jpg). Posición en el disco: SUPUESTO, estimada de la foto.
+const SENSOR = { x: -55, z: 44 };
+cilindro(baseFija.geo, 'acero', [SENSOR.x, P.hDiscoInf, SENSOR.z], [SENSOR.x, P.hDiscoInf + 4, SENSOR.z], 5, 12);
+
 // Base giratoria (θ): disco, columnas y bloque 2
 const giro = nodo('base_giratoria', raiz, { extras: { articulacion: 'revoluta', eje: 'y', variable: 'theta' } });
 pieza(giro, 'baseBrazo_14', 'aluminio');
@@ -226,6 +232,11 @@ pieza(giro, 'BaseRodilloY_8', 'aluminio');
 const yDisco = 51.0;                                       // cara superior del disco giratorio (baseBrazo_14)
 cilindro(giro.geo, 'acero', [0, yDisco, 0], [0, yDisco + 30, 0], 17, 32);
 motorPaP(giro.geo, 'y', yDisco + 30, yDisco + 30 + 48, 0, 0, 42.3, 7);
+// Cuerpo M12 del inductivo: atraviesa el disco giratorio (y 36-51) y su cara activa queda 3 mm sobre la leva
+const ySensor0 = P.hDiscoInf + 4 + 3;
+cilindro(giro.geo, 'acero', [SENSOR.x, ySensor0, SENSOR.z], [SENSOR.x, ySensor0 + 60, SENSOR.z], 6, 20);
+cilindro(giro.geo, 'acero', [SENSOR.x, yDisco, SENSOR.z], [SENSOR.x, yDisco + 5, SENSOR.z], 9.5, 6);    // tuerca
+cilindro(giro.geo, 'goma', [SENSOR.x, ySensor0 + 60, SENSOR.z], [SENSOR.x, ySensor0 + 78, SENSOR.z], 2.6, 10); // cable
 
 // Carro X: placas, guías, soporte del pivote A y poste de A'. Su traslación en el GLB es con sX = 0.
 const cx = nodo('carro_x', giro, { t: [D.u5_0, D.hEjeX, 0], extras: { articulacion: 'prismatica', eje: 'x', variable: 'sX' } });
@@ -243,6 +254,17 @@ for (const yEje of [0.7, 60.7]) {
   caja(cx.geo, 'aluminio', xPlacaTrasera - largoAdaptador / 2, yEje, 0, largoAdaptador, 57, 57);
   const xCara = xPlacaTrasera - largoAdaptador;
   motorPaP(cx.geo, 'x', xCara, xCara - largoNema23, yEje, 0, 56.4, 8);
+}
+// Finales de carrera: cuatro microinterruptores, dos en la cara interior de cada placa, en el borde lateral
+// (foto galeria/final_de_carrera_rieles_xy.jpg). El de arriba lo pisa el bloque 1 (eje Y) y el de abajo el
+// bloque 2 (eje X); viajan con el carro X. Cuerpo ~20 × 10 × 6 mm con palanca; lado lateral y alturas: SUPUESTO.
+const xCaraDel = 0.2, xCaraTras = -301.8, zFinal = 50;
+for (const [xCara, s] of [[xCaraDel, -1], [xCaraTras, 1]]) {
+  for (const y of [-14, 82]) {                                   // abajo: nivel del bloque 2; arriba: del bloque 1
+    caja(cx.geo, 'goma', xCara + s * 10, y, zFinal, 20, 10, 6);
+    caja(cx.geo, 'acero', xCara + s * 23, y + 3, zFinal - 4, 8, 1.2, 4);   // palanca
+    cilindro(cx.geo, 'sensor', [xCara + s * 27, y + 3, zFinal - 6], [xCara + s * 27, y + 3, zFinal - 2], 2.2, 10); // rodillo
+  }
 }
 
 // Carro Y: bloque 1 y escuadra 6. Su traslación en el GLB es con el bloque 1 en g = 0.

@@ -20,7 +20,13 @@ fotos de `galeria/`:
   con su acople hacia el disco fijo. El informe de cinemática cita engranajes según el manual; en la foto solo
   se ve el acople.
 
-Las medidas de los motores son las nominales del catálogo para esos modelos (SUPUESTO). Para
+- los **cuatro finales de carrera** (microinterruptores con palanca), dos en la cara interior de cada placa del
+  bastidor: el de arriba lo pisa el bloque 1 (eje Y) y el de abajo el bloque 2 (eje X);
+- el **sensor inductivo** LJ12A3-4-Z/BX (M12), en el disco giratorio apuntando hacia abajo, y su leva en el disco
+  fijo, que queda debajo con θ = 0.
+
+Las medidas de los motores son las nominales del catálogo para esos modelos, y el lado lateral de los finales y la
+posición del inductivo en el disco se estimaron de las fotos (SUPUESTO). Para
 dibujar el modelo en una pose (figuras de los informes): `python3 planta/modelo-3d/dibujar_modelo.py`.
 
 Si cambia el modelo de Inventor: exportar de nuevo `ensambleGeneral.iam` a STL ("un archivo por instancia",
