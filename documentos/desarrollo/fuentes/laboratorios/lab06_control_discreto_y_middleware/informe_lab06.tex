@@ -1,5 +1,5 @@
 % Informe del laboratorio 6: control discreto en el PLC y middleware de telemetría
-% Compilar desde esta carpeta: pdflatex informe_lab06.tex (dos veces)
+% Compilar desde esta carpeta: pdflatex informe_lab06.tex (dos veces), o python3 desarrollo/compilar_documentos.py lab06
 \documentclass[a4paper,11pt]{article}
 \input{../informe_comun}
 
@@ -9,16 +9,51 @@
 \tableofcontents
 \newpage
 
-\nota{\textbf{Estado al 18/11/2026.} Este laboratorio está en curso (entrega el 24/11/2026). Desde la versión del 12/11 se agregaron el registrador de telemetría en PostgreSQL, el diseño del PI con su rutina de interrupción y la prueba de lazo flotante. Lo que se probó con la planta y lo que solo se probó en simulación se indica en cada sección.}
+\section{Introducción}
+La fase 3 del laboratorio integrado lleva el controlador diseñado en el plano Z a la planta: el PLC debe ejecutar la ecuación de diferencias con un periodo fijo, la lógica de eventos debe supervisarlo y el middleware debe llevar la telemetría a PostgreSQL. Este informe documenta qué se pudo hacer en el brazo XK-JS1-1, por qué una parte del control no se puede cerrar con el hardware que tiene, qué se hizo en su lugar para que el trabajo sirva el día que tenga un sensor, y qué se propone para el siguiente semestre.
 
 \section{Objetivos}
 \begin{itemize}
-\item \textbf{ETN-902}: convertir el controlador discreto $D(z)$ en una ecuación de diferencias y ejecutarla en el PLC con una interrupción temporizada.
-\item \textbf{ETN-1034}: escalar las variables a unidades de ingeniería y supervisar el lazo con la lógica de eventos discretos y la parada de emergencia.
-\item \textbf{ETN-1000}: programar el middleware que lea los registros del PLC, empaquete los datos en JSON y los inserte en PostgreSQL.
+\item \textbf{ETN-902}: convertir el controlador discreto $D(z)$ en una ecuación de diferencias y ejecutarla en el PLC con una interrupción temporizada que garantice el periodo $T_s$ elegido en la fase 2.
+\item \textbf{ETN-1034}: escalar las variables a unidades de ingeniería y supervisar el lazo con la lógica de eventos discretos y la parada de emergencia, cortando el tren de pulsos ante fallas.
+\item \textbf{ETN-1000}: programar el middleware que lea los registros del PLC, empaquete los datos en JSON y los inserte en PostgreSQL de forma estable.
 \end{itemize}
 
-\section{Arquitectura de 3 capas implementada}
+\section{Punto de partida y plan del laboratorio}
+El laboratorio 5 dejó el modelo discreto de cada eje, $x(k+1) = x(k) + bT_s\,u(k)$, con $b = 0{,}005$~mm/(Hz$\cdot$s) para los carros y $T_s = 25$~ms, y una conclusión estructural: con los sensores actuales el brazo \textbf{no es observable} en tiempo continuo, porque sus únicos sensores son binarios (dos finales de carrera por carro y el inductivo de la base) y solo dicen si el eje está en un extremo. El laboratorio se organizó alrededor de una pregunta por asignatura:
+\begin{enumerate}
+\item \textbf{ETN-902}: ¿se puede cerrar el lazo de posición en el PLC? Si no, ¿qué parte del trabajo se puede dejar hecha y verificada para que funcione cuando haya un sensor?
+\item \textbf{ETN-1034}: ¿la lógica del PLC corta el movimiento de forma determinista ante una falla?
+\item \textbf{ETN-1000}: ¿la telemetría de la planta real llega completa a la base, sin duplicados ni registros truncados?
+\end{enumerate}
+El orden de trabajo fue: (1) analizar qué controla hoy el PLC; (2) demostrar por qué la cuenta de pulsos no sirve como medición; (3) diseñar el PI, programar la rutina de interrupción y verificarla en lazo flotante; (4) simular la comparación lazo abierto frente a lazo cerrado que pide el entregable 44; (5) operar la planta real con el middleware y auditar la base.
+
+\section{Alcance, seguridad y limitaciones}
+\begin{itemize}
+\item La guía prohíbe ejecutar el controlador con el actuador energizado en la primera corrida. La rutina del PI se probó primero contra un emulador de la rutina y está preparada para la prueba de lazo flotante con los drivers \textbf{desenergizados}; su acción $u(k)$ no se conecta al tren de pulsos.
+\item El brazo no tiene salidas analógicas: la verificación pasiva con multímetro (4--20~mA o 0--10~V) que propone la guía se reemplaza por la lectura de $u(k)$ en la memoria del PLC y por el osciloscopio en una salida digital libre.
+\item Lo que se simuló y lo que se midió en la planta se indica en cada sección. Las perturbaciones de la simulación de la sección~\ref{sec:bitacora} son \textbf{supuestas} e ilustrativas.
+\end{itemize}
+
+\section{Marco teórico}
+\subsection{Control discreto y ecuación de diferencias}
+Un controlador discreto $D(z) = U(z)/E(z)$ se implementa en un procesador como una ecuación de diferencias: la acción de control en el instante $k$ depende del error actual y de valores pasados de error y acción. La guía la escribe como
+\[
+u(k) = -a_1\,u(k-1) - a_2\,u(k-2) + b_0\,e(k) + b_1\,e(k-1).
+\]
+Un PI discreto en forma de velocidad, $D(z) = (b_0 z + b_1)/(z-1)$, corresponde a $a_1 = -1$, $a_2 = 0$:
+\[
+u(k) = u(k-1) + b_0\,e(k) + b_1\,e(k-1).
+\]
+Para que el diseño en el plano Z sea válido, la ecuación debe ejecutarse exactamente cada $T_s$: un periodo irregular (\emph{jitter}) cambia en la práctica los polos del lazo cerrado.
+
+\subsection{Interrupciones temporizadas en el S7-200}
+El S7-200 garantiza el periodo con una interrupción temporizada: \codigo{SMB34} fija la base de tiempo de la interrupción 0 (1 a 255~ms) y \codigo{ATCH INT0, 10} asocia la rutina al evento 10. La rutina se ejecuta cada \codigo{SMB34} milisegundos, interrumpiendo el ciclo principal, por lo que su duración debe ser corta frente a $T_s$. Los valores pasados $e(k-1)$ y $u(k-1)$ se guardan en la memoria V, que conserva su valor entre llamadas.
+
+\subsection{Motores paso a paso: lazo abierto y pérdida de pasos}
+Un motor paso a paso avanza un ángulo fijo por pulso, por eso puede posicionarse en lazo abierto: el PLC cuenta los pulsos enviados y supone que el eje avanzó lo mismo. La suposición falla cuando el motor \textbf{pierde pasos}: si el par de carga supera el par disponible (atasco, fricción, aceleración brusca o frecuencia demasiado alta), el rotor no sigue al campo y el eje avanza menos que lo ordenado sin que nadie lo detecte. Un lazo cerrado necesita una medición de la posición \emph{real}, independiente de lo que se ordenó.
+
+\subsection{Arquitectura de tres capas}
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[node distance=6mm and 10mm, every node/.style={font=\scriptsize}]
@@ -28,29 +63,46 @@
 \draw[dflecha] (c) -- node[above]{PPI RS-485} node[below]{9600 bit/s} (m);
 \draw[dflecha] (m) -- node[above]{HTTP/HTTPS} node[below]{JSON} (s);
 \end{tikzpicture}
-\caption{Capas del sistema. Las tres capas funcionaron con la planta real: lectura PPI, JSON e inserción en PostgreSQL.}
+\caption{Capas del sistema. Las tres funcionaron con la planta real: lectura PPI, JSON e inserción en PostgreSQL.}
 \end{figure}
 
 \section{ETN-902: control discreto en el PLC}
 \subsection{Qué controla hoy el PLC}
-El brazo no tiene sensor continuo de posición, así que no existe una señal de error $e(k) = r(k) - y(k)$ que realimentar (laboratorios 1 y 5). El programa \codigo{brazo\_gemelo} hace control de posición en \textbf{lazo abierto}: recibe un destino, calcula los pulsos que faltan y los envía en paquetes de 100. Su cálculo sí es una ecuación de diferencias, evaluada en cada paquete:
+El programa \codigo{brazo\_gemelo} hace control de posición en \textbf{lazo abierto}: recibe un destino, calcula los pulsos que faltan y los envía en paquetes de 100. Su cálculo ya es una ecuación de diferencias, evaluada en cada paquete:
 \[
 n(k) = n(k-1) + \Delta n(k), \qquad \Delta n(k) = \operatorname{sign}\big(n_{ref} - n(k-1)\big)\cdot\min\big(100,\ |n_{ref} - n(k-1)|\big),
 \]
 donde $n$ es la posición contada en pulsos. Es un control «todo o nada» de paso fijo, exacto mientras el motor no pierda pasos.
 
-\subsection{Controlador por interrupción: diseño para cuando haya realimentación}
-Con un encoder o el contador rápido (HSC) leyendo la posición real $y(k)$, el lazo cerrado de un eje sería: planta $G(z) = bT_s/(z-1)$ (laboratorio 5) y un controlador proporcional--integral discreto
+\subsection{Por qué no se puede cerrar el lazo con el hardware actual}\label{sec:porque}
+\paragraph{1. Los sensores que existen no miden la posición.} El brazo tiene cinco sensores, todos binarios: dos finales de carrera por carro (I0.1--I0.4) y el inductivo de la base (I0.0). Cada uno cambia de estado en un solo punto del recorrido. Sirven para el homing y como protección, pero entre los extremos el PLC no recibe ninguna información de dónde está el eje.
+
+\paragraph{2. La cuenta de pulsos no es una medición.} Lo único que el PLC conoce en todo el recorrido es su propia cuenta de pulsos. Si se la usa como salida medida, $y(k) = n(k)/200$, ocurre esto: la cuenta es exactamente la suma de lo que el propio PLC mandó,
 \[
-u(k) = u(k-1) + b_0\,e(k) + b_1\,e(k-1),
+y(k) = y(k-1) + bT_s\,u(k-1),
 \]
-que es la forma de la guía con $a_1 = -1$, $a_2 = 0$. Se ejecutaría en la interrupción temporizada del S7-200: \codigo{SMB34} fija la base de tiempo (1 a 255~ms; se propone 25~ms) y \codigo{ATCH} asocia la rutina al evento 10. En \codigo{VD} se guardan $e(k-1)$ y $u(k-1)$; $u(k)$ es la frecuencia del PTO, saturada a 500--5000~Hz.
-\subsection{Diseño de $b_0$ y $b_1$}
-Con la planta del laboratorio 4, $G(z) = bT_s/(z-1)$ y $b = 0{,}005$~mm/(Hz$\cdot$s), y el controlador $D(z) = (b_0 z + b_1)/(z-1)$, el polinomio característico es $z^2 + (bT_sb_0 - 2)z + (1 + bT_sb_1)$. Con un polo doble en $p$:
+mientras que la posición real recibe además la perturbación $d(k)$ de los pasos perdidos,
 \[
-b_0 = \frac{2 - 2p}{bT_s}, \qquad b_1 = \frac{p^2 - 1}{bT_s}; \qquad p = 0{,}9 \;\Rightarrow\; b_0 = 1600~\text{Hz/mm},\; b_1 = -1520~\text{Hz/mm}.
+x(k) = x(k-1) + bT_s\,u(k-1) - d(k-1).
 \]
-\codigo{pi\_discreto.py diseno} (y \codigo{pi\_discreto.m}) verifica las raíces y simula el lazo con saturación a 5~kHz:
+El error que ve el controlador, $e(k) = r(k) - y(k)$, \textbf{no contiene $d$}: el controlador se comporta igual haya o no pasos perdidos. Cerrar el lazo sobre la cuenta es matemáticamente lo mismo que el lazo abierto, y la diferencia $x - y$ crece sin que nadie la corrija. La sección~\ref{sec:bitacora} lo muestra numéricamente.
+
+\paragraph{3. Qué haría falta.} Una medición continua de la posición real de cada eje, leída por el PLC a una frecuencia mayor que $1/T_s$: un encoder incremental en cada motor o husillo, o una regla lineal en cada carro, leídos con los contadores rápidos del S7-200 (sección~\ref{sec:propuestas}).
+
+\subsection{Diseño del PI: $b_0$ y $b_1$}
+Aunque hoy no se pueda cerrar, el controlador se diseñó y verificó para dejarlo listo. Con la planta del laboratorio 4, $G(z) = bT_s/(z-1)$, y el controlador $D(z) = (b_0 z + b_1)/(z-1)$, el lazo cerrado es
+\[
+\frac{X(z)}{R(z)} = \frac{D(z)G(z)}{1 + D(z)G(z)}, \qquad \text{polinomio característico: } z^2 + (bT_sb_0 - 2)z + (1 + bT_sb_1).
+\]
+Para un polo doble en $p$ (amortiguamiento crítico) se igualan coeficientes con $(z-p)^2 = z^2 - 2pz + p^2$:
+\[
+bT_sb_0 - 2 = -2p \;\Rightarrow\; b_0 = \frac{2 - 2p}{bT_s}, \qquad 1 + bT_sb_1 = p^2 \;\Rightarrow\; b_1 = \frac{p^2 - 1}{bT_s}.
+\]
+Con $bT_s = 0{,}005 \cdot 0{,}025 = 1{,}25\cdot10^{-4}$~mm/Hz y $p = 0{,}9$ (constante de tiempo $T_s/(-\ln 0{,}9) = 0{,}24$~s):
+\[
+b_0 = \frac{0{,}2}{1{,}25\cdot10^{-4}} = 1600~\text{Hz/mm}, \qquad b_1 = \frac{0{,}81 - 1}{1{,}25\cdot10^{-4}} = -1520~\text{Hz/mm}.
+\]
+\paragraph{Por qué $p = 0{,}9$.} Un polo más cercano a cero da un lazo más rápido pero satura antes el tren de pulsos (5~kHz, máximo probado sin pérdida de pasos); $p = 0{,}9$ da una respuesta de alrededor de un segundo en escalones de 10~mm saturando menos del 1~\% del tiempo. \codigo{pi\_discreto.py diseno} (y \codigo{pi\_discreto.m}) verifica las raíces y simula el lazo con saturación:
 \begin{center}\small
 \begin{tabular}{c c c c}
 \toprule
@@ -67,39 +119,66 @@ Escalón & Sobreimpulso & Tiempo al 5~\% & Tiempo saturado\\
 \includegraphics[width=0.72\linewidth]{../../../../laboratorios/lab06_control_discreto_y_middleware/pi_respuesta_simulada.png}
 \caption{PI discreto sobre el modelo del carro (\textbf{simulación}).}
 \end{figure}
-El sobreimpulso en escalones pequeños lo produce el cero del PI; el LQR del laboratorio 7 no lo tiene.
+El sobreimpulso de los escalones pequeños lo produce el cero del PI en $z = -b_1/b_0 = 0{,}95$; en los grandes, la saturación lo elimina. El LQR del laboratorio 7 no tiene ese cero.
 
 \subsection{Rutina de interrupción y prueba de lazo flotante}
-\codigo{gemelo-digital/plc/pi\_lazo\_flotante.awl} implementa la ecuación en la interrupción temporizada 0: \codigo{SMB34 = 25} (25~ms), \codigo{ATCH INT0, 10}, aritmética REAL, saturación a $\pm$5000~Hz con el valor saturado guardado como $u(k-1)$ (antiwindup), $e(k-1)$ y $u(k-1)$ en \codigo{VD1312} y \codigo{VD1320}, y la salida libre Q1.0 que cambia en cada interrupción para medir $T_s$ y el jitter con el osciloscopio. La acción $u(k)$ \textbf{no} se envía al tren de pulsos: solo se publica en \codigo{VD1316}.
+\codigo{programas/gemelo-digital/plc/pi\_lazo\_flotante.awl} implementa la ecuación en la interrupción temporizada 0:
+\begin{itemize}
+\item \codigo{SMB34 = 25} (25~ms) y \codigo{ATCH INT0, 10}; aritmética REAL de 32 bits;
+\item $e(k-1)$ y $u(k-1)$ en \codigo{VD1312} y \codigo{VD1320} (tarea 33), $b_0$ y $b_1$ en \codigo{VD1324} y \codigo{VD1328}, escritos por la PC;
+\item saturación a $\pm$5000~Hz (el signo da el sentido), guardando el valor saturado como $u(k-1)$ para que el integrador no se dispare (antiwindup por recorte);
+\item la salida libre Q1.0 cambia en cada interrupción: con el osciloscopio se ve una onda cuadrada de periodo $2T_s = 50$~ms, y su variación es el jitter (tarea 38);
+\item tres modos (\codigo{VB1332}): apagado, por pasos (la PC pide $N$ pasos con un error simulado y lee $u(k)$) y continuo. En ningún modo $u(k)$ se envía al tren de pulsos: solo se publica en \codigo{VD1316}.
+\end{itemize}
+La prueba de lazo flotante (\codigo{pi\_discreto.py flotante}, tarea 40 del docente) ejecuta la rutina en modo por pasos con 60 pasos de escalones y rampa y compara cada $u(k)$ con la ecuación. Contra el emulador de la rutina, con la misma aritmética REAL de 32 bits, la diferencia máxima es \textbf{0~Hz} (\codigo{lazo\_flotante\_EMULADO.csv}).
+\pendiente{Cargar la rutina en el PLC con los drivers desenergizados, correr \codigo{pi\_discreto.py flotante --puerto} y medir Q1.0 con el osciloscopio (paso D de la sesión en la planta, \codigo{documentos/laboratorios/SESION\_PLANTA\_FASE3.pdf}). Resultado a completar: diferencia máxima entre $u(k)$ del PLC y la ecuación, periodo medido y jitter.}
 
-La prueba de lazo flotante (\codigo{pi\_discreto.py flotante}) ejecuta la rutina paso a paso (modo 1: la PC pide un paso con un error simulado y lee $u(k)$) con 60 pasos de escalones y rampa, y compara cada $u(k)$ del PLC con la ecuación. Contra el emulador de la rutina (REAL de 32 bits) la diferencia máxima es 0~Hz (\codigo{lazo\_flotante\_EMULADO.csv}).
-\aviso{La rutina \textbf{no se cargó ni probó en el PLC}. Antes de la entrega: importarla en \codigo{brazo\_gemelo.mwp}, con los drivers desenergizados correr \codigo{pi\_discreto.py flotante --puerto COMx} y medir Q1.0 con el osciloscopio. Cerrar el lazo de verdad sigue requiriendo un sensor de posición.}
+\subsection{Bitácora lazo abierto frente a lazo cerrado (simulación)}\label{sec:bitacora}
+El entregable 44 pide documentar la mejora al cerrar el lazo. Como no se puede medir en la planta, se simuló con el modelo identificado (\codigo{lazo\_abierto\_vs\_cerrado.py}) el caso que más afecta a un brazo con motores paso a paso: el carro X va de 0 a 100~mm y, mientras pasa entre 40 y 70~mm, el motor pierde el 5~\% de los pulsos (perturbación \textbf{supuesta}: atasco o falta de lubricación). Se comparan tres casos:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}X c c c c}
+\toprule
+\textbf{Caso} & \textbf{Cuenta final} & \textbf{Posición real} & \textbf{Error real} & \textbf{Llega a $\pm$0,05~mm}\\
+\midrule
+A. Lazo abierto (programa actual) & 100,00~mm & 98,41~mm & 1,59~mm & nunca\\
+B. PI cerrado sobre la cuenta de pulsos & 100,00~mm & 98,41~mm & 1,59~mm & nunca\\
+C. PI cerrado sobre un encoder de 0,01~mm (propuesta) & 101,59~mm & 100,00~mm & 0,00~mm & 5,2~s\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{../../../../laboratorios/lab06_control_discreto_y_middleware/lazo_abierto_vs_cerrado.png}
+\caption{Lazo abierto, lazo «cerrado» sobre la cuenta y lazo cerrado con encoder ante la misma pérdida de pasos (\textbf{simulación}).}
+\end{figure}
+\paragraph{Lectura de la bitácora.} En A y B el PLC termina convencido de que llegó a 100~mm, porque su cuenta lo dice, pero el carro quedó 1,59~mm corto, y el error se repetiría y acumularía en cada movimiento hasta el siguiente homing. B confirma la demostración de la sección~\ref{sec:porque}: cerrar el lazo sobre la cuenta no cambia nada. En C el encoder ve los pasos perdidos y el PI manda 1,59~mm más de pulsos hasta que la posición real llega a la referencia. La mejora cualitativa que pide la guía es esa: \textbf{el lazo cerrado convierte un error invisible y acumulativo en un error que se corrige solo}.
 
 \section{ETN-1034: escalado y lógica de eventos discretos}
 \subsection{Escalado a unidades de ingeniería}
-Los registros del PLC están en pulsos. El middleware los convierte con las constantes de calibración:
+El brazo no tiene entradas analógicas (no hay módulo EM 231), así que no hay cuentas de un ADC que escalar. El equivalente es pasar los pulsos contados a unidades de ingeniería con las constantes de calibración:
 \begin{center}\small
 \begin{tabular}{l c c l}
 \toprule
 \textbf{Eje} & \textbf{Registro} & \textbf{Constante} & \textbf{Unidad}\\
 \midrule
-base & pulsos contados & 190,3 pulsos/° (medido) & grados\\
-carro X & pulsos contados & 200 pulsos/mm (SUPUESTO husillo 5~mm) & mm\\
-carro Y & pulsos contados & 200 pulsos/mm (SUPUESTO husillo 5~mm) & mm\\
+base & pulsos contados & 190,3 pulsos/° (medido con transportador) & grados\\
+carro X & pulsos contados & 200 pulsos/mm (SUPUESTO husillo de 5~mm) & mm\\
+carro Y & pulsos contados & 200 pulsos/mm (SUPUESTO husillo de 5~mm) & mm\\
 \bottomrule
 \end{tabular}
 \end{center}
-El brazo no tiene entradas analógicas (no hay módulo EM 231), así que no hay escalado de cuentas del ADC.
+El escalado se hace en el middleware (\codigo{brazo.py}) y en la cinemática (\codigo{web/js/cinematica.js}); el PLC trabaja en pulsos enteros, que es lo que necesita el PTO.
 
 \subsection{Supervisión por eventos y parada}
 El programa \codigo{brazo\_gemelo} corta los trenes de pulsos de forma determinista ante:
 \begin{itemize}
-\item el pulsador de paro (I0.6) o el selector en manual (I0.5 = 0);
+\item el pulsador de paro (I0.6) o el cambio del selector a manual (I0.5 = 0);
 \item un final de carrera en la dirección del movimiento;
 \item el \textbf{watchdog}: con una orden de la PC en curso, el latido \codigo{VW1102} debe cambiar cada 2~s; si la PC deja de responder, el PLC detiene el movimiento (error 3);
 \item una orden fuera de recorrido o sin homing, que se rechaza antes de mover.
 \end{itemize}
-La secuencia de homing, que coordina los ejes con estos eventos, está modelada como red de Petri en el manual técnico (capítulo 7).
+La secuencia de homing, que coordina los ejes con estos eventos, está modelada como red de Petri en el manual técnico (capítulo 7). El PI, cuando se conecte, debe quedar subordinado a estos mismos eventos: la rutina de interrupción calcula $u(k)$, pero quien habilita el tren de pulsos sigue siendo la lógica de seguridad del ciclo principal.
+\pendiente{Verificar en la planta cada evento de corte con un movimiento largo en curso (paso B de la sesión en la planta) y anotar el resultado de cada uno.}
 
 \section{ETN-1000: middleware de telemetría}
 \subsection{Lectura cíclica del PLC}
@@ -140,17 +219,82 @@ INSERT INTO muestra (ciclo_id, variable_id, instante, valor) VALUES (%s, %s, %s,
 \subsection{Latencia y carga sobre el PLC}
 El PLC tiene un solo maestro PPI (la app) y la tasa de lectura está limitada por el protocolo, no por la app: unos 6 ciclos por segundo. Los clientes web no consultan al PLC; leen el último estado guardado por la app. Así, aunque haya varios navegadores conectados, el PLC recibe siempre la misma carga.
 
+\section{Propuestas para el siguiente semestre}\label{sec:propuestas}
+Lo que este laboratorio no pudo cerrar depende de una sola cosa: medir la posición real. Se proponen tres niveles, de menor a mayor inversión; cada uno es útil por sí solo.
+
+\subsection{Nivel 1: sin hardware nuevo}
+\begin{enumerate}
+\item \textbf{Detección de pasos perdidos en el homing.} Al volver a la referencia, el PLC sabe cuántos pulsos debería tardar en pisar el final de carrera: los que tiene contados. Si guarda la cuenta en el instante en que el final cambia de estado (interrupción por flanco de la entrada), la diferencia entre lo esperado y lo contado es el \textbf{error real de posición acumulado} del recorrido. Es una medición indirecta pero real, sin sensor nuevo, y daría el primer dato de cuántos pasos pierde la planta en operación normal.
+\item \textbf{Perfil de velocidad con rampa.} Hoy cada paquete arranca a la frecuencia ordenada. El PTO del S7-200 admite perfiles de varios segmentos: arrancar y frenar en rampa reduce el par de aceleración, que es la causa más común de pérdida de pasos. Con la detección del punto 1 se puede medir la frecuencia máxima sin pérdida y comparar con y sin rampa.
+\item \textbf{Prueba del PI en lazo flotante y verificación de $T_s$} en el PLC real, para dejar la rutina aprobada.
+\end{enumerate}
+
+\subsection{Nivel 2: encoders leídos por el PLC}
+La CPU 224 tiene 6 contadores rápidos de 30~kHz, utilizables con 2 encoders incrementales en cuadratura hasta 20~kHz (hoja de datos 6ES7214-1AD23, en \codigo{planta/datasheets/}). Para los carros, un encoder de 1000 pulsos por vuelta en el eje del motor, contado en cuadratura (4000 cuentas por vuelta) con un husillo de 5~mm (SUPUESTO), da $5/4000 = 0{,}00125$~mm por cuenta; a la velocidad máxima (5~kHz de pulsos, 25~mm/s, 5 vueltas/s) son 5~kHz por canal, dentro del límite.
+\begin{itemize}
+\item \textbf{Entradas}: los contadores rápidos usan entradas fijas del bloque I0.0--I1.5, que hoy están todas ocupadas por los finales, el selector y la botonera. Hay que pasar la botonera a un módulo de entradas digitales de ampliación (la CPU admite hasta 7 módulos S7-22x) para liberar las entradas de los contadores.
+\item \textbf{Tercer eje}: con dos encoders en cuadratura cubiertos, el tercero puede leerse en un contador de una fase con el sentido tomado de la salida de dirección que ya maneja el PLC.
+\item Con eso el PI de este laboratorio se cierra cambiando una sola línea de la rutina: $y(k)$ pasa de la cuenta al contador rápido.
+\end{itemize}
+
+\subsection{Nivel 3: drivers paso a paso en lazo cerrado}
+Una alternativa que no cambia el PLC: reemplazar los motores y drivers por motores paso a paso con encoder integrado y drivers de lazo cerrado. El driver compara internamente la posición del encoder con los pulsos recibidos y corrige los pasos perdidos, y entrega una salida de alarma si no puede. El PLC sigue mandando pulsos como hoy, y la alarma entra como una entrada más al watchdog. No permite el control óptimo del laboratorio 7 desde el PLC, pero elimina el error invisible de la bitácora.
+
+\section{Evaluación frente a la guía 6}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{c >{\raggedright}p{1.7cm} >{\raggedright}p{4.2cm} >{\raggedright}X c}
+\toprule
+\textbf{Nº} & \textbf{Quién} & \textbf{Tarea de la guía} & \textbf{Qué se hizo} & \textbf{Estado}\\
+\midrule
+31 & ETN-902 & Conversión de $D(z)$ a ecuación de diferencias & PI por ubicación de polos, $b_0 = 1600$, $b_1 = -1520$~Hz/mm; forma de la guía con $a_1 = -1$, $a_2 = 0$ & \cumple\\
+32 & ETN-902 & Rutina por interrupción temporizada (SMB34) & \codigo{pi\_lazo\_flotante.awl}: SMB34 = 25, ATCH INT0, 10; verificada contra el emulador; falta cargarla en el PLC & \parcial\\
+33 & ETN-902 & Registros de $e(k-1)$ y $u(k-1)$ & VD1312 y VD1320, con antiwindup & \cumple\\
+34 & ETN-1034 & Escalado analógico a unidades de ingeniería & no hay entradas analógicas; escalado de pulsos a mm y grados con constantes de calibración & \parcial\\
+35 & ETN-1034 & Lógica de eventos que corta el tren ante fallas & paro, selector, finales, watchdog y validación de órdenes en \codigo{brazo\_gemelo}; falta la verificación en la planta & \parcial\\
+36 & ETN-1000 & Lectura cíclica de PV, MV y DV & lectura PPI cada $\approx$155~ms de posiciones (PV) y frecuencias (MV); el brazo no tiene DV medible & \cumple\\
+37 & ETN-1000 & JSON e INSERT parametrizado en PostgreSQL & \codigo{/api/estado} en JSON y \codigo{telemetria.py}; probado con la planta real & \cumple\\
+38 & Auxiliar & Jitter de $T_s$ con osciloscopio & Q1.0 preparado; medición en la sesión en la planta & \parcial\\
+39 & Auxiliar & Auditoría de inserción & 27\,074 muestras reales, 0 duplicadas, 0 truncadas & \cumple\\
+40 & Docente & Aprobación del lazo flotante & prueba automatizada lista; falta correrla en el PLC & \parcial\\
+41 & Docente & Latencia del middleware & un solo maestro PPI, $\approx$6 lecturas/s; los clientes web no consultan al PLC & \cumple\\
+42 & Entregable & Código del PLC con interrupción y ecuación & \codigo{brazo\_gemelo.mwp} y \codigo{pi\_lazo\_flotante.awl} & \parcial\\
+43 & Entregable & Flujo del middleware & app Python con JSON e inserción en PostgreSQL & \cumple\\
+44 & Entregable & Bitácora lazo abierto frente a cerrado & simulación con pérdida de pasos; no medible sin sensor de posición & \parcial\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
 \section{Entregables (Definition of Done)}
 \begin{dod}
-Código del PLC (.mwp) con interrupción y ecuación de diferencias & \parcial & \codigo{brazo\_gemelo.mwp} (posicionamiento y watchdog) y \codigo{pi\_lazo\_flotante.awl} (PI por interrupción, SMB34 = 25~ms); falta cargarlo y probarlo en el PLC\\
+Código del PLC (.mwp) con interrupción y ecuación de diferencias & \parcial & \codigo{brazo\_gemelo.mwp} (posicionamiento y watchdog) y \codigo{pi\_lazo\_flotante.awl} (PI por interrupción, SMB34 = 25~ms), verificada contra el emulador; falta cargarla y probarla en el PLC\\
 Flujo del middleware (Python) con JSON e inserción en PostgreSQL & \cumple & \codigo{brazo.py} (PPI), \codigo{gemelo\_brazo.py} (JSON) y \codigo{telemetria.py} (PostgreSQL); probado con la planta real: 27\,074 muestras sin duplicados ni truncadas (\codigo{salida\_auditoria\_insercion.txt})\\
-Bitácora lazo abierto frente a lazo cerrado & \falta & no hay lazo cerrado (sin sensor de posición)\\
+Bitácora lazo abierto frente a lazo cerrado & \parcial & simulación con pérdida de pasos (\codigo{lazo\_abierto\_vs\_cerrado.py}); la medición real requiere un sensor de posición\\
 \end{dod}
 
-\section{Pendientes antes de la entrega}
+\section{Conclusiones}
+\subsection{Equipo de control (ETN-902 / ETN-1034)}
 \begin{enumerate}
-\item Cargar \codigo{pi\_lazo\_flotante.awl}, correr la prueba de lazo flotante contra el PLC con los drivers desenergizados y medir Q1.0 con el osciloscopio (periodo y jitter).
-\item Para cerrar el lazo: sensor de posición (encoder leído con HSC); sin él, la bitácora lazo abierto frente a lazo cerrado solo puede ser simulada.
+\item El PLC ya ejecuta una ecuación de diferencias, pero en lazo abierto: su única información de posición es la cuenta de los pulsos que él mismo envía.
+\item Cerrar el lazo sobre esa cuenta no sirve: se demostró que el error del controlador no contiene la perturbación de los pasos perdidos, y la simulación lo confirma (el mismo error de 1,59~mm con y sin «lazo cerrado»).
+\item El PI discreto quedó diseñado, programado en una interrupción de 25~ms y verificado contra el emulador; queda listo para la prueba de lazo flotante en el PLC y para cerrarse de verdad cuando haya un encoder.
+\item La lógica de eventos del programa corta el tren de pulsos ante paro, cambio de modo, finales y pérdida de la PC; falta verificar cada caso en la planta.
 \end{enumerate}
+\subsection{Equipo de cómputo (ETN-1000)}
+\begin{enumerate}
+\item El middleware funcionó con la planta real: 27\,074 muestras de cinco variables, sin duplicados ni registros truncados, con un periodo de 1~s.
+\item El diseño en un hilo aparte y con un solo maestro PPI evita que la base o los clientes web carguen al PLC.
+\end{enumerate}
+
+\appendix
+\section{Código fuente}\label{anx:codigo6}
+Código sin cambios del repositorio (rutas relativas a \codigo{documentos/laboratorios/lab06\_control\_discreto\_y\_middleware/}).
+\subsection{Diseño del PI y prueba de lazo flotante: \codigo{pi\_discreto.py}}
+\lstinputlisting[style=py]{../../../../laboratorios/lab06_control_discreto_y_middleware/pi_discreto.py}
+\subsection{Bitácora simulada: \codigo{lazo\_abierto\_vs\_cerrado.py}}
+\lstinputlisting[style=py]{../../../../laboratorios/lab06_control_discreto_y_middleware/lazo_abierto_vs_cerrado.py}
+\subsection{Rutina de interrupción: \codigo{pi\_lazo\_flotante.awl}}
+\lstinputlisting[style=salida]{../../../../../programas/gemelo-digital/plc/pi_lazo_flotante.awl}
+\subsection{Auditoría de inserción: \codigo{auditoria\_insercion.sql}}
+\lstinputlisting[style=sql]{../../../../laboratorios/lab06_control_discreto_y_middleware/auditoria_insercion.sql}
 
 \end{document}

@@ -1,28 +1,76 @@
-% Informe de avance del laboratorio 8: redes industriales, API REST y cierre del proyecto
-% Compilar desde esta carpeta: pdflatex informe_lab08.tex (dos veces)
+% Informe del laboratorio 8: redes industriales, API REST y cierre del proyecto
+% Compilar desde esta carpeta: pdflatex informe_lab08.tex (dos veces), o python3 desarrollo/compilar_documentos.py lab08
 \documentclass[a4paper,11pt]{article}
 \input{../informe_comun}
 
 \begin{document}
-\portada{8}{Interoperabilidad industrial, API REST del ERP y cierre del proyecto (informe de avance)}{martes 8 de diciembre de 2026}{martes 22 de diciembre de 2026}{semanas 18 a 20}
+\portada{8}{Interoperabilidad industrial, API REST del ERP y cierre del proyecto}{martes 8 de diciembre de 2026}{martes 22 de diciembre de 2026}{semanas 18 a 20}
 
 \tableofcontents
 \newpage
 
-\nota{\textbf{Informe de avance.} Funcionan la pasarela Modbus TCP del brazo (probada con el PLC simulado), la API REST de históricos con token, la telemetría con la planta real y los respaldos programados. Faltan la red física con las otras plantas y el lazo cerrado.}
+\section{Introducción}
+El laboratorio 8 cierra el semestre: integra las plantas del laboratorio en una red industrial Modbus, expone los históricos de la base por una API REST, deja el dashboard en producción y entrega el repositorio y el manual técnico finales. Este informe documenta cómo se integró el brazo XK-JS1-1 a esa arquitectura, qué se probó, qué no se puede demostrar con el hardware actual y por qué, y reúne en un solo lugar las mejoras propuestas para el brazo en el siguiente semestre.
 
 \section{Objetivos}
 \begin{itemize}
-\item \textbf{ETN-902 / ETN-1034}: unificar las cuatro plantas en una red Modbus TCP / RTU (RS-485), mapear los registros de cada variable y validar el sistema bajo operación continua.
+\item \textbf{ETN-902 / ETN-1034}: unificar las plantas en una red Modbus TCP / RTU (RS-485), mapear los registros de cada variable, medir la calidad de las tramas y validar el sistema bajo operación continua.
 \item \textbf{ETN-1000}: exponer la base PostgreSQL con una API REST protegida por token, programar respaldos y poner en producción el dashboard.
 \end{itemize}
 
-\section{ETN-902 / ETN-1034: integración del brazo a la red}
-\subsection{Protocolo actual}
-El brazo se comunica con la PC por \textbf{PPI} (protocolo propietario de Siemens) en el puerto 0 RS-485 a 9600~bit/s; el manual técnico (capítulo 9) lo documenta byte a byte, con su suma de verificación (FCS). Se eligió PPI porque no necesita cambiar el programa del PLC ni comprar módulos.
+\section{Punto de partida y plan del laboratorio}
+Al empezar el laboratorio el brazo ya tenía: la app del gemelo comunicada con el PLC por PPI, con watchdog y control de acceso por roles; la telemetría en PostgreSQL probada con la planta real; y el dashboard sobre la API de la app. Faltaba que el brazo hablara el protocolo común del laboratorio (Modbus) y que la base fuera accesible para agentes externos de forma segura. El plan:
+\begin{enumerate}
+\item Elegir cómo exponer el brazo por Modbus sin perder la comunicación PPI de la que dependen la app y el watchdog.
+\item Definir el mapa de registros y medir la calidad de las tramas.
+\item Completar la API de históricos, auditarla con clientes concurrentes y programar los respaldos.
+\item Preparar la prueba de estrés con setpoints aleatorios para correrla en la planta.
+\item Revisar el estado del repositorio final y proponer el camino del siguiente semestre.
+\end{enumerate}
 
-\subsection{Camino hacia Modbus RTU}
-El S7-200 puede ser esclavo Modbus RTU en el puerto 0 con la librería Modbus de STEP 7-Micro/WIN (\codigo{MBUS\_INIT} / \codigo{MBUS\_SLAVE}). En ese caso el puerto 0 deja de hablar PPI mientras el esclavo está activo, y el middleware tendría que pasar de PPI a Modbus. Mapeo propuesto de registros de retención (dirección base 40001), con las variables ya definidas en la base de datos:
+\section{Alcance y limitaciones}
+\begin{itemize}
+\item La red física con las otras plantas (cableado STP, direccionamiento IP con la planta de nivel) depende de las otras escuadras y del auxiliar; aquí se deja el brazo listo para conectarse.
+\item La demostración en lazo cerrado avanzado (entregable 70) requiere el sensor de posición que el brazo no tiene (laboratorios 6 y 7).
+\item La pasarela Modbus TCP y la API se probaron con el PLC simulado; la telemetría y la base, con la planta real.
+\end{itemize}
+
+\section{Marco teórico}
+\subsection{Modbus RTU y Modbus TCP}
+Modbus es un protocolo maestro--esclavo: el maestro pide y el esclavo responde. Los datos se organizan en tablas; los \textbf{registros de retención} (direcciones 4xxxx) son palabras de 16 bits que se leen con la función 03 y se escriben con las 06 y 16.
+\begin{itemize}
+\item \textbf{Modbus RTU} viaja por línea serie (RS-485): cada trama lleva la dirección del esclavo, la función, los datos y un \textbf{CRC-16} (polinomio 0xA001 reflejado, valor inicial 0xFFFF). Si el CRC no coincide, el receptor descarta la trama; las estadísticas de CRC incorrecto miden la calidad del bus.
+\item \textbf{Modbus TCP} lleva la misma PDU sobre TCP/IP, con una cabecera MBAP (identificador de transacción, protocolo, longitud y unidad) en lugar del CRC, porque TCP ya garantiza la integridad.
+\end{itemize}
+\subsection{API REST}
+Una API REST expone recursos por URL (\codigo{/api/v1/telemetria/planta/1}) con métodos HTTP (GET para leer, POST para acciones) y respuestas en JSON. El acceso se controla con un token en la cabecera \codigo{Authorization: Bearer}.
+
+\section{ETN-902 / ETN-1034: integración del brazo a la red}
+\subsection{Protocolo actual y el conflicto del puerto}
+El brazo se comunica con la PC por \textbf{PPI} (protocolo de Siemens) en el puerto 0 RS-485 a 9600~bit/s; el manual técnico (capítulo 9) lo documenta byte a byte. La CPU 224 tiene \textbf{un solo puerto}. Si el PLC se configura como esclavo Modbus RTU (librería Modbus de STEP 7-Micro/WIN, \codigo{MBUS\_INIT} / \codigo{MBUS\_SLAVE}), ese puerto deja de hablar PPI mientras el esclavo está activo: la app pierde la comunicación y con ella el watchdog. Por eso se implementaron los dos caminos.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=5mm and 9mm, every node/.style={font=\scriptsize}]
+\node[cajab, text width=2.3cm] (p1) {Planta 1\\PLC};
+\node[cajab, below=of p1, text width=2.3cm] (p2) {Planta 2\\PLC};
+\node[cajab, below=of p2, text width=2.3cm] (p3) {Planta 3 (nivel)\\MicroLogix 1100};
+\node[cajan, below=of p3, text width=2.3cm] (br) {Brazo XK-JS1-1\\S7-200 CPU 224};
+\node[cajan, right=12mm of br, text width=2.6cm] (app) {PC del brazo\\app del gemelo\\(pasarela PPI $\to$ Modbus TCP)};
+\node[cajab, right=30mm of p2, text width=2.8cm] (mw) {Middleware y\\PostgreSQL};
+\node[cajab, right=of mw, text width=2.2cm] (api) {API REST\\$\to$ dashboard ERP};
+\draw[flecha] (p1.east) -- (mw);
+\draw[flecha] (p2.east) -- node[above]{Modbus TCP / RTU} (mw);
+\draw[flecha] (p3.east) -- (mw);
+\draw[dflecha] (br) -- node[above]{PPI} (app);
+\draw[flecha] (app) -- node[right]{Modbus TCP} (mw);
+\draw[flecha] (mw) -- (api);
+\end{tikzpicture}
+\caption{Arquitectura de la guía 8 y cómo entra el brazo: por la pasarela Modbus TCP de su PC (implementada). El esclavo RTU directo (escrito, sin probar) reemplazaría la flecha PPI.}
+\end{figure}
+
+\subsection{Mapa de registros (tarea 58)}
+El mismo mapa sirve para los dos caminos (\codigo{mapa\_registros\_modbus.md}, en la carpeta del laboratorio):
 \begin{center}\small
 \begin{tabular}{c >{\ttfamily}l l l}
 \toprule
@@ -33,28 +81,32 @@ El S7-200 puede ser esclavo Modbus RTU en el puerto 0 con la librería Modbus de
 40005--40006 & ZI-103 & posición del carro Y (pulsos, 32 bits) & PV\\
 40007 & SY-100 & frecuencia del tren X/Y (Hz) & MV\\
 40008 & SY-101 & frecuencia del tren de la base (Hz) & MV\\
-40009 & -- & entradas I0.0--I1.5 (bits) & --\\
-40010 & -- & salidas Q0.0--Q0.7 (bits) & --\\
+40009 & -- & entradas I0.0--I1.5 (bits) & estado\\
+40010 & -- & salidas Q0.0--Q0.7 (bits) & estado\\
+40011--40013 & ZI-10x & posiciones en 0,1° y 0,1~mm (solo pasarela) & PV escalada\\
+40014 & -- & conectado, referenciado, en movimiento, garra, automático, error & estado\\
+40015 & -- & contador de lecturas (la pasarela está viva) & diagnóstico\\
 \bottomrule
 \end{tabular}
 \end{center}
-La guía propone 40001 = PV, 40002 = MV, 40003 = DV; aquí se usan dos registros por posición porque los pulsos de un recorrido completo (34\,000) y la base ($\pm$50\,000) no caben siempre en 16 bits con signo. El brazo no tiene DV medible.
+\paragraph{Por qué no es 40001 = PV, 40002 = MV, 40003 = DV.} El brazo tiene tres PV y dos MV; las posiciones en pulsos (34\,000 en un recorrido completo, $\pm$50\,000 en la base) no caben siempre en 16 bits con signo, por eso usan dos registros. El brazo \textbf{no tiene DV medible}: no hay sensor de perturbación.
 
-Este mapa está escrito en \codigo{gemelo-digital/plc/modbus\_esclavo\_rtu.awl} (con \codigo{MBUS\_INIT} a 9600~bit/s, paridad par, esclavo 1, registros desde \codigo{VW2000}). Como el puerto 0 deja de hablar PPI mientras el esclavo está activo, el esclavo se habilita con una marca (M10.0). \textbf{No se probó en el PLC.}
+\subsection{Esclavo Modbus RTU en el S7-200}
+\codigo{programas/gemelo-digital/plc/modbus\_esclavo\_rtu.awl} configura \codigo{MBUS\_INIT} a 9600~bit/s, paridad par, esclavo 1, registros desde \codigo{VW2000}, y copia en cada ciclo el estado de \codigo{brazo\_gemelo} a esa zona. El esclavo se habilita con la marca M10.0 para poder volver a PPI. Si el esclavo queda activo y no se puede apagar por el puerto, pasar el interruptor del PLC a STOP devuelve el puerto a PPI. \textbf{No se probó en el PLC}; el procedimiento está en el paso E de la sesión en la planta.
 
 \subsection{Pasarela Modbus TCP (implementada)}
-Para no perder la app ni el watchdog, se implementó la alternativa sin conflicto: la PC del brazo publica lo que lee por PPI como \textbf{esclavo Modbus TCP} (\codigo{gemelo-digital/app/modbus.py}, opción \codigo{--modbus}, puerto 5020). Usa el mismo mapa (40001--40010) y agrega 40011--40013 (posiciones en décimas de grado o de mm), 40014 (estado: conectado, referenciado, en movimiento, garra, automático, error) y 40015 (contador de lecturas, para saber que la pasarela está viva). Atiende las funciones 03 y 04. Las escrituras responden con la excepción 01: nadie puede mover el brazo desde la red industrial sin pasar por el mando y el watchdog de la app.
+Para no perder la app ni el watchdog, la PC del brazo publica lo que lee por PPI como \textbf{esclavo Modbus TCP} (\codigo{programas/gemelo-digital/app/modbus.py}, opción \codigo{--modbus}, puerto 5020). Atiende las funciones 03 y 04; las escrituras responden con la excepción 01 (función no permitida): nadie puede mover el brazo desde la red industrial sin pasar por el mando y el watchdog de la app.
 
-\subsection{Pruebas y estadísticas de tramas (tarea 59)}
-El mismo módulo trae un maestro de prueba TCP y RTU (RS-485, CRC-16/Modbus) que cuenta respuestas correctas, sin respuesta, con CRC incorrecto y excepciones, y mide el tiempo de respuesta:
+\subsection{Estadísticas de tramas (tarea 59)}
+El mismo módulo trae un maestro de prueba TCP y RTU que cuenta respuestas correctas, sin respuesta, con CRC incorrecto y excepciones:
 \begin{lstlisting}[language=bash]
-python3 modbus.py cliente --tcp 127.0.0.1:5023 --repetir 1000            # pasarela de la app
-python3 modbus.py cliente --rtu COM5 --baudios 9600 --esclavo 1 --repetir 1000   # S7-200 con MBUS_SLAVE
+python3 modbus.py cliente --tcp 127.0.0.1:5020 --repetir 1000                            # pasarela
+python3 modbus.py cliente --rtu /dev/ttyUSB0 --baudios 9600 --esclavo 1 --repetir 1000   # S7-200
 \end{lstlisting}
 \begin{center}\small
 \begin{tabular}{l c}
 \toprule
-\textbf{Prueba (18/11/2026, app con PLC simulado)} & \textbf{Resultado}\\
+\textbf{Prueba (app con PLC simulado)} & \textbf{Resultado}\\
 \midrule
 CRC de la trama de referencia \codigo{01 03 00 00 00 01} & \codigo{84 0A} (correcto)\\
 1000 lecturas de 40001--40015 por Modbus TCP & 1000 correctas, 0 errores (0,00~\%)\\
@@ -64,25 +116,32 @@ Escritura (función 06) & excepción 01, función no permitida\\
 \bottomrule
 \end{tabular}
 \end{center}
-La posición leída por Modbus coincidió con la de la app (20,0°, 100,0~mm, 50,0~mm; salida completa en \codigo{salida\_modbus\_tcp.txt}).
-\aviso{Falta lo físico: el cableado STP al anillo de datos, el direccionamiento IP con la planta de nivel (MicroLogix 1100) y las estadísticas de CRC en el bus RS-485 real, que solo se pueden medir con las otras plantas conectadas.}
+La posición leída por Modbus coincidió con la de la app (salida completa en \codigo{salida\_modbus\_tcp.txt}).
+
+\subsection{Prueba de estrés con setpoints aleatorios (tarea 61)}
+\codigo{prueba\_estres.py} manda poses aleatorias (base $\pm$60°, carros 10--160~mm, 1000--4000~Hz, dentro de los límites probados) y, en paralelo, lee la pasarela Modbus TCP cada 0,2~s. Registra si cada orden se aceptó, la duración, la posición que informa el PLC al terminar, los errores del PLC, las lecturas sin conexión y la tasa de error de las tramas. La semilla aleatoria queda en el registro para repetir la misma secuencia. Ensayada contra la app con el PLC simulado: 4 movimientos aceptados y 235 lecturas Modbus sin errores.
+\paragraph{Limitación.} Sin sensor de posición la prueba no detecta pasos perdidos: la posición registrada es la cuenta del PLC. El procedimiento de la sesión en la planta agrega una marca en una pose fija antes y después de la prueba para medir a mano cuánto se corrió la garra.
+\pendiente{Correr \codigo{prueba\_estres.py --movimientos 20 --modbus} con la planta real y medir la deriva de la marca (paso A de la sesión en la planta).}
+
+\subsection{Por qué no hay demostración en lazo cerrado avanzado}
+El entregable 70 pide la planta funcionando en lazo cerrado avanzado y transmitiendo por Modbus. La transmisión sí se puede demostrar (pasarela TCP). El lazo cerrado no, por las dos razones de los laboratorios 6 y 7: no hay medición de la posición real (la cuenta de pulsos no ve los pasos perdidos) y los dos carros comparten un tren de pulsos, lo que hace imposible el LQR de los tres ejes. Lo que se puede mostrar en la defensa es el gemelo siguiendo a la planta, la telemetría real en el dashboard, la API, Modbus y la simulación de lo que daría el lazo cerrado con un encoder.
 
 \section{ETN-1000: API REST del ERP}
 \subsection{API de operación}
 La app del gemelo expone desde los laboratorios 6 y 7 la API de \emph{operación} en tiempo real: \codigo{GET /api/estado}, \codigo{GET /api/info}, \codigo{POST /api/orden/\{nombre\}} y \codigo{POST /api/mando}.
 
-\subsection{API de históricos (implementada)}
-\codigo{gemelo-digital/app/api\_erp.py}, servida por la misma app, con JSON y acceso por token. Se implementó con la biblioteca estándar de Python y \codigo{psycopg}, en lugar de FastAPI, para no agregar dependencias a la PC del laboratorio:
+\subsection{API de históricos (tarea 62)}
+\codigo{programas/gemelo-digital/app/api\_erp.py}, servida por la misma app, con JSON y acceso por token. Se implementó con la biblioteca estándar de Python y \codigo{psycopg}, en lugar de FastAPI, para no agregar dependencias a la PC del laboratorio:
 \begin{center}\small
 \begin{tabularx}{\linewidth}{>{\ttfamily\raggedright}p{6.4cm} >{\raggedright\arraybackslash}X}
 \toprule
 \textrm{\textbf{Endpoint}} & \textbf{Respuesta}\\
 \midrule
 POST /api/v1/token & \{usuario, clave\} $\to$ token para \codigo{Authorization: Bearer}\\
-GET /api/v1/telemetria/planta/\{id\} & serie de tiempo: \codigo{?tag=\&desde=\&hasta=\&cada=\&limite=}; \codigo{\&formato=csv} para descargar\\
+GET /api/v1/telemetria/planta/\{id\} & serie de tiempo: \codigo{?tag=\&desde=\&hasta=\&cada=\&limite=}; \codigo{\&formato=csv} para descargar (no para el rol público)\\
 GET /api/v1/alertas/activas & alarmas cuyo último evento está activo\\
 GET /api/v1/alertas & historial de eventos de alarma\\
-GET /api/v1/ciclos, /api/v1/ordenes & ciclos de operación y órdenes con su resultado\\
+GET /api/v1/ciclos, /api/v1/ordenes & ciclos de operación y órdenes con su resultado (órdenes: no para el rol público)\\
 GET /api/v1/kpi & indicadores del dashboard (eficiencia homeostática)\\
 GET /api/v1/sesiones & registro de ingresos (solo operador)\\
 POST /api/v1/planta/rearmar & vuelve a poner la planta en operación tras un disparo del trigger (solo operador)\\
@@ -92,17 +151,17 @@ POST /api/v1/planta/rearmar & vuelve a poner la planta en operación tras un dis
 Sin token o con un token inválido responde 401; con un rol sin permiso, 403; con parámetros mal formados (fecha, id), 400 con el motivo. Todas las consultas son parametrizadas.
 
 \subsection{Auditoría de endpoints (tarea 65)}
-\codigo{prueba\_api\_concurrente.py}: 10 clientes simultáneos con 50 peticiones cada uno sobre seis rutas, por HTTPS con token de observador (18/11/2026, PLC simulado, base de prueba con 20\,000 muestras): \textbf{500 de 500 respuestas JSON válidas (100~\%)}, 228 peticiones/s, mediana de 25~ms por ruta y 110~ms para \codigo{/kpi} (salida en \codigo{salida\_api\_concurrente.txt}).
+\codigo{prueba\_api\_concurrente.py}: 10 clientes simultáneos con 50 peticiones cada uno sobre seis rutas, por HTTPS con token (PLC simulado, base de prueba con 20\,000 muestras): \textbf{500 de 500 respuestas JSON válidas (100~\%)}, 228 peticiones/s, mediana de 25~ms por ruta y 110~ms para \codigo{/kpi} (salida en \codigo{salida\_api\_concurrente.txt}).
 
-\subsection{Respaldos (tarea 63)}
-\codigo{database/scripts/respaldo.sh} (Linux, con cron) y \codigo{respaldo.bat} (Windows, con el Programador de tareas) hacen \codigo{pg\_dump -Fc}, verifican que el archivo se pueda leer con \codigo{pg\_restore -l} y conservan los últimos 30. \textbf{Programado en la PC del laboratorio} (cron, todos los días a las 23:00, respaldos en \codigo{\textasciitilde/respaldos\_brazo4gdl/}). Prueba: respaldo de la base \codigo{brazo4gdl} (544~kB) restaurado en una base nueva con las mismas cantidades de filas que la original (73\,010 muestras, 579 órdenes, 199 eventos de alarma, 29 ciclos); registro en \codigo{database/scripts/registro\_respaldo.txt}.
+\subsection{Respaldos programados (tarea 63)}
+\codigo{documentos/database/scripts/respaldo.sh} (Linux, con cron) y \codigo{respaldo.bat} (Windows, con el Programador de tareas) hacen \codigo{pg\_dump -Fc}, verifican que el archivo se pueda leer con \codigo{pg\_restore -l} y conservan los últimos 30. Quedó \textbf{programado en la PC del laboratorio} todos los días a las 23:00, con los respaldos en \codigo{\textasciitilde/respaldos\_brazo4gdl/}. Prueba: el respaldo de la base \codigo{brazo4gdl} (544~kB) se restauró en una base nueva con las mismas cantidades de filas que la original (73\,010 muestras, 579 órdenes, 199 eventos de alarma, 29 ciclos); registro en \codigo{registro\_respaldo.txt}.
 \begin{lstlisting}[language=bash]
 0 23 * * * R=".../Brazo-de-4-grados-de-libertad"; S="$R/documentos/database/scripts/respaldo.sh"; \
   BRAZO_RESPALDOS="$HOME/respaldos_brazo4gdl" sh "$S" >> "$HOME/respaldos_brazo4gdl/respaldo.log" 2>&1
 \end{lstlisting}
 
 \subsection{Middleware: Python en lugar de Node-RED}
-La guía sugiere Node-RED para el middleware y acepta «scripts estructurados en Python» (guía 6, objetivo 1.2). Se eligió Python porque el S7-200 del brazo habla PPI, que Node-RED no trae de fábrica, y porque la misma app ya hace el watchdog, el control de acceso y la pasarela Modbus. El equivalente al flujo de Node-RED (leer, empaquetar en JSON, insertar en PostgreSQL) está en \codigo{programas/gemelo-digital/app/}: \codigo{brazo.py}, \codigo{gemelo\_brazo.py} y \codigo{telemetria.py}.
+La guía sugiere Node-RED y acepta «scripts estructurados en Python» (guía 6, objetivo 1.2). Se eligió Python porque el S7-200 del brazo habla PPI, que Node-RED no trae de fábrica, y porque la misma app ya hace el watchdog, el control de acceso y la pasarela Modbus. El equivalente al flujo de Node-RED (leer, empaquetar en JSON, insertar en PostgreSQL) está en \codigo{programas/gemelo-digital/app/}: \codigo{brazo.py}, \codigo{gemelo\_brazo.py} y \codigo{telemetria.py}.
 
 \section{Estado del cierre del proyecto}
 \begin{center}\small
@@ -110,22 +169,102 @@ La guía sugiere Node-RED para el middleware y acepta «scripts estructurados en
 \toprule
 \textbf{Componente del repositorio final} & \textbf{Estado} & \textbf{Dónde}\\
 \midrule
-Documentación y manuales técnicos & \cumple & \codigo{gemelo-digital/manual/} (manual técnico, guía completa, arquitectura, uso en Linux y Windows)\\
-Planos eléctricos IEC y P\&ID ISA-5.1 actualizados & \cumple & \codigo{documentacion/planos\_isa/}\\
-Código de control cargado en el PLC & \cumple & \codigo{gemelo-digital/plc/brazo\_gemelo.mwp}\\
-Scripts SQL con triggers & \cumple & \codigo{database/scripts/}, instalados en la PC del laboratorio (base \codigo{brazo4gdl})\\
-Middleware & \cumple & app Python: PPI, JSON e inserción en PostgreSQL probados con la planta real; pasarela Modbus TCP probada con el PLC simulado\\
-API REST y dashboard ERP & \cumple & \codigo{api\_erp.py} y \codigo{dashboard.html} (sección 3)\\
-Lazo cerrado y red Modbus & \parcial & pasarela Modbus TCP lista; faltan la red física y el sensor de posición\\
+Estructura del repositorio & \cumple & igual que la página: \codigo{planta/}, \codigo{documentos/}, \codigo{programas/}, \codigo{galeria/}, \codigo{repositorio/} (semestres pasados), \codigo{equipo/} y \codigo{versiones/}\\
+Documentación y manuales técnicos & \cumple & \codigo{programas/gemelo-digital/manual/} (manual técnico, guía completa, arquitectura, uso en Linux y Windows)\\
+Planos eléctricos IEC y P\&ID ISA-5.1 actualizados & \cumple & \codigo{documentos/documentacion/planos\_isa/}\\
+Código de control cargado en el PLC & \cumple & \codigo{programas/gemelo-digital/plc/brazo\_gemelo.mwp}\\
+Scripts SQL con triggers & \cumple & \codigo{documentos/database/scripts/}, instalados en la PC del laboratorio\\
+Middleware & \cumple & app Python: PPI, JSON e inserción en PostgreSQL probados con la planta real\\
+API REST y dashboard ERP & \cumple & \codigo{api\_erp.py} y \codigo{dashboard.html}\\
+Control de versiones & \cumple & ramas por tema y pull requests revisados antes de fusionar en \codigo{main}; la página los muestra en «Versiones»\\
+Lazo cerrado y red Modbus física & \parcial & pasarela Modbus TCP lista; faltan la red con las otras plantas y el sensor de posición\\
 \bottomrule
 \end{tabularx}
 \end{center}
 
+\section{Mejoras propuestas para el brazo en el siguiente semestre}\label{sec:mejoras}
+Esta sección reúne las propuestas de los laboratorios 6 y 7 con las de mantenimiento, seguridad y software. Están ordenadas por el esfuerzo que requieren; cada una se puede hacer sola.
+\begin{center}\small
+\begin{longtable}{>{\raggedright}p{3.6cm} >{\raggedright}p{7.2cm} >{\raggedright\arraybackslash}p{3.6cm}}
+\toprule
+\textbf{Mejora} & \textbf{Qué permite} & \textbf{Requiere}\\
+\midrule
+\endhead
+\multicolumn{3}{l}{\textbf{Con el hardware actual}}\\
+Detección de pasos perdidos en el homing & medir por primera vez el error real de posición acumulado: el PLC guarda su cuenta al pisar el final y la compara con la esperada & cambio en \codigo{brazo\_gemelo}\\
+Perfiles de velocidad con rampa & reducir la pérdida de pasos al arrancar y frenar; medir la frecuencia máxima segura & cambio en \codigo{brazo\_gemelo}\\
+LQR de un eje en el PLC sobre la cuenta & ejecutar la ley de la guía 7 en el PLC con frenado exponencial; sintonía de $\rho$ desde la HMI & interrupción del laboratorio 6\\
+Recalibrar la geometría & subir la fidelidad del gemelo del 82,3~\% al 95~\% que pide la guía 5: volver a medir las cotas del carro Y y el paso real de los husillos (hoy SUPUESTO) & medición en la planta\\
+Probar el esclavo Modbus RTU & integrar el brazo directo al bus RS-485 del laboratorio & sesión en la planta\\
+\midrule
+\multicolumn{3}{l}{\textbf{Con hardware moderado}}\\
+Encoders en los ejes & lazo cerrado real del PI (lab 6) y del LQR por eje (lab 7); bitácora lazo abierto / cerrado medida & encoders y un módulo de entradas para la botonera, que libera las entradas de los contadores rápidos\\
+Drivers paso a paso de lazo cerrado & que el driver corrija solo los pasos perdidos y avise con una alarma al PLC & motores con encoder y drivers nuevos\\
+Sensor en la garra & saber si tomó la pieza; hoy la garra se cierra a ciegas & sensor inductivo u óptico y una entrada de ampliación\\
+Visión con cámara & medir la posición de la garra desde afuera (marcador en la garra y una cámara USB en la PC): una medición independiente para la fidelidad y una corrección lenta de la posición final & cámara y desarrollo en la app\\
+\midrule
+\multicolumn{3}{l}{\textbf{Con un cambio mayor}}\\
+Un tren de pulsos por eje & LQR de los tres ejes (la $K$ diagonal del laboratorio 7) y movimientos coordinados con velocidades distintas & módulo de posicionamiento, microcontrolador generador de pulsos o PLC nuevo\\
+Migrar a un PLC con Ethernet & más salidas de pulsos y contadores rápidos, Modbus TCP nativo sin la PC como pasarela & PLC nuevo (por ejemplo familia S7-1200) y reescribir \codigo{brazo\_gemelo}\\
+\bottomrule
+\end{longtable}
+\end{center}
+\paragraph{Mantenimiento y seguridad.} Además: lubricar y revisar los husillos y guías (la pérdida de pasos suele empezar por fricción); verificar en el plano eléctrico v2.0 y en el tablero que la seta de emergencia corte la potencia de los drivers por hardware y no solo como entrada del PLC; y actualizar los planos con cada cambio de cableado (por ejemplo, la salida Q1.0 que usa la rutina del PI y los módulos de ampliación).
+
+\paragraph{Orden sugerido.} Para el siguiente semestre, el orden que más rinde es: (1) detección de pasos perdidos y rampas, porque dan datos reales sin comprar nada; (2) recalibrar la geometría, para aprobar el gemelo; (3) encoders en los carros, que destraban el control de las guías 6 y 7; (4) el tren de pulsos por eje o el cambio de PLC, si el laboratorio decide invertir.
+
+\section{Evaluación frente a la guía 8}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{c >{\raggedright}p{1.7cm} >{\raggedright}p{4.2cm} >{\raggedright}X c}
+\toprule
+\textbf{Nº} & \textbf{Quién} & \textbf{Tarea de la guía} & \textbf{Qué se hizo} & \textbf{Estado}\\
+\midrule
+58 & ETN-902 & Mapa de registros Modbus & 40001--40015 con PV, MV, estado y diagnóstico; DV no medible & \cumple\\
+59 & ETN-902 & Estadísticas de CRC & maestro de prueba TCP y RTU; 1000 de 1000 por TCP; el bus RS-485 real falta & \parcial\\
+60 & ETN-1034 & Red híbrida con la planta de nivel & pasarela TCP lista; la red física depende de las otras plantas & \parcial\\
+61 & ETN-1034 & Pruebas de estrés con setpoints aleatorios & \codigo{prueba\_estres.py} con Modbus en paralelo; falta correrla en la planta & \parcial\\
+62 & ETN-1000 & API REST con endpoints por token & \codigo{/api/v1/...} con los endpoints de la guía y más & \cumple\\
+63 & ETN-1000 & Respaldos programados y dashboard en producción & cron diario y restauración probada; dashboard en la app & \cumple\\
+64 & Auxiliar & Certificación de la red STP (ISO/IEC 11801) & depende del tendido del laboratorio & N/R\\
+65 & Auxiliar & Auditoría de endpoints concurrentes & 500 de 500 respuestas JSON válidas & \cumple\\
+66 & Docente & Correspondencia manuales -- planta & manual técnico y planos v2.0 en el repositorio & \cumple\\
+67 & Docente & Dashboard como vitrina de ciencia abierta & dashboard y API con roles; página pública del proyecto & \cumple\\
+68 & Entregable & Repositorio unificado final & estructura igual a la página, PR revisados & \cumple\\
+69 & Entregable & Manual técnico del ciclo de vida y Kaizen & \codigo{manual\_tecnico.pdf} & \cumple\\
+70 & Entregable & Demostración en lazo cerrado con Modbus & no realizable sin sensor de posición; se demuestra la transmisión & N/R\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\noindent N/R: no realizable con la planta actual o fuera del alcance de la escuadra, justificado en este informe.
+
 \section{Entregables (Definition of Done)}
 \begin{dod}
-Repositorio GitHub unificado final & \parcial & repositorio con planos, PLC, SQL con triggers, middleware, API y dashboard; faltan las pruebas con la planta\\
-Manual técnico del ciclo de vida y Kaizen & \cumple & manual técnico en \codigo{programas/gemelo-digital/manual/}\\
-Demostración física en lazo cerrado con Modbus & \falta & requiere sensor de posición y la red con las otras plantas\\
+Repositorio GitHub unificado final & \cumple & repositorio con la estructura de la página, planos, PLC, SQL con triggers, middleware, API y dashboard\\
+Manual técnico del ciclo de vida y Kaizen & \cumple & \codigo{programas/gemelo-digital/manual/manual\_tecnico.pdf}\\
+Demostración física en lazo cerrado con Modbus & \falta & requiere sensor de posición y la red con las otras plantas; se demuestra la transmisión Modbus y la telemetría real\\
 \end{dod}
+
+\section{Conclusiones}
+\subsection{Equipo de control (ETN-902 / ETN-1034)}
+\begin{enumerate}
+\item El brazo quedó integrable a la red Modbus del laboratorio sin perder la comunicación PPI ni el watchdog, gracias a la pasarela TCP de su PC; el esclavo RTU directo está escrito y tiene un procedimiento de prueba seguro.
+\item El mapa de registros sigue la idea de la guía (PV y MV) adaptada al brazo: tres posiciones de 32 bits, dos frecuencias y el estado.
+\item La demostración en lazo cerrado no es posible con el hardware actual; las mejoras propuestas dan un camino ordenado para lograrla.
+\end{enumerate}
+\subsection{Equipo de cómputo (ETN-1000)}
+\begin{enumerate}
+\item La API de históricos cumple los endpoints de la guía, con token, roles y consultas parametrizadas, y respondió 500 de 500 peticiones concurrentes.
+\item Los respaldos quedaron programados y se comprobó que se pueden restaurar.
+\end{enumerate}
+
+\appendix
+\section{Código fuente}\label{anx:codigo8}
+Código sin cambios del repositorio (rutas relativas a \codigo{documentos/laboratorios/lab08\_modbus\_api\_y\_cierre/}).
+\subsection{Prueba de estrés: \codigo{prueba\_estres.py}}
+\lstinputlisting[style=py]{../../../../laboratorios/lab08_modbus_api_y_cierre/prueba_estres.py}
+\subsection{Auditoría de la API: \codigo{prueba\_api\_concurrente.py}}
+\lstinputlisting[style=py]{../../../../laboratorios/lab08_modbus_api_y_cierre/prueba_api_concurrente.py}
+\subsection{Respaldo: \codigo{respaldo.sh}}
+\lstinputlisting[style=salida]{../../../../database/scripts/respaldo.sh}
 
 \end{document}

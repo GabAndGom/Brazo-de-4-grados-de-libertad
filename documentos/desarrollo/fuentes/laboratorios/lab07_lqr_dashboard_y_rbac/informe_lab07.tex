@@ -1,57 +1,119 @@
-% Informe de avance del laboratorio 7: control LQR, dashboard web y control de acceso por roles (RBAC)
-% Compilar desde esta carpeta: pdflatex informe_lab07.tex (dos veces)
+% Informe del laboratorio 7: control LQR, dashboard web y control de acceso por roles (RBAC)
+% Compilar desde esta carpeta: pdflatex informe_lab07.tex (dos veces), o python3 desarrollo/compilar_documentos.py lab07
 \documentclass[a4paper,11pt]{article}
 \input{../informe_comun}
 
 \begin{document}
-\portada{7}{Control óptimo LQR, dashboard analítico y seguridad por roles (informe de avance)}{martes 24 de noviembre de 2026}{martes 8 de diciembre de 2026}{semanas 16 y 17}
+\portada{7}{Control óptimo LQR, dashboard analítico y seguridad por roles}{martes 24 de noviembre de 2026}{martes 8 de diciembre de 2026}{semanas 16 y 17}
 
 \tableofcontents
 \newpage
 
-\nota{\textbf{Informe de avance al 18/11/2026.} El laboratorio 7 empieza el 24/11/2026. Ya están hechos el control de acceso por roles con su certificado de pruebas, el dashboard conectado a PostgreSQL y el cálculo del LQR en simulación; el LQR en el PLC sigue sin ser viable con el hardware actual.}
+\section{Introducción}
+El laboratorio 7 pide pasar del control clásico al control por realimentación de estados: calcular una ganancia óptima $K$ con el regulador cuadrático lineal (LQR) y ejecutar $u(k) = -K\mathbf{x}(k) + K_r r(k)$ en el PLC. Del lado de cómputo pide el dashboard analítico del ERP y la seguridad por roles. Este informe explica con detalle por qué el LQR de los tres ejes no existe para el brazo tal como está, qué parte sí se puede plantear eje por eje, qué hardware lo haría posible y qué se puede implementar el siguiente semestre con lo que ya se tiene.
 
 \section{Objetivos}
 \begin{itemize}
-\item \textbf{ETN-902 / ETN-1034}: discretizar las matrices de estado, calcular la ganancia óptima $K$ (LQR) y programar $u(k) = -Kx(k) + K_r r(k)$ en el PLC.
-\item \textbf{ETN-1000}: programar el dashboard web conectado a PostgreSQL y el control de acceso por roles (RBAC) en la vista del usuario.
+\item \textbf{ETN-902}: discretizar las matrices de estado y calcular la ganancia óptima $K$ con ponderaciones $Q$ y $R$.
+\item \textbf{ETN-1034}: programar la ley $u(k) = -K\mathbf{x}(k) + K_r r(k)$ en el PLC y sintonizarla en vivo desde la HMI.
+\item \textbf{ETN-1000}: programar el dashboard web conectado a PostgreSQL y el control de acceso por roles (RBAC) que bloquee los comandos críticos a los usuarios sin permiso.
 \end{itemize}
 
-\section{ETN-902 / ETN-1034: viabilidad del control LQR}
-\subsection{Requisitos del LQR}
-El LQR minimiza $J = \sum_k \mathbf{x}^T Q \mathbf{x} + \mathbf{u}^T R \mathbf{u}$ y exige que el par $(G, H)$ sea estabilizable y que el estado $\mathbf{x}(k)$ se mida o se estime.
-
-\subsection{Situación de la planta}
-Del laboratorio 5 (\codigo{espacio\_estados\_brazo.py}):
-\begin{itemize}
-\item $G = I$, $H = T_sB(\kappa)$ con $\operatorname{rango} H = 2$ en cualquier estado de los relés: los tres ejes \emph{no} son controlables a la vez porque X e Y comparten un solo tren de pulsos;
-\item no hay sensor continuo: el estado no es medible y solo se conoce por la cuenta de pulsos, que es la propia entrada integrada.
-\end{itemize}
-\aviso{Con el hardware actual \textbf{no se puede implementar un LQR de los tres ejes}. Un LQR por eje (base, o un carro con su relé cerrado) es posible en teoría, pero sin medir la posición real sería un lazo cerrado sobre una estimación, no sobre la planta. Las ganancias y respuestas de la sección siguiente son de \textbf{simulación}.}
-
-\subsection{Cambios necesarios}
+\section{Punto de partida y plan del laboratorio}
+Los laboratorios 4 y 5 dejaron el modelo de estado del brazo y su análisis estructural: cada eje es un integrador, $A = 0$, la matriz $B$ depende de qué relé (K1, K2) lleva el tren de pulsos compartido, y la matriz de controlabilidad tiene rango 2 en cualquier modo fijo de los relés. El laboratorio 6 agregó que la cuenta de pulsos no es una medición del estado. Con eso, el plan fue:
 \begin{enumerate}
-\item Un encoder por eje (o regla lineal), leído con los contadores rápidos HSC del S7-200, para medir $\mathbf{x}(k)$.
-\item Un tren de pulsos independiente para X e Y (otra CPU o un módulo de posicionamiento), para que $\operatorname{rango} H = 3$.
-\item Con eso, para un eje: $x(k+1) = x(k) + bT_s\,u(k)$; con $Q = q$, $R = \rho$, la ecuación de Riccati discreta da una ganancia escalar $K$ y $K_r = K$ para seguimiento sin error en régimen.
+\item Responder con números, no solo con el rango, si existe un LQR de los tres ejes con el hardware actual.
+\item Calcular lo que sí existe: el LQR de un eje con su precompensación $K_r$, y el de tres ejes con el hardware propuesto.
+\item Mostrar en simulación qué hace ese LQR con la medición disponible hoy (la cuenta) y con un encoder.
+\item Del lado de cómputo: dashboard sobre la base real, roles con los nombres de la guía y certificado de seguridad automatizado.
 \end{enumerate}
 
-\subsection{Cálculo del LQR (simulación): \codigo{lqr\_brazo.py} y \codigo{lqr\_brazo.m}}
-\paragraph{Tres ejes con el hardware actual.} Con K1 y K2 cerrados, $\operatorname{rango}[H\;GH\;G^2H] = 2$. La ecuación de Riccati devuelve una $K$, pero los polos de lazo cerrado son $0{,}72$, $0{,}65$ y $\mathbf{1}$: el modo $s_X - s_Y$ (diferencia entre los carros) no se puede mover porque ambos reciben el mismo tren, y ninguna $K$ lo estabiliza. Queda demostrado numéricamente que no hay LQR de tres ejes.
+\section{Alcance, seguridad y limitaciones}
+\begin{itemize}
+\item Todos los resultados del LQR son de \textbf{simulación} con el modelo identificado: el brazo no tiene sensor de posición para medir $\mathbf{x}(k)$.
+\item La constante de los carros, 200 pulsos/mm, sale de un paso de husillo de 5~mm \textbf{supuesto}; la de la base, 190,3 pulsos/°, está medida con transportador.
+\item Las pruebas de seguridad se hacen con la app en modo PLC simulado, para que ninguna orden de prueba pueda mover el brazo.
+\end{itemize}
 
-\paragraph{Tres ejes con un tren por eje.} Con $H = T_s\operatorname{diag}(b_\theta, b_{xy}, b_{xy})$, $Q = \operatorname{diag}(1/(1°)^2, 1/\text{mm}^2, 1/\text{mm}^2)$ y $R = \operatorname{diag}(1/(2500~\text{Hz})^2)$: $K = \operatorname{diag}(121\,636~\text{Hz/rad},\ 2140~\text{Hz/mm},\ 2140~\text{Hz/mm})$, polos 0,72; 0,73; 0,73.
+\section{Marco teórico}
+\subsection{Realimentación de estados y LQR discreto}
+Para un sistema $\mathbf{x}(k+1) = G\mathbf{x}(k) + H\mathbf{u}(k)$, el LQR busca la ley $\mathbf{u}(k) = -K\mathbf{x}(k)$ que minimiza
+\[
+J = \sum_{k=0}^{\infty} \left(\mathbf{x}^T(k)\,Q\,\mathbf{x}(k) + \mathbf{u}^T(k)\,R\,\mathbf{u}(k)\right),
+\]
+donde $Q \succeq 0$ pesa el error de estado y $R \succ 0$ pesa el esfuerzo del actuador. La solución es
+\[
+K = (R + H^TPH)^{-1}H^TPG,
+\]
+con $P$ la solución de la ecuación algebraica de Riccati discreta
+\[
+P = G^TPG - G^TPH\,(R + H^TPH)^{-1}H^TPG + Q.
+\]
+Existe una solución estabilizante si el par $(G, H)$ es \textbf{estabilizable}: todo modo que no se pueda mover con $\mathbf{u}$ debe ser estable por sí solo ($|\lambda| < 1$). Además, la ley necesita $\mathbf{x}(k)$ \textbf{medido} o estimado con un observador, lo que exige que el sistema sea observable con los sensores disponibles.
 
-\paragraph{Un carro, distintas ponderaciones} ($Q = 1$, $R = 1/\rho^2$, escalón de 10~mm, saturación a 5~kHz):
+\subsection{Precompensación de la referencia}
+Para seguir una referencia $r$ se usa $u(k) = -Kx(k) + K_r r(k)$. En régimen permanente $x(k+1) = x(k) = x_{ss}$; para un eje integrador, $x(k+1) = x(k) + bT_s u(k)$:
+\[
+x_{ss} = x_{ss} + bT_s\,(-Kx_{ss} + K_r r) \;\Rightarrow\; Kx_{ss} = K_r r \;\Rightarrow\; x_{ss} = r \iff K_r = K.
+\]
+Es decir, como la planta ya tiene un integrador, basta $K_r = K$ para seguir la referencia sin error.
+
+\subsection{Seguridad por roles y tokens}
+El control de acceso por roles (RBAC) asigna permisos a roles y no a personas: cada usuario tiene un rol y cada operación exige un rol mínimo. Un token de sesión es un valor aleatorio largo que el servidor entrega tras validar la contraseña; las peticiones siguientes lo presentan y el servidor verifica en cada una que exista, no haya vencido y que su rol tenga el permiso. Lo importante es que la verificación ocurra en el \textbf{servidor}: ocultar un botón en la pantalla no impide que alguien envíe la petición a mano.
+
+\section{ETN-902 / ETN-1034: control LQR}
+\subsection{Modelo discreto por modo de los relés}
+Con retención de orden cero y $T_s = 25$~ms (laboratorio 5), con $\mathbf{x} = (\theta, s_X, s_Y)$ y $\mathbf{u} = (f_0, f_1)$:
+\[
+G = I_3, \qquad H(\kappa_1, \kappa_2) = T_s\begin{pmatrix} b_\theta & 0\\ 0 & \kappa_1 b_{XY}\\ 0 & \kappa_2 b_{XY}\end{pmatrix},
+\qquad b_\theta = 9{,}17\cdot10^{-5}~\tfrac{\text{rad}}{\text{pulso}},\; b_{XY} = 0{,}005~\tfrac{\text{mm}}{\text{pulso}},
+\]
+donde $\kappa_1, \kappa_2 \in \{0, 1\}$ son los relés K1 y K2. Hay dos entradas para tres estados.
+
+\subsection{Por qué no existe un LQR de los tres ejes}\label{sec:porque}
+\paragraph{1. La razón física: un solo tren de pulsos para dos carros.} La CPU 224 tiene solo dos generadores de pulsos por hardware (Q0.0 y Q0.1). Q0.0 mueve la base. Q0.1 es \textbf{uno solo} para los dos carros: los relés K1 y K2 eligen a qué driver llega, pero no pueden darle a cada carro una frecuencia distinta.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=5mm and 12mm, every node/.style={font=\scriptsize}]
+\node[cajan, text width=2.6cm] (plc) {\textbf{CPU 224}\\PTO0 (Q0.0)\\PTO1 (Q0.1)};
+\node[cajab, right=18mm of plc, yshift=9mm, text width=2.4cm] (db) {driver base\\$\theta$};
+\node[cajab, right=18mm of plc, yshift=-4mm, text width=1.2cm] (k1) {relé K1\\(Q0.5)};
+\node[cajab, right=18mm of plc, yshift=-17mm, text width=1.2cm] (k2) {relé K2\\(Q0.6)};
+\node[cajab, right=of k1, text width=2.2cm] (dx) {driver carro X\\$s_X$};
+\node[cajab, right=of k2, text width=2.2cm] (dy) {driver carro Y\\$s_Y$};
+\draw[flecha] (plc.east) ++(0,0.3) -- node[above]{$f_0$} (db.west);
+\draw[flecha] (plc.east) ++(0,-0.3) -- ++(0.6,0) |- node[pos=0.75, above]{$f_1$} (k1.west);
+\draw[flecha] (plc.east) ++(0.6,-0.3) |- node[pos=0.75, below]{$f_1$} (k2.west);
+\draw[flecha] (k1) -- node[above]{$\kappa_1 f_1$} (dx);
+\draw[flecha] (k2) -- node[above]{$\kappa_2 f_1$} (dy);
+\end{tikzpicture}
+\caption{Cómo llegan los pulsos a cada eje. Los dos carros comparten el mismo tren $f_1$; los relés solo lo conectan o lo cortan.}
+\end{figure}
+Si se quiere que X avance a 2~kHz y Y a 4~kHz al mismo tiempo, no hay forma: los dos reciben $f_1$. Por eso el programa los mueve juntos el tramo común y luego abre el relé del que llegó primero. Un LQR, en cambio, calcula en cada periodo una frecuencia propia para cada eje.
+
+\paragraph{2. La razón matemática: un modo no controlable.} Con K1 y K2 cerrados, las columnas de $H$ son $T_s(b_\theta, 0, 0)^T$ y $T_s(0, b_{XY}, b_{XY})^T$. La matriz de controlabilidad $[H\;GH\;G^2H] = [H\;H\;H]$ tiene rango 2: el vector $(0, 1, -1)$, es decir la diferencia $s_X - s_Y$, no está en el espacio que alcanza la entrada. Y como $G = I$, ese modo tiene autovalor $\lambda = 1$: no es estable por sí solo. El par $(G, H)$ \textbf{no es estabilizable}, así que no existe un LQR que estabilice los tres ejes.
+
+\paragraph{3. La comprobación numérica.} \codigo{lqr\_brazo.py} resuelve igual la ecuación de Riccati con $Q = \operatorname{diag}(1/(1°)^2, 1/\text{mm}^2, 1/\text{mm}^2)$ y $R = 1/(2500~\text{Hz})^2$: devuelve una $K$, pero los polos de lazo cerrado son $0{,}72$, $0{,}65$ y $\mathbf{1{,}00}$. El polo en $z = 1$ es exactamente el modo $s_X - s_Y$: ninguna $K$ lo mueve.
+
+\paragraph{4. Aunque existiera, no habría $\mathbf{x}(k)$.} La ley $u = -K\mathbf{x}$ necesita medir el estado. Como se demostró en el laboratorio 6, la cuenta de pulsos es la integral de la propia entrada: un LQR realimentado con ella no ve los pasos perdidos y se comporta como un lazo abierto con otro perfil de velocidad (sección~\ref{sec:cuenta}).
+
+\subsection{Lo que sí existe: el LQR de un eje}
+Para un solo eje (la base, o un carro con su relé cerrado y el otro abierto) el modelo es escalar, $x(k+1) = x(k) + h\,u(k)$ con $h = bT_s$, y la ecuación de Riccati tiene solución cerrada. Con $Q = 1$ y $R = 1/\rho^2$:
+\[
+P = P - \frac{P^2h^2}{R + h^2P} + 1 \;\Rightarrow\; P^2h^2 = R + h^2P, \qquad K = \frac{hP}{R + h^2P}, \qquad \text{polo: } z = 1 - hK.
+\]
+$\rho$ se lee como «cuántos Hz se aceptan gastar por cada mm de error»: un $\rho$ mayor da un lazo más rápido y más esfuerzo. Con $K_r = K$ (sección anterior):
 \begin{center}\small
-\begin{tabular}{c c c c c c}
+\begin{tabular}{l c c c c c c}
 \toprule
-$\rho$ [Hz/mm] & $K$ [Hz/mm] & polo & sobreimpulso & $t_{5\%}$ [s] & $u_{max}$ [Hz]\\
+\textbf{Eje} & $\rho$ & $K$ & \textbf{Polo} & \textbf{Escalón} & $t_{5\%}$ & $u_{max}$\\
 \midrule
-200 & 197,5 & 0,975 & 0~\% & 3,00 & 1975\\
-500 & 484,6 & 0,939 & 0~\% & 1,20 & 4846\\
-1000 & 939,5 & 0,883 & 0~\% & 0,68 & 5000\\
-2000 & 1765,6 & 0,779 & 0~\% & 0,48 & 5000\\
-5000 & 3676,0 & 0,541 & 0~\% & 0,40 & 5000\\
+base & 200 & 197,4~Hz/° & 0,974 & 30° & 2,85~s & 5000~Hz\\
+base & 1000 & 936,5~Hz/° & 0,877 & 30° & 1,18~s & 5000~Hz\\
+carro & 200 & 197,5~Hz/mm & 0,975 & 10~mm & 3,00~s & 1975~Hz\\
+carro & 500 & 484,6~Hz/mm & 0,939 & 10~mm & 1,20~s & 4846~Hz\\
+carro & 1000 & 939,5~Hz/mm & 0,883 & 10~mm & 0,68~s & 5000~Hz\\
+carro & 2000 & 1765,6~Hz/mm & 0,779 & 10~mm & 0,48~s & 5000~Hz\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -60,44 +122,94 @@ $\rho$ [Hz/mm] & $K$ [Hz/mm] & polo & sobreimpulso & $t_{5\%}$ [s] & $u_{max}$ [
 \includegraphics[width=0.72\linewidth]{../../../../laboratorios/lab07_lqr_dashboard_y_rbac/lqr_respuesta_simulada.png}
 \caption{LQR de un carro con distintas ponderaciones (\textbf{simulación}).}
 \end{figure}
-Con un integrador y realimentación de estado el lazo es de primer orden: no hay sobreimpulso con ninguna ponderación, a diferencia del PI del laboratorio 6. Un $\rho$ mayor acelera la respuesta hasta que manda la saturación de 5~kHz. La sintonía en vivo desde la HMI (tarea 48) requiere antes el lazo cerrado en el PLC.
+Con un integrador y realimentación de estado el lazo es de primer orden: \textbf{no hay sobreimpulso} con ninguna ponderación, a diferencia del PI del laboratorio 6, cuyo cero producía 15~\% en escalones de 1~mm. Es justo lo que evalúa el docente en la tarea 53 (supresión de sobreimpulsos). Un $\rho$ mayor acelera la respuesta hasta que manda la saturación de 5~kHz.
 
-\section{ETN-1000: control de acceso por roles (RBAC)}
-\subsection{Implementación}
-La aplicación del gemelo ya tiene control de acceso por roles para el acceso por red (manuales de uso y manual técnico, sección de acceso):
+\subsection{Qué hace ese LQR con la cuenta y con un encoder}\label{sec:cuenta}
+\codigo{lqr\_un\_eje.py} simula el LQR del carro ($\rho = 1000$, $K = K_r = 939{,}5$~Hz/mm) de 0 a 100~mm con la misma pérdida de pasos supuesta del laboratorio 6 (5~\% de los pulsos entre 40 y 70~mm):
+\begin{center}\small
+\begin{tabular}{l c c}
+\toprule
+\textbf{$\mathbf{x}(k)$ medido con} & \textbf{Posición real final} & \textbf{Error}\\
+\midrule
+cuenta de pulsos (hoy) & 98,41~mm & 1,59~mm\\
+encoder de 0,01~mm (propuesta) & 100,00~mm & 0,00~mm\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{../../../../laboratorios/lab07_lqr_dashboard_y_rbac/lqr_un_eje.png}
+\caption{LQR de un carro con la cuenta de pulsos y con un encoder, ante pérdida de pasos (\textbf{simulación}).}
+\end{figure}
+Dos lecturas. Con la cuenta, el LQR no corrige el error, igual que el PI del laboratorio 6. Pero aun así es útil: la frecuencia del tren baja de forma exponencial al acercarse al destino (figura derecha), en lugar de llegar a la máxima y parar en seco. Ese frenado suave reduce el par de desaceleración, que es una de las causas de la pérdida de pasos. Con un encoder, el mismo LQR llega a la referencia real.
+
+\subsection{Tres ejes con el hardware propuesto}
+Con un tren de pulsos por eje, $H = T_s\operatorname{diag}(b_\theta, b_{XY}, b_{XY})$ tiene rango 3 y el LQR existe. Con las mismas $Q$ y $R$:
+\[
+K = \operatorname{diag}(121\,636~\text{Hz/rad},\ 2140~\text{Hz/mm},\ 2140~\text{Hz/mm}), \qquad \text{polos: } 0{,}72;\ 0{,}73;\ 0{,}73.
+\]
+Como los ejes quedan desacoplados en el modelo, $K$ es diagonal: cada eje tiene su propio LQR escalar. El acoplamiento aparece en la cinemática (la garra depende de los tres), no en la dinámica de los motores.
+
+\subsection{Sintonía en vivo desde la HMI (tarea 48)}
+La sintonía que pide la guía se puede plantear así, sin cambiar la estructura de la app: el operador mueve un control de $\rho$ en la HMI; la PC calcula $K$ con la fórmula cerrada de un eje y la escribe en la memoria del PLC (la zona de órdenes ya existe); la rutina de interrupción la usa desde el siguiente periodo. El RBAC ya garantiza que solo el operador pueda escribir $K$ (sección~\ref{sec:rbac}). Queda como propuesta porque no tiene sentido sintonizar en vivo un lazo que no está cerrado.
+
+\subsection{Tareas en la planta: corrientes y sobreimpulso}
 \begin{itemize}
-\item \textbf{Roles} con los nombres de la guía (tarea 50): \emph{operador} (manda el brazo, cambia setpoints y da paro), \emph{investigador} (ve el brazo y todo el dashboard y descarga los históricos en CSV), \emph{público} (Público General: solo el brazo en vivo y las curvas; sin descarga de históricos ni registro de órdenes). El rol anterior \emph{observador} se conserva con los permisos del investigador, para los usuarios ya creados; el ingreso libre sin contraseña entra como público.
-\item \textbf{Autenticación}: usuario y contraseña con hash PBKDF2 (200\,000 iteraciones); al ingresar, el servidor entrega un \emph{token} de sesión aleatorio en una cookie y lo valida en cada petición.
-\item \textbf{Restricción en la vista}: para todo rol distinto de operador, los controles de movimiento, garra, velocidad y mando se ocultan y deshabilitan; el público además no ve el botón de descarga CSV ni la tabla de órdenes del dashboard.
-\item \textbf{Restricción en el servidor} (lo importante): aunque alguien fuerce la petición desde el navegador, el servidor rechaza las órdenes de cualquier rol que no sea operador (403), y la API niega al público la descarga CSV y el registro de órdenes. \codigo{prueba\_rbac.py --publico USUARIO} agrega 5 pruebas de ese rol al certificado.
+\item \textbf{Tarea 51 (auxiliar)}: la corriente de los drivers al conmutar las ganancias se puede medir aunque no haya LQR, con cambios bruscos de frecuencia (paso C de la sesión en la planta). Referencias: driver 2M542 hasta 4,2~A, motor NEMA 23 de los carros 2,8~A.
+\item \textbf{Tarea 53 (docente)}: la supresión de sobreimpulsos en el hardware real exige medir la posición; sin sensor no es realizable. La simulación muestra que el LQR de un eje no tiene sobreimpulso.
 \end{itemize}
+\pendiente{Corriente máxima de los drivers al conmutar 1000 $\to$ 4000~Hz (paso C de la sesión en la planta).}
 
+\section{ETN-1000: control de acceso por roles (RBAC)}\label{sec:rbac}
+\subsection{Roles y permisos}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{3cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Rol} & \textbf{Permisos}\\
+\midrule
+operador & ve todo, manda el brazo (mover, garra, homing, velocidad), toma el mando, rearma la planta y ve el registro de ingresos\\
+investigador & ve el brazo en vivo y todo el dashboard; descarga los históricos en CSV; no manda nada\\
+público (Público General) & ve el brazo en vivo y las curvas del dashboard; no descarga históricos ni ve el registro de órdenes; no manda nada\\
+observador & nombre anterior, con los permisos del investigador (usuarios ya creados)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+El ingreso libre sin contraseña (opcional, apagado por defecto) entra con rol público.
+
+\subsection{Implementación}
+\begin{itemize}
+\item \textbf{Autenticación}: usuario y contraseña con hash PBKDF2-SHA256 (200\,000 iteraciones) y sal aleatoria, nunca guardadas en claro; tras 5 intentos fallidos desde una dirección, esa dirección espera 60~s.
+\item \textbf{Sesión}: el servidor entrega un token aleatorio en una cookie (HttpOnly, SameSite=Strict) o como \codigo{Authorization: Bearer} para la API; vence a las 8~h sin uso. El rol se vuelve a leer en cada petición: si se cambia o se borra el usuario, vale en la siguiente.
+\item \textbf{Restricción en la vista} (tarea 50): para todo rol distinto de operador, los controles de movimiento, garra, velocidad y mando se ocultan y deshabilitan; el público además no ve el botón de descarga CSV ni la tabla de órdenes del dashboard.
+\item \textbf{Restricción en el servidor}: aunque se fuerce la petición, el servidor rechaza con 403 las órdenes de cualquier rol que no sea operador, y la API niega al público la descarga CSV y el registro de órdenes.
+\end{itemize}
 \begin{figure}[H]
 \centering
 \includegraphics[height=6.2cm, width=0.32\linewidth, keepaspectratio]{remoto_login.jpg}\hfill
 \includegraphics[height=6.2cm, width=0.32\linewidth, keepaspectratio]{remoto_observador.jpg}\hfill
 \includegraphics[height=6.2cm, width=0.32\linewidth, keepaspectratio]{remoto_operador.jpg}
-\caption{Ingreso, vista del observador (sin controles) y vista del operador (con controles).}
+\caption{Ingreso, vista de un rol de solo lectura (sin controles) y vista del operador (con controles).}
 \end{figure}
 
-\subsection{Pruebas de seguridad realizadas}
+\subsection{Certificado de seguridad con tokens inválidos (tarea 52)}
+\codigo{prueba\_rbac.py} automatiza la tarea del auxiliar: pide un token por \codigo{POST /api/v1/token} para cada rol y lanza peticiones que deben fallar o pasar, y deja el resultado en un certificado en Markdown:
 \begin{center}\small
-\begin{tabularx}{\linewidth}{>{\raggedright}X >{\raggedright\arraybackslash}p{6.4cm}}
+\begin{tabularx}{\linewidth}{>{\raggedright}X c c}
 \toprule
-\textbf{Prueba} & \textbf{Respuesta del servidor}\\
+\textbf{Grupo de pruebas} & \textbf{Esperado} & \textbf{Pruebas}\\
 \midrule
-Petición a la API sin token o con token vencido & 401 «sesión vencida: vuelva a ingresar»\\
-Observador que intenta mover o tomar el mando & 403 «su usuario es observador: solo puede ver el brazo»\\
-Operador sin el mando que intenta mover & rechazado\\
-Orden de movimiento sin homing & rechazada\\
-Acceso al menú de administración desde la red & 403 «solo desde la PC del laboratorio»\\
+Sin token, token inventado, vacío o alterado en un carácter & 401 & 4\\
+Estado en vivo y órdenes sin token o con token inventado & 401 & 3\\
+Rol de solo lectura: mover, garra, tomar el mando, rearmar, ver ingresos & 403 & 5\\
+Rol de solo lectura: telemetría y KPI (permitidos) & 200 & 2\\
+Operador: ingresos (permitido); administración y cambio de modo desde la red & 200 / 403 & 3\\
+Clave incorrecta al pedir token & 401 & 1\\
+Público (con \codigo{--publico}): mover, mando, CSV, órdenes; curvas permitidas & 403 / 200 & 5\\
 \bottomrule
 \end{tabularx}
 \end{center}
-Estas pruebas se hicieron con la app en modo simulado y en la red local (manual técnico, capítulo 13).
-
-\subsection{Certificado de pruebas con tokens inválidos}
-\codigo{prueba\_rbac.py} automatiza la tarea 52 del auxiliar: pide un token por \codigo{POST /api/v1/token} para un operador y un observador y lanza 18 peticiones, entre ellas tokens inventados, vacíos o alterados en un carácter, órdenes y mando desde el observador, rearme de la planta, historial de sesiones, menú de administración desde la red y clave incorrecta. Cada resultado queda en un certificado en Markdown con espacio para la firma del auxiliar y del docente. Ejecución del 18/11/2026 por HTTPS contra la app con el PLC simulado: \textbf{18 de 18 pruebas aprobadas} (\codigo{certificado\_rbac\_20261118\_2234.md}).
+Resultado con la app en modo PLC simulado, por HTTPS: \textbf{18 de 18 pruebas aprobadas} (\codigo{certificado\_rbac\_20261118\_2234.md}). Las 5 pruebas del rol público se agregaron después y se probaron directamente contra la API: 403 en la descarga CSV y en órdenes, 200 en las curvas y el KPI.
+\pendiente{Repetir el certificado completo con los tres roles (23 pruebas) en el paso F de la sesión en la planta.}
 
 \section{ETN-1000: dashboard analítico}
 \subsection{Implementación}
@@ -107,23 +219,93 @@ La vista \codigo{dashboard.html} de la app (botón «Dashboard» de la barra) le
 \item \textbf{Series de tiempo}: un gráfico por variable (ZI-101, ZI-102, ZI-103, SY-100, SY-101), cada uno con su escala y unidad, con cruz y valor al pasar el puntero; periodos de 10 minutos a 30 días (promediados por minuto, 10 minutos u hora en los largos) y descarga en CSV. Se actualiza cada 5~s.
 \item \textbf{Tablas}: alarmas activas, historial de alarmas, órdenes recientes y, solo para el operador, el registro de ingresos.
 \end{itemize}
-Los gráficos se dibujan en canvas sin librerías externas (la app funciona sin internet). Se probó con el PLC simulado sobre la base de prueba: las curvas siguen los movimientos ordenados y las tablas muestran las órdenes, las alarmas y los ingresos registrados por \codigo{telemetria.py}.
+Los gráficos se dibujan en canvas sin librerías externas, para que la app funcione sin internet en el laboratorio. La base ya tiene la telemetría de la operación con la planta real (27\,074 muestras, laboratorio 6), que el dashboard muestra con los periodos largos.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{dashboard_erp.png}
+\caption{Dashboard del ERP con indicadores, series de tiempo y tablas.}
+\end{figure}
 
-\subsection{RBAC en el dashboard}
-El observador («Público General» o «Investigador» de la guía) solo ve: no aparecen el botón «Rearmar planta» ni el registro de ingresos, y el servidor rechaza esas peticiones con 403 aunque se fuercen (certificado de la sección anterior). Los controles de movimiento y garra siguen solo en la vista del gemelo, con las mismas restricciones.
-
-\subsection{KPI de eficiencia homeostática}
+\subsection{KPI de eficiencia homeostática (tarea 54)}
 La guía no da su fórmula. Se implementó la propuesta del equipo:
 \[
 \eta_H = 1 - \frac{\text{tiempo con al menos una alarma de severidad} \ge 2 \text{ activa}}{\text{tiempo en operación}},
 \]
 donde una alarma está activa desde su evento \codigo{activa = true} hasta el siguiente evento de esa alarma o el fin del ciclo, y los solapes no se cuentan dos veces. Se calcula en \codigo{api\_erp.py} con lecturas directas de \codigo{evento\_alarma} y \codigo{ciclo\_operacion}. Debe acordarse con el docente.
 
+\section{Propuestas para el siguiente semestre}\label{sec:propuestas}
+\subsection{Nivel 1: con el hardware actual}
+\begin{enumerate}
+\item \textbf{LQR de un eje en el PLC como generador de perfil.} Programar $u(k) = -Kx(k) + K_r r(k)$ para la base (o para un carro, con el otro relé abierto) en la misma interrupción de 25~ms del laboratorio 6, con $x(k)$ = la cuenta. No corrige pasos perdidos, pero cumple la forma de la ley que pide la guía, demuestra su ejecución determinista en el PLC y da el frenado exponencial que reduce la pérdida de pasos.
+\item \textbf{Sintonía de $\rho$ desde la HMI}, con la fórmula cerrada en la PC y escritura de $K$ restringida al operador.
+\item \textbf{KPI acordado con el docente} y el dashboard publicado en la red del laboratorio.
+\end{enumerate}
+\subsection{Nivel 2: con encoders}
+Con encoders leídos por los contadores rápidos (laboratorio 6, sección de propuestas), el LQR de cada eje se cierra sobre la posición real. Un paso más es un \textbf{observador} (por ejemplo un filtro de Kalman) que combine la cuenta de pulsos, que es suave pero se deriva, con el encoder, que es exacto pero cuantizado, para estimar también la velocidad que menciona la guía.
+\subsection{Nivel 3: un tren de pulsos por eje}
+Para el LQR de los tres ejes hace falta que cada carro tenga su propia frecuencia. Opciones, de menor a mayor cambio:
+\begin{itemize}
+\item un \textbf{módulo de posicionamiento} de ampliación para el S7-200 dedicado a uno de los carros;
+\item un \textbf{microcontrolador} como generador de pulsos del segundo carro, mandado por el PLC o por la PC (por Modbus), que elimina la conmutación por relés;
+\item \textbf{migrar a un PLC con más salidas de tren de pulsos y contadores rápidos} (por ejemplo la familia S7-1200), que además trae Ethernet para el laboratorio 8.
+\end{itemize}
+Con cualquiera de ellas, la $K$ diagonal calculada en este informe se usa tal cual.
+
+\section{Evaluación frente a la guía 7}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{c >{\raggedright}p{1.7cm} >{\raggedright}p{4.2cm} >{\raggedright}X c}
+\toprule
+\textbf{Nº} & \textbf{Quién} & \textbf{Tarea de la guía} & \textbf{Qué se hizo} & \textbf{Estado}\\
+\midrule
+45 & ETN-902 & Discretización de $A, B, C, D$ & ZOH con $T_s = 25$~ms: $G = I$, $H = T_sB(\kappa)$, en Python y MATLAB & \cumple\\
+46 & ETN-902 & Cálculo de $K$ óptima con $Q$ y $R$ & Riccati: tres ejes (no estabilizable, polo en 1), tres ejes con un tren por eje y un eje con varias $\rho$; $K_r = K$ & \cumple\\
+47 & ETN-1034 & Ley $u = -Kx + K_r r$ en el PLC & no realizable para tres ejes (un tren para dos carros, sin medición del estado); propuesta de un eje sobre la cuenta & N/R\\
+48 & ETN-1034 & Sintonía en vivo desde la HMI & diseño propuesto (fórmula cerrada, escritura restringida al operador); sin lazo que sintonizar & \parcial\\
+49 & ETN-1000 & Dashboard web sobre PostgreSQL & \codigo{dashboard.html} con indicadores, series de tiempo y tablas & \cumple\\
+50 & ETN-1000 & RBAC en la vista (Público General, Investigador) & roles público, investigador y operador; controles ocultos y bloqueados en el servidor & \cumple\\
+51 & Auxiliar & Corriente de los drivers al conmutar & procedimiento en la sesión en la planta & \parcial\\
+52 & Auxiliar & Validación de sesiones con tokens inválidos & \codigo{prueba\_rbac.py}: 18 de 18; 5 pruebas del rol público & \cumple\\
+53 & Docente & Supresión de sobreimpulsos en el hardware & simulación sin sobreimpulso; no medible sin sensor & N/R\\
+54 & Docente & KPI de eficiencia homeostática & implementado con la fórmula del equipo; falta acordarla & \parcial\\
+55 & Entregable & Código LQR en el PLC & no realizable con el hardware actual & N/R\\
+56 & Entregable & Frontend del dashboard & \codigo{dashboard.html} y \codigo{js/dashboard.js} & \cumple\\
+57 & Entregable & Certificado RBAC & certificado generado automáticamente & \cumple\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\noindent N/R: no realizable con la planta actual, justificado en la sección~\ref{sec:porque}.
+
 \section{Entregables (Definition of Done)}
 \begin{dod}
-Código LQR en el PLC & \falta & no viable con el hardware actual (sección 2); $K$ calculada y simulada en \codigo{lqr\_brazo.py}/\codigo{.m}\\
-Frontend del dashboard conectado a PostgreSQL & \cumple & \codigo{gemelo-digital/app/ui/dashboard.html} y \codigo{js/dashboard.js} sobre \codigo{/api/v1}; probado con el PLC simulado, falta con la planta\\
+Código LQR en el PLC & \falta & no realizable con el hardware actual (sección~\ref{sec:porque}); $K$ y $K_r$ calculadas y simuladas en \codigo{lqr\_brazo.py}/\codigo{.m} y \codigo{lqr\_un\_eje.py}; propuesta de un eje para el siguiente semestre\\
+Frontend del dashboard conectado a PostgreSQL & \cumple & \codigo{programas/gemelo-digital/app/ui/dashboard.html} y \codigo{js/dashboard.js} sobre \codigo{/api/v1}\\
 Certificado de seguridad RBAC & \cumple & \codigo{prueba\_rbac.py}: 18 de 18 pruebas aprobadas; roles público e investigador agregados\\
 \end{dod}
+
+\section{Conclusiones}
+\subsection{Equipo de control (ETN-902 / ETN-1034)}
+\begin{enumerate}
+\item El LQR de los tres ejes no existe para el brazo actual por una razón física concreta: los dos carros comparten un solo tren de pulsos. Matemáticamente, el modo $s_X - s_Y$ no es controlable y tiene autovalor 1, y la ecuación de Riccati lo confirma dejando un polo en $z = 1$.
+\item Aunque existiera, faltaría medir el estado: la cuenta de pulsos no ve los pasos perdidos.
+\item El LQR de un eje sí existe, con $K_r = K$, y no tiene sobreimpulso. Con la cuenta funciona como un generador de perfil con frenado exponencial; con un encoder corrige los pasos perdidos.
+\item Con un tren de pulsos por eje el LQR de tres ejes existe y es diagonal; el camino para el siguiente semestre está en tres niveles de inversión.
+\end{enumerate}
+\subsection{Equipo de cómputo (ETN-1000)}
+\begin{enumerate}
+\item El dashboard muestra indicadores, series y tablas sobre la base con datos de la planta real, sin depender de internet.
+\item El RBAC tiene los roles de la guía, se verifica en el servidor y está certificado con pruebas automatizadas.
+\end{enumerate}
+
+\appendix
+\section{Código fuente}\label{anx:codigo7}
+Código sin cambios del repositorio (rutas relativas a \codigo{documentos/laboratorios/lab07\_lqr\_dashboard\_y\_rbac/}).
+\subsection{LQR de los tres ejes: \codigo{lqr\_brazo.py}}
+\lstinputlisting[style=py]{../../../../laboratorios/lab07_lqr_dashboard_y_rbac/lqr_brazo.py}
+\subsection{LQR de un eje: \codigo{lqr\_un\_eje.py}}
+\lstinputlisting[style=py]{../../../../laboratorios/lab07_lqr_dashboard_y_rbac/lqr_un_eje.py}
+\subsection{Salida del cálculo: \codigo{salida\_lqr.txt}}
+\lstinputlisting[style=salida]{../../../../laboratorios/lab07_lqr_dashboard_y_rbac/salida_lqr.txt}
+\subsection{Certificado RBAC: \codigo{prueba\_rbac.py}}
+\lstinputlisting[style=py]{../../../../laboratorios/lab07_lqr_dashboard_y_rbac/prueba_rbac.py}
 
 \end{document}

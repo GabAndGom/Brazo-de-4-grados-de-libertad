@@ -10,7 +10,7 @@ Guía: [`guia_laboratorio_6.pdf`](../../guias/guia_laboratorio_6.pdf) · entrega
 |---|---|---|
 | Código fuente del PLC (.mwp) con interrupción y ecuación de diferencias | [`plc`](../../../programas/gemelo-digital/plc/) | parcial: brazo_gemelo.mwp + pi_lazo_flotante.awl (sin cargar en el PLC) |
 | Flujo del middleware (Python) con JSON e inserción en PostgreSQL | [`telemetria.py`](../../../programas/gemelo-digital/app/telemetria.py) | cumplido: probado con la planta real, 27 074 muestras sin duplicados ([auditoría](salida_auditoria_insercion.txt)) |
-| Bitácora lazo abierto frente a lazo cerrado | [`informe_lab06.pdf`](informe_lab06.pdf) | pendiente: no hay sensor de posición |
+| Bitácora lazo abierto frente a lazo cerrado | [`lazo_abierto_vs_cerrado.png`](lazo_abierto_vs_cerrado.png) | parcial: simulada (pérdida de pasos SUPUESTA); medirla requiere un sensor de posición |
 | Informe del laboratorio | [`informe_lab06.pdf`](informe_lab06.pdf) | cumplido |
 
 ## Programas y material de soporte
@@ -18,6 +18,7 @@ Guía: [`guia_laboratorio_6.pdf`](../../guias/guia_laboratorio_6.pdf) · entrega
 | Material | Archivo |
 |---|---|
 | Diseño del PI y prueba de lazo flotante | [`pi_discreto.py`](pi_discreto.py) |
+| Bitácora lazo abierto frente a cerrado (simulación con pérdida de pasos) | [`lazo_abierto_vs_cerrado.py`](lazo_abierto_vs_cerrado.py) · [salida](salida_lazo_abierto_vs_cerrado.txt) · [figura](lazo_abierto_vs_cerrado.png) |
 | Lo mismo en MATLAB | [`pi_discreto.m`](pi_discreto.m) |
 | Registro de la prueba de lazo flotante (emulador) | [`lazo_flotante_EMULADO.csv`](lazo_flotante_EMULADO.csv) |
 | Auditoría de inserción con la planta real (tarea 39) | [`auditoria_insercion.sql`](auditoria_insercion.sql) · [`salida_auditoria_insercion.txt`](salida_auditoria_insercion.txt) |

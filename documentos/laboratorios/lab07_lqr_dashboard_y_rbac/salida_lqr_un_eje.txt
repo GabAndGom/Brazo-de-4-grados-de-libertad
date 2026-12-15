@@ -1,0 +1,15 @@
+# SIMULACIÓN. Ley u(k) = -K x(k) + Kr r(k), Kr = K (planta integradora), Ts = 25 ms, |u| <= 5000 Hz
+
+1. Ganancias por eje (Q = 1, R = 1/ρ²)
+   eje           ρ            K    polo   escalón  t 5 % [s]  u máx [Hz]
+   base        200     197.4 Hz/°   0.9741     30 °        2.85        5000
+   base       1000     936.5 Hz/°   0.8770     30 °        1.18        5000
+   carro       200     197.5 Hz/mm  0.9753     10 mm       2.98        1975
+   carro      1000     939.5 Hz/mm  0.8826     10 mm       0.65        5000
+
+2. Carro 0 -> 100 mm con pérdida de pasos SUPUESTA (5 % entre 40 y 70 mm), K = 939.5 Hz/mm
+   x(k) medido con               posición real final [mm] error [mm]
+   cuenta de pulsos (hoy)                           98.41       1.59
+   encoder 0,01 mm (propuesta)                     100.00       0.00
+
+   Con la cuenta, el LQR frena suave pero no ve los pasos perdidos; con encoder llega a 100 mm.

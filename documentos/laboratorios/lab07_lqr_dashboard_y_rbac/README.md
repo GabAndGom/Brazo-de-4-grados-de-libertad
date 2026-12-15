@@ -18,6 +18,7 @@ Guía: [`guia_laboratorio_7.pdf`](../../guias/guia_laboratorio_7.pdf) · entrega
 | Material | Archivo |
 |---|---|
 | LQR en MATLAB y salida | [`lqr_brazo.m`](lqr_brazo.m) |
+| LQR de un eje con Kr = K, con la cuenta y con encoder (simulación) | [`lqr_un_eje.py`](lqr_un_eje.py) · [salida](salida_lqr_un_eje.txt) · [figura](lqr_un_eje.png) |
 | Salida del cálculo LQR | [`salida_lqr.txt`](salida_lqr.txt) |
 | Pruebas RBAC (genera el certificado) | [`prueba_rbac.py`](prueba_rbac.py) |
 | Consultas KPI | [`consultas_kpi.sql`](../../database/scripts/consultas_kpi.sql) |
