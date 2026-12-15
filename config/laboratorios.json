@@ -399,12 +399,17 @@
       "fase": "Fase III",
       "titulo": "Control discreto en el PLC y middleware de telemetría",
       "estado": "en curso",
-      "resumen": "PI discreto diseñado por ubicación de polos y middleware que lleva la telemetría del PLC a PostgreSQL en JSON.",
+      "resumen": "Por qué el lazo de posición no se puede cerrar con el hardware actual (la cuenta de pulsos no ve los pasos perdidos), PI discreto diseñado por ubicación de polos y verificado en lazo flotante contra el emulador, y middleware que lleva la telemetría real a PostgreSQL.",
       "resultados": [
         {
-          "valor": "z = 0,9 (doble)",
-          "texto": "polos de lazo cerrado del PI discreto, constante de tiempo 0,24 s",
+          "valor": "1600 / −1520",
+          "texto": "b₀ y b₁ del PI discreto, en Hz/mm (Kp = 1520, Ki = 3200): polo doble en 0,9, τ = 0,24 s y error de régimen nulo, T(1) = 1",
           "nota": "diseño en simulación"
+        },
+        {
+          "valor": "0 Hz",
+          "texto": "diferencia entre la rutina del PLC (emulada en REAL de 32 bits) y la ecuación en 60 pasos de lazo flotante",
+          "nota": "falta correrla en el PLC real"
         },
         {
           "valor": "27 074",
@@ -449,7 +454,8 @@
         },
         {
           "texto": "Informe del laboratorio",
-          "estado": "cumplido"
+          "estado": "cumplido",
+          "nota": "reescrito: glosario, cada fórmula deducida y explicada, ejemplos con números y ficha de cada script"
         }
       ],
       "evidencias": [
@@ -491,7 +497,7 @@
       "fase": "Fase III",
       "titulo": "LQR, dashboard y control de acceso por roles",
       "estado": "avance",
-      "resumen": "Diseño LQR sobre el modelo discreto, dashboard del ERP sobre PostgreSQL y certificación de los permisos por rol.",
+      "resumen": "Por qué no existe un LQR de los tres ejes (el modo s_X − s_Y no depende de la entrada y deja un polo en z = 1), LQR de un eje con Riccati resuelta a mano y Kr = K, dashboard del ERP sobre PostgreSQL y roles de acceso certificados.",
       "resultados": [
         {
           "valor": "23 de 23",
@@ -506,6 +512,11 @@
           "texto": "con el hardware actual queda un polo sin mover: no hay LQR de 3 ejes",
           "nota": "X e Y comparten el mismo tren de pulsos",
           "alerta": true
+        },
+        {
+          "valor": "K = 939,5 Hz/mm",
+          "texto": "LQR de un carro con ρ = 1000: polo 0,883, sin sobreimpulso; Kr = K sigue la referencia sin error",
+          "nota": "simulación"
         },
         {
           "valor": "0,72–0,73",
@@ -543,7 +554,8 @@
         },
         {
           "texto": "Informe del laboratorio",
-          "estado": "parcial"
+          "estado": "cumplido",
+          "nota": "reescrito: glosario, cada fórmula deducida y explicada, ejemplos con números y ficha de cada script"
         }
       ],
       "evidencias": [
@@ -581,7 +593,7 @@
       "fase": "Fase III",
       "titulo": "Modbus, API REST y cierre del proyecto",
       "estado": "avance",
-      "resumen": "Pasarela Modbus TCP, API REST de históricos con autenticación y el manual técnico del ciclo de vida.",
+      "resumen": "Pasarela PPI → Modbus TCP con mapa de registros de solo lectura, CRC y tramas explicados byte a byte, API REST de históricos con token, respaldos diarios con restauración probada, y las mejoras propuestas para el brazo en el siguiente semestre.",
       "resultados": [
         {
           "valor": "1000 / 1000",
@@ -611,7 +623,7 @@
       "entregables": [
         {
           "texto": "Repositorio GitHub unificado final",
-          "estado": "parcial"
+          "estado": "cumplido"
         },
         {
           "texto": "Manual técnico del ciclo de vida y Kaizen",
@@ -623,7 +635,8 @@
         },
         {
           "texto": "Informe del laboratorio",
-          "estado": "parcial"
+          "estado": "cumplido",
+          "nota": "reescrito: glosario, cada fórmula deducida y explicada, ejemplos con números y ficha de cada script"
         }
       ],
       "evidencias": [
