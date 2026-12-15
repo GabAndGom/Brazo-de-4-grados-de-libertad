@@ -414,9 +414,18 @@
           "valor": "—",
           "texto": "lazo cerrado en la planta: pendiente, no hay sensor de posición",
           "alerta": true
+        },
+        {
+          "valor": "1,59 mm",
+          "texto": "error que el lazo abierto no ve ante pérdida de pasos; con encoder el PI lo corrige a 0",
+          "nota": "simulación con pérdida de pasos SUPUESTA"
         }
       ],
       "figuras": [
+        {
+          "ruta": "documentos/laboratorios/lab06_control_discreto_y_middleware/lazo_abierto_vs_cerrado.png",
+          "titulo": "Lazo abierto, «cerrado» sobre la cuenta y con encoder ante pérdida de pasos (simulación)"
+        },
         {
           "ruta": "documentos/laboratorios/lab06_control_discreto_y_middleware/pi_respuesta_simulada.png",
           "titulo": "Respuesta del PI discreto (simulada)"
@@ -435,7 +444,8 @@
         },
         {
           "texto": "Bitácora lazo abierto frente a lazo cerrado",
-          "estado": "pendiente"
+          "estado": "parcial",
+          "nota": "simulada: la medición real requiere un sensor de posición"
         },
         {
           "texto": "Informe del laboratorio",
@@ -450,6 +460,10 @@
         {
           "ruta": "documentos/laboratorios/lab06_control_discreto_y_middleware/auditoria_insercion.sql",
           "titulo": "Consulta de la auditoría (SQL)"
+        },
+        {
+          "ruta": "documentos/laboratorios/lab06_control_discreto_y_middleware/salida_lazo_abierto_vs_cerrado.txt",
+          "titulo": "Bitácora lazo abierto frente a cerrado (simulación)"
         },
         {
           "ruta": "documentos/laboratorios/lab06_control_discreto_y_middleware/pi_discreto.py",
@@ -480,8 +494,8 @@
       "resumen": "Diseño LQR sobre el modelo discreto, dashboard del ERP sobre PostgreSQL y certificación de los permisos por rol.",
       "resultados": [
         {
-          "valor": "18 de 18",
-          "texto": "pruebas de seguridad RBAC aprobadas (sin token, token alterado, rol sin permiso)"
+          "valor": "23 de 23",
+          "texto": "pruebas de seguridad RBAC aprobadas con los tres roles (sin token, token alterado, rol sin permiso)"
         },
         {
           "valor": "4 roles",
@@ -503,6 +517,10 @@
         {
           "ruta": "documentos/database/interfaz/dashboard_erp.png",
           "titulo": "Dashboard del ERP"
+        },
+        {
+          "ruta": "documentos/laboratorios/lab07_lqr_dashboard_y_rbac/lqr_un_eje.png",
+          "titulo": "LQR de un carro con la cuenta y con encoder (simulación)"
         },
         {
           "ruta": "documentos/laboratorios/lab07_lqr_dashboard_y_rbac/lqr_respuesta_simulada.png",
@@ -530,12 +548,16 @@
       ],
       "evidencias": [
         {
-          "ruta": "documentos/laboratorios/lab07_lqr_dashboard_y_rbac/certificado_rbac_20261118_2234.md",
-          "titulo": "Certificado RBAC (18 pruebas)"
+          "ruta": "documentos/laboratorios/lab07_lqr_dashboard_y_rbac/certificado_rbac_20261215_0731.md",
+          "titulo": "Certificado RBAC (23 pruebas, tres roles)"
         },
         {
           "ruta": "documentos/laboratorios/lab07_lqr_dashboard_y_rbac/salida_lqr.txt",
           "titulo": "Salida del cálculo LQR"
+        },
+        {
+          "ruta": "documentos/laboratorios/lab07_lqr_dashboard_y_rbac/salida_lqr_un_eje.txt",
+          "titulo": "LQR de un eje con Kr = K"
         },
         {
           "ruta": "documentos/laboratorios/lab07_lqr_dashboard_y_rbac/lqr_brazo.py",

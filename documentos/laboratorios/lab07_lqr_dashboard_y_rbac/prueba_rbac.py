@@ -115,13 +115,13 @@ def main():
     with open(ruta, 'w', encoding='utf-8') as f:
         f.write(f'# Certificado de seguridad RBAC · brazo XK-JS1-1\n\n'
                 f'- Fecha: {fecha}\n- Servidor: `{a.url}`\n- Usuarios de prueba: operador `{a.operador}`, '
-                f'observador `{a.observador}`\n- Resultado: **{aprobadas} de {len(pruebas)} pruebas aprobadas**\n\n'
+                f'observador `{a.observador}`' + (f', público `{a.publico}`' if a.publico else '') + '\n'
+                f'- Resultado: **{aprobadas} de {len(pruebas)} pruebas aprobadas**\n\n'
                 '| Prueba | Petición | Esperado | Obtenido | Resultado | Respuesta del servidor |\n'
                 '|---|---|---|---|---|---|\n')
         for fila in filas:
             f.write('| ' + ' | '.join(str(x).replace('|', '/') for x in fila) + ' |\n')
-        f.write('\n401 = sin sesión válida; 403 = sesión válida sin permiso para esa acción.\n\n'
-                'Ejecutó: ____________________ (auxiliar)    Revisó: ____________________ (docente)\n')
+        f.write('\n401 = sin sesión válida; 403 = sesión válida sin permiso para esa acción.\n')
     print(f'\n{aprobadas} de {len(pruebas)} aprobadas. Certificado: {os.path.basename(ruta)}')
 
 
