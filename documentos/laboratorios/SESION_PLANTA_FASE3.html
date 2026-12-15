@@ -3,7 +3,7 @@ h1{font-size:19pt;border-bottom:3px solid #c2620c;padding-bottom:4px}h2{font-siz
 table{border-collapse:collapse;width:100%;font-size:9.5pt}th,td{border:1px solid #ccc;padding:4px 6px;vertical-align:top}th{background:#f0ede7}
 code{background:#f0ede7;padding:0 3px;font-size:9pt}pre{background:#f0ede7;padding:8px;white-space:pre-wrap}blockquote{border-left:4px solid #c2620c;margin:8px 0;padding:4px 12px;background:#fbede0}
 img{max-width:60%;display:block;margin:8px auto}</style></head><body><h1>Sesión en la planta para la Fase III (paso a paso)</h1>
-<p>Una sola sesión con el brazo, de unos <strong>90 minutos</strong>, para cerrar lo de los laboratorios 6, 7 y 8 que necesita la
+<p>Una sola sesión con el brazo, de unos <strong>85 minutos</strong>, para cerrar lo de los laboratorios 6, 7 y 8 que necesita la
 planta. Está ordenada de menor a mayor riesgo: primero lo que <strong>no cambia el programa del PLC</strong>, después lo que sí.</p>
 <table border="1" cellpadding="4" cellspacing="0" width="100%">
 <thead>
@@ -53,10 +53,10 @@ planta. Está ordenada de menor a mayor riesgo: primero lo que <strong>no cambia
 </tr>
 <tr>
 <td>F</td>
-<td>Certificado RBAC con los roles nuevos</td>
+<td>Certificado RBAC con los roles nuevos (<strong>hecho</strong>: no necesita el brazo)</td>
 <td>Lab 7, tarea 52</td>
 <td>no</td>
-<td>≈ 5 min</td>
+<td>—</td>
 </tr>
 <tr>
 <td>G</td>
@@ -196,7 +196,11 @@ la app y Micro/WIN pierden la comunicación. <strong>Para recuperarla: pasar el 
 <p>Anotar lecturas correctas, sin respuesta y con error de CRC. Comparar 40001–40006 con la posición de la app.
 4. Interruptor del PLC a <strong>STOP</strong>, descargar el programa sin el esclavo (o el respaldo), volver a <strong>RUN</strong> y comprobar
    con <code>probar_plc.py</code> que la app vuelve a comunicarse.</p>
-<h2>F. Certificado RBAC con los roles nuevos (≈ 5 min)</h2>
+<h2>F. Certificado RBAC con los roles nuevos (hecho)</h2>
+<blockquote>
+<p><strong>Ya hecho</strong> fuera de la sesión, porque no necesita el brazo: 23 de 23 pruebas aprobadas
+(<code>lab07_lqr_dashboard_y_rbac/certificado_rbac_20261215_0731.md</code>). Repetirlo solo si cambia el código de acceso.</p>
+</blockquote>
 <p>Con la app en <strong>modo red y PLC simulado</strong> (para que ninguna orden de prueba mueva el brazo), crear tres usuarios de
 prueba desde el menú de la app (<em>Usuarios</em>): uno <strong>operador</strong>, uno <strong>investigador</strong> y uno <strong>público</strong>. Después:</p>
 <pre><code class="language-bash">python3 prueba_rbac.py --url https://localhost:8443 --inseguro --operador OPERADOR --observador INVESTIGADOR --publico PUBLICO

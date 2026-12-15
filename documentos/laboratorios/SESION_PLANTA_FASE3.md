@@ -1,6 +1,6 @@
 # Sesión en la planta para la Fase III (paso a paso)
 
-Una sola sesión con el brazo, de unos **90 minutos**, para cerrar lo de los laboratorios 6, 7 y 8 que necesita la
+Una sola sesión con el brazo, de unos **85 minutos**, para cerrar lo de los laboratorios 6, 7 y 8 que necesita la
 planta. Está ordenada de menor a mayor riesgo: primero lo que **no cambia el programa del PLC**, después lo que sí.
 
 | # | Qué | Para qué (guía) | Cambia el PLC | Tiempo |
@@ -10,7 +10,7 @@ planta. Está ordenada de menor a mayor riesgo: primero lo que **no cambia el pr
 | C | Corriente de los drivers al conmutar | Lab 7, tarea 51 (auxiliar) | no | ≈ 5 min |
 | D | PI por interrupción en lazo flotante, Ts y jitter con osciloscopio | Lab 6, tareas 32, 38 y 40; entregable 42 | **sí** | ≈ 30 min |
 | E | Esclavo Modbus RTU en el S7-200 (opcional) | Lab 8, tareas 58 y 59 | **sí** | ≈ 15 min |
-| F | Certificado RBAC con los roles nuevos | Lab 7, tarea 52 | no | ≈ 5 min |
+| F | Certificado RBAC con los roles nuevos (**hecho**: no necesita el brazo) | Lab 7, tarea 52 | no | — |
 | G | Guardar y subir todo | Que los datos queden versionados | no | ≈ 5 min |
 
 > **Seguridad (obligatorio):** siempre **dos personas**: una en la PC y otra junto a la **seta de emergencia**,
@@ -135,7 +135,10 @@ python3 modbus.py cliente --rtu /dev/ttyUSB0 --baudios 9600 --esclavo 1 --repeti
 4. Interruptor del PLC a **STOP**, descargar el programa sin el esclavo (o el respaldo), volver a **RUN** y comprobar
    con `probar_plc.py` que la app vuelve a comunicarse.
 
-## F. Certificado RBAC con los roles nuevos (≈ 5 min)
+## F. Certificado RBAC con los roles nuevos (hecho)
+
+> **Ya hecho** fuera de la sesión, porque no necesita el brazo: 23 de 23 pruebas aprobadas
+> (`lab07_lqr_dashboard_y_rbac/certificado_rbac_20261215_0731.md`). Repetirlo solo si cambia el código de acceso.
 
 Con la app en **modo red y PLC simulado** (para que ninguna orden de prueba mueva el brazo), crear tres usuarios de
 prueba desde el menú de la app (*Usuarios*): uno **operador**, uno **investigador** y uno **público**. Después:

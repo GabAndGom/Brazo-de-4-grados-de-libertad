@@ -494,8 +494,8 @@
       "resumen": "Diseño LQR sobre el modelo discreto, dashboard del ERP sobre PostgreSQL y certificación de los permisos por rol.",
       "resultados": [
         {
-          "valor": "18 de 18",
-          "texto": "pruebas de seguridad RBAC aprobadas (sin token, token alterado, rol sin permiso)"
+          "valor": "23 de 23",
+          "texto": "pruebas de seguridad RBAC aprobadas con los tres roles (sin token, token alterado, rol sin permiso)"
         },
         {
           "valor": "4 roles",
@@ -548,8 +548,8 @@
       ],
       "evidencias": [
         {
-          "ruta": "documentos/laboratorios/lab07_lqr_dashboard_y_rbac/certificado_rbac_20261118_2234.md",
-          "titulo": "Certificado RBAC (18 pruebas)"
+          "ruta": "documentos/laboratorios/lab07_lqr_dashboard_y_rbac/certificado_rbac_20261215_0731.md",
+          "titulo": "Certificado RBAC (23 pruebas, tres roles)"
         },
         {
           "ruta": "documentos/laboratorios/lab07_lqr_dashboard_y_rbac/salida_lqr.txt",

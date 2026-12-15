@@ -208,8 +208,7 @@ Público (con \codigo{--publico}): mover, mando, CSV, órdenes; curvas permitida
 \bottomrule
 \end{tabularx}
 \end{center}
-Resultado con la app en modo PLC simulado, por HTTPS: \textbf{18 de 18 pruebas aprobadas} (\codigo{certificado\_rbac\_20261118\_2234.md}). Las 5 pruebas del rol público se agregaron después y se probaron directamente contra la API: 403 en la descarga CSV y en órdenes, 200 en las curvas y el KPI.
-\pendiente{Repetir el certificado completo con los tres roles (23 pruebas) en el paso F de la sesión en la planta.}
+Resultado con la app en acceso por red con el PLC simulado, por HTTPS y con un usuario de prueba por rol (operador, investigador y público): \textbf{23 de 23 pruebas aprobadas} (\codigo{certificado\_rbac\_20261215\_0731.md}). Las 8 peticiones sin sesión válida (o con clave incorrecta) dan 401; las 11 de un rol sin permiso dan 403 (incluidas las 4 del público: mover, tomar el mando, descargar CSV y ver órdenes); y las 4 permitidas dan 200. Una primera versión del certificado, sin el rol público, tenía 18 de 18. Los usuarios de prueba se borraron al terminar.
 
 \section{ETN-1000: dashboard analítico}
 \subsection{Implementación}
@@ -264,7 +263,7 @@ Con cualquiera de ellas, la $K$ diagonal calculada en este informe se usa tal cu
 49 & ETN-1000 & Dashboard web sobre PostgreSQL & \codigo{dashboard.html} con indicadores, series de tiempo y tablas & \cumple\\
 50 & ETN-1000 & RBAC en la vista (Público General, Investigador) & roles público, investigador y operador; controles ocultos y bloqueados en el servidor & \cumple\\
 51 & Auxiliar & Corriente de los drivers al conmutar & procedimiento en la sesión en la planta & \parcial\\
-52 & Auxiliar & Validación de sesiones con tokens inválidos & \codigo{prueba\_rbac.py}: 18 de 18; 5 pruebas del rol público & \cumple\\
+52 & Auxiliar & Validación de sesiones con tokens inválidos & \codigo{prueba\_rbac.py}: 23 de 23 con los tres roles & \cumple\\
 53 & Docente & Supresión de sobreimpulsos en el hardware & simulación sin sobreimpulso; no medible sin sensor & N/R\\
 54 & Docente & KPI de eficiencia homeostática & implementado con la fórmula del equipo; falta acordarla & \parcial\\
 55 & Entregable & Código LQR en el PLC & no realizable con el hardware actual & N/R\\
@@ -279,7 +278,7 @@ Con cualquiera de ellas, la $K$ diagonal calculada en este informe se usa tal cu
 \begin{dod}
 Código LQR en el PLC & \falta & no realizable con el hardware actual (sección~\ref{sec:porque}); $K$ y $K_r$ calculadas y simuladas en \codigo{lqr\_brazo.py}/\codigo{.m} y \codigo{lqr\_un\_eje.py}; propuesta de un eje para el siguiente semestre\\
 Frontend del dashboard conectado a PostgreSQL & \cumple & \codigo{programas/gemelo-digital/app/ui/dashboard.html} y \codigo{js/dashboard.js} sobre \codigo{/api/v1}\\
-Certificado de seguridad RBAC & \cumple & \codigo{prueba\_rbac.py}: 18 de 18 pruebas aprobadas; roles público e investigador agregados\\
+Certificado de seguridad RBAC & \cumple & \codigo{prueba\_rbac.py}: 23 de 23 pruebas aprobadas con los roles operador, investigador y público\\
 \end{dod}
 
 \section{Conclusiones}
