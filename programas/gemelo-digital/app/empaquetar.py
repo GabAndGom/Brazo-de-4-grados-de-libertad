@@ -12,6 +12,7 @@ planta/modelo-3d/brazo_xk-js1-1.glb, parametros.json y el script de la base (bas
 se inserta en plantilla.html: así la ventana de la app y la página usan los mismos controles.
 """
 import argparse
+import hashlib
 import os
 import re
 import shutil
@@ -63,6 +64,11 @@ def actualizar_ui():
                               '<option value="simulacion">Simulación (sin PLC)</option>\n                  <option value="planta" selected>')
     with open(os.path.join(APP, 'plantilla.html'), encoding='utf-8') as f:
         plantilla = f.read()
+    # El modelo 3D se pide con una versión según su contenido (…glb?v=huella): la ventana de la app (WebKit)
+    # guarda en caché el archivo y, si el enlace no cambia, puede seguir mostrando un modelo viejo.
+    with open(os.path.join(UI, 'modelo', 'brazo_xk-js1-1.glb'), 'rb') as f:
+        huella = hashlib.md5(f.read()).hexdigest()[:10]
+    plantilla = plantilla.replace("'modelo/brazo_xk-js1-1.glb'", f"'modelo/brazo_xk-js1-1.glb?v={huella}'")
     with open(os.path.join(UI, 'index.html'), 'w', encoding='utf-8') as f:
         f.write(plantilla.replace('{{MODELO3D}}', seccion))
     print('ui/ actualizada desde', REPO)
