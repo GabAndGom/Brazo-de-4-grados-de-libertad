@@ -360,6 +360,13 @@ Los gráficos se dibujan con el elemento \codigo{canvas} de HTML y JavaScript pr
 \caption{Dashboard del ERP con indicadores, series de tiempo y tablas.}
 \end{figure}
 
+\paragraph{Con la planta real en movimiento.} Durante la sesión en la planta, el dashboard quedó abierto mientras se hacían las pruebas de corte del tren (laboratorio 6) y la prueba de estrés de 20 movimientos (laboratorio 8). Las curvas siguen al brazo: las rampas del carro X en las pruebas de paro, la pose de referencia a 85~mm y la ráfaga de poses aleatorias, con los trenes de pulsos de 1000 a 4000~Hz.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{../../../../laboratorios/lab07_lqr_dashboard_y_rbac/fotos/dashboard_planta_estres_20261215.jpg}
+\caption{Dashboard con datos de la planta real: indicadores de los últimos 7 días ($\eta_H = 30{,}30$~\%, 75 de 75 órdenes aceptadas) y series de tiempo de la última hora durante las pruebas.}
+\end{figure}
+
 \subsection{KPI de eficiencia homeostática (tarea 54)}
 \emph{Homeostasis} es la capacidad de un sistema de mantenerse en su estado normal. La guía pide un indicador de eficiencia homeostática pero no da su fórmula; se implementó la propuesta del equipo:
 \[
@@ -369,6 +376,7 @@ Los gráficos se dibujan con el elemento \codigo{canvas} de HTML y JavaScript pr
 \paragraph{Cómo se mide el tiempo con alarma.} Una alarma está activa desde su evento \codigo{activa = true} hasta el siguiente evento de esa misma alarma o hasta el fin del ciclo. Varias alarmas pueden solaparse, y ese tiempo no debe contarse dos veces: se suma la \textbf{unión} de los intervalos.
 \ejemplo{En 100~min de operación hay alarma de watchdog de 10 a 25~min, de comunicación de 20 a 32, de paro de 55 a 62 y de fuera de recorrido de 80 a 86. Las dos primeras se solapan: juntas cubren de 10 a 32, o sea 22~min (no $15 + 12 = 27$). El total es $22 + 7 + 6 = 35$~min y $\eta_H = 1 - 35/100 = 0{,}65$.}
 En el código, una consulta SQL usa la función de ventana \codigo{lead()} para obtener, para cada evento de alarma, el instante del siguiente evento de la misma alarma (su fin); luego Python recorre los intervalos ordenados por inicio y acumula solo la parte que no se solapa con lo ya contado. La fórmula debe acordarse con el docente.
+\paragraph{Valor con la planta real.} En la captura, $\eta_H = 30{,}30$~\%: 2,378~h con alarma en 3,412~h de operación (últimos 7 días, tres ciclos del mismo día). La tabla \codigo{evento\_alarma} explica de dónde sale: casi 2~h corresponden a una sola alarma de comunicación (de 10:38 a 12:35) en la que el puerto serie dejó de responder a la app con un error de entrada/salida; el resto son los paros provocados a propósito en la verificación de la tarea 35 (pulsador, selector, seta y cable, con sus alarmas de paro, comunicación y watchdog) y unas alarmas de límite de ZI-102 durante un homing. Es un buen ejemplo de para qué sirve el indicador: un solo número que revela que la planta pasó la mayor parte de ese tiempo con una falla de comunicación activa, algo que en la operación se había pasado por alto.
 
 % =====================================================================================================
 \section{Herramientas y programas utilizados}
@@ -451,12 +459,12 @@ Con cualquiera de ellas, la $K$ diagonal calculada en este informe se usa tal cu
 46 & ETN-902 & Cálculo de $K$ óptima con $Q$ y $R$ & Riccati: tres ejes (no estabilizable, polo en 1), tres ejes con un tren por eje y un eje con varias $\rho$; $K_r = K$ & \cumple\\
 47 & ETN-1034 & Ley $u = -Kx + K_r r$ en el PLC & no realizable para tres ejes (un tren para dos carros, sin medición del estado); propuesta de un eje sobre la cuenta & N/R\\
 48 & ETN-1034 & Sintonía en vivo desde la HMI & diseño propuesto (fórmula cerrada, escritura restringida al operador); sin lazo que sintonizar & \parcial\\
-49 & ETN-1000 & Dashboard web sobre PostgreSQL & \codigo{dashboard.html} con indicadores, series de tiempo y tablas & \cumple\\
+49 & ETN-1000 & Dashboard web sobre PostgreSQL & \codigo{dashboard.html} con indicadores, series de tiempo y tablas; probado en vivo con la planta real & \cumple\\
 50 & ETN-1000 & RBAC en la vista (Público General, Investigador) & roles público, investigador y operador; controles ocultos y bloqueados en el servidor & \cumple\\
 51 & Auxiliar & Corriente de los drivers al conmutar & procedimiento en la sesión en la planta & \parcial\\
 52 & Auxiliar & Validación de sesiones con tokens inválidos & \codigo{prueba\_rbac.py}: 23 de 23 con los tres roles & \cumple\\
 53 & Docente & Supresión de sobreimpulsos en el hardware & simulación sin sobreimpulso; no medible sin sensor & N/R\\
-54 & Docente & KPI de eficiencia homeostática & implementado con la fórmula del equipo; falta acordarla & \parcial\\
+54 & Docente & KPI de eficiencia homeostática & implementado con la fórmula del equipo y medido con la planta real ($\eta_H = 30{,}30$~\%); falta acordar la fórmula & \parcial\\
 55 & Entregable & Código LQR en el PLC & no realizable con el hardware actual & N/R\\
 56 & Entregable & Frontend del dashboard & \codigo{dashboard.html} y \codigo{js/dashboard.js} & \cumple\\
 57 & Entregable & Certificado RBAC & certificado generado automáticamente & \cumple\\
@@ -483,7 +491,7 @@ Certificado de seguridad RBAC & \cumple & \codigo{prueba\_rbac.py}: 23 de 23 pru
 \subsection{Equipo de cómputo (ETN-1000)}
 \begin{enumerate}
 \item El RBAC tiene los roles de la guía, guarda las contraseñas con PBKDF2 y sal, verifica el rol en el servidor en cada petición y está certificado con 23 pruebas automatizadas aprobadas.
-\item El dashboard muestra la telemetría real desde PostgreSQL sin depender de internet, e incluye el indicador de eficiencia homeostática con una fórmula explícita que falta acordar con el docente.
+\item El dashboard muestra la telemetría real desde PostgreSQL sin depender de internet; se usó en vivo durante las pruebas en la planta. Incluye el indicador de eficiencia homeostática con una fórmula explícita ($\eta_H = 30{,}30$~\% en la sesión, sobre todo por una alarma de comunicación de casi 2~h) que falta acordar con el docente.
 \end{enumerate}
 
 \appendix

@@ -401,7 +401,38 @@ $k$ & $e$ [mm] & $u$ de la rutina [Hz] & $u$ esperado [Hz]\\
 \end{tabular}
 \end{center}
 \ejemplo{$k = 0$: $u = 0 + 1600\cdot1 + (-1520)\cdot0 = 1600$~Hz. $k = 1$: $u = 1600 + 1600\cdot1 - 1520\cdot1 = 1680$~Hz. Con el error constante, $u$ sube 80~Hz por muestra: es la parte integral, $K_iT_s = 3200\cdot0{,}025 = 80$.}
-\pendiente{Cargar la rutina en el PLC con los drivers desenergizados, correr \codigo{pi\_discreto.py flotante --puerto} y medir Q1.0 con el osciloscopio (paso D de la sesión en la planta, \codigo{documentos/laboratorios/SESION\_PLANTA\_FASE3.pdf}). Resultado a completar: diferencia máxima entre $u(k)$ del PLC y la ecuación, periodo medido y jitter.}
+\subsection{La rutina en el PLC real}\label{sec:pi_plc}
+\paragraph{Cómo se cargó.} La rutina se cargó en el S7-200 del brazo con los drivers desenergizados, en este orden:
+\begin{enumerate}
+\item \textbf{Respaldo.} Con STEP 7-Micro/WIN se \emph{subió} (copió del PLC a la PC) el programa que corría en el PLC y se guardó como \codigo{brazo\_gemelo\_respaldo.mwp}. Exportado a AWL, coincide instrucción por instrucción con \codigo{brazo\_gemelo.awl} del repositorio: solo cambian los títulos, porque el PLC no guarda comentarios, y la forma de escribir cuatro redes (Micro/WIN omite \codigo{LPS}/\codigo{LPP}, con el mismo efecto).
+\item \textbf{Programa combinado.} \codigo{brazo\_gemelo\_con\_pi.awl} es \codigo{brazo\_gemelo.awl} sin cambios, más la red de arranque al final de MAIN y la rutina \codigo{INT0}. Se armó así porque \emph{importar} un archivo AWL en Micro/WIN reemplaza el bloque de programa completo: importar solo la rutina habría dejado al PLC sin el programa del brazo.
+\item \textbf{Compilación y descarga.} Se importó en un proyecto nuevo, compiló con 0 errores y se descargó \textbf{solo el bloque de programa}: no el de datos ni el de sistema, para no cambiar la configuración del puerto y las áreas de memoria que ya tenía el PLC.
+\end{enumerate}
+\significa{El programa del brazo sigue igual; se le agregó una tarea que se ejecuta cada 25~ms y que solo hace cuentas. Si algo hubiera fallado, el respaldo permite volver al programa anterior en un minuto.}
+
+\paragraph{Lazo flotante en el PLC (tareas 32, 40 y entregable 42).} \codigo{pi\_discreto.py flotante --puerto /dev/ttyUSB0} ejecutó los 60 pasos contra el PLC real (\codigo{lazo\_flotante\_PLC\_20261215\_132838.csv}):
+\begin{center}\small
+\begin{tabular}{c c c l}
+\toprule
+$k$ & $e$ simulado [mm] & $u$ del PLC [Hz] & qué muestra\\
+\midrule
+0--9 & 1 & 1600, 1680, \dots, 2320 & sube 80~Hz por muestra: la parte integral\\
+10--19 & 0 & 800 constante & la integral queda guardada en $u(k-1)$\\
+50--59 & 20 & 5000 & saturación a 5000~Hz (antiwindup)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Diferencia máxima entre el $u(k)$ del PLC y la ecuación: \textbf{0,0000~Hz en los 60 pasos}. La rutina queda aprobada.
+\ejemplo{$k = 10$: el error pasa de 1 a 0. $u = u(9) + 1600\cdot0 - 1520\cdot1 = 2320 - 1520 = 800$~Hz, y desde ahí no cambia porque $e(k) = e(k-1) = 0$. Es lo que haría un integrador: la acción acumulada se mantiene aunque el error ya sea nulo.}
+
+\paragraph{Periodo de muestreo medido (tarea 38, parcial).} Sin osciloscopio, \codigo{medir\_ts\_plc.py} pone la rutina en modo continuo con error cero y cuenta las interrupciones con el contador \codigo{VW1334} en ventanas de unos 5~s, medidas con el reloj de la PC, mientras la PC lee el PLC por PPI sin parar (\codigo{ts\_plc\_20261215.txt}):
+\[
+T_s = \frac{\text{tiempo transcurrido}}{\text{interrupciones}} = \frac{56{,}14~\text{s}}{2246} = 24{,}997~\text{ms}
+\]
+frente a los 25~ms programados: una diferencia de 0,01~\%.
+\significa{El reloj de la interrupción es exacto en promedio, y la comunicación PPI con la PC no lo frena. Lo que este método no ve es cuánto varía \emph{cada} periodo (el jitter): cada ventana dio 204 o 205 interrupciones, y esa diferencia viene de contar enteros en ventanas medidas con la demora de una lectura PPI (unos 160~ms), no del PLC. El jitter de cada ciclo se mide con el osciloscopio en Q1.0.}
+
+\paragraph{Después de la carga.} \codigo{probar\_plc.py} reconoce el programa, la app se conecta igual que antes y un movimiento de verificación (carro X de 0 a 20~mm y de vuelta, a 1000~Hz) dio 4000 pulsos de ida, 0 de vuelta y ningún error: la interrupción no afecta a los trenes de pulsos. Más tarde, la prueba de estrés del laboratorio 8 (20 movimientos a 1000--4000~Hz) se corrió con esta rutina activa.
 
 \subsection{Bitácora lazo abierto frente a lazo cerrado (simulación)}\label{sec:bitacora}
 El entregable 44 pide documentar la mejora al cerrar el lazo. Como no se puede medir en la planta, se simuló con el modelo identificado (\codigo{lazo\_abierto\_vs\_cerrado.py}) el caso que más afecta a un brazo con motores paso a paso.
@@ -465,7 +496,7 @@ Un \emph{evento discreto} es un cambio de estado que el PLC detecta en sus entra
 \toprule
 \textbf{Evento} & \textbf{Señal} & \textbf{Qué hace el PLC}\\
 \midrule
-pulsador de paro & I0.6 & detiene los trenes (red «Paro»)\\
+pulsador de paro (rotulado «Reset») & I0.6 & detiene los trenes (red «Paro»)\\
 selector a manual & I0.5 = 0 & detiene y deja de aceptar órdenes de la PC\\
 final de carrera en la dirección del movimiento & I0.1--I0.4 & detiene ese eje\\
 watchdog: la PC deja de responder & latido \codigo{VW1102} & detiene el movimiento (error 3)\\
@@ -476,7 +507,28 @@ orden fuera de recorrido o sin homing & validación & rechaza la orden antes de 
 \paragraph{El watchdog, en detalle.} Mientras hay una orden de la PC en curso, la app cambia el valor del latido \codigo{VW1102} cada medio segundo. El PLC compara ese valor con el del ciclo anterior: si pasan 2~s sin cambios, concluye que la PC se colgó o se desconectó, corta los trenes y marca el error 3.
 \significa{Una computadora trabada nunca puede dejar al brazo moviéndose: la seguridad no depende de que la PC funcione, sino de que el PLC vea señales de vida.}
 La secuencia de homing, que coordina los ejes con estos eventos, está modelada como red de Petri en el manual técnico (capítulo 7). El PI, cuando se conecte, debe quedar subordinado a estos mismos eventos: la rutina de interrupción calcula $u(k)$, pero quien habilita el tren de pulsos sigue siendo la lógica de seguridad del ciclo principal.
-\pendiente{Verificar en la planta cada evento de corte con un movimiento largo en curso (paso B de la sesión en la planta) y anotar el resultado de cada uno.}
+\subsection{Verificación en la planta (tarea 35)}\label{sec:corte}
+Cada evento se provocó con un movimiento largo en curso: el carro X de 0 a 160~mm a 1000~Hz (5~mm/s). \codigo{registro\_corte\_tren.py} leyó el estado de la app cada 0,1~s y guardó un CSV por prueba (\codigo{corte\_tren\_<prueba>\_<fecha>.csv}); el resumen está en \codigo{resultados\_corte\_tren.md}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{3.4cm} >{\raggedright}p{1.5cm} >{\raggedright}p{1.6cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Evento} & \textbf{Posición} & \textbf{¿Se detuvo?} & \textbf{Cómo y en cuánto}\\
+\midrule
+pulsador «Reset» (I0.6) & $\approx$88~mm & sí & red «Paro»: en la misma lectura en que I0.6 pasa a 1 el PLC ya está en reposo con frecuencia 0 ($<0{,}1$~s)\\
+selector a manual (I0.5) & $\approx$88~mm & sí & red «Paro» por el flanco de bajada de I0.5: $<0{,}1$~s; al volver a automático no retoma el movimiento\\
+seta de emergencia & $\approx$80~mm & sí, al instante & corta la alimentación del PLC: un paro por hardware que no depende del programa\\
+cable USB-PPI desconectado & $\approx$81~mm & sí & watchdog: al reconectar, el PLC está en reposo con el error 3 («se perdió la comunicación con la PC»)\\
+pulsador rojo «Stop» (I1.0) & --- & \textbf{no} & el carro llegó a 160~mm: el programa no usa I1.0 en automático\\
+\bottomrule
+\end{tabularx}
+\end{center}
+En todos los cortes el PLC marcó la posición como incierta y pidió homing: con un tramo cortado a medias ya no sabe cuántos pulsos llegaron. El homing posterior funcionó siempre (5--5,5~s).
+\significa{La lógica de eventos funciona: los cortes por programa actúan en el mismo ciclo, y los dos cortes por hardware (seta y pérdida del cable) también detienen el brazo. Pero la prueba encontró un problema de la botonera: el pulsador rojo rotulado «Stop» está cableado a I1.0, en paralelo con S2 (el jog de la base, como figura en el plano del laboratorio 2), y el programa lo usa solo en manual. El paro real del programa está en el pulsador rotulado «Reset».}
+Dos observaciones más:
+\begin{itemize}
+\item \textbf{La seta apaga el PLC.} La app la ve como pérdida de comunicación («suma de control incorrecta», después «no responde ningún PLC») durante los $\approx$29~s que tarda el rearme, y no como una emergencia. Al volver la energía las entradas tardaron en reaparecer hasta completar el rearme.
+\item \textbf{Inductivo de la base.} Después de los paros, I0.0 a veces queda en 0 sin que la base gire: el brazo se inclina y queda fuera del alcance del sensor (mecánico). El homing lo encontró en 1,4--2~s en todos los casos.
+\end{itemize}
 
 % =====================================================================================================
 \section{ETN-1000: middleware de telemetría}
@@ -578,8 +630,22 @@ Esta sección describe cada programa del laboratorio: qué hace, cómo lo hace y
 {La rutina de interrupción con el PI, para agregar al programa \codigo{brazo\_gemelo} del PLC.}
 {Red de arranque en el ciclo principal (\codigo{SMB34 = 25}, \codigo{ATCH INT0, 10}, \codigo{ENI}) y la rutina \codigo{INT0} con las nueve redes explicadas en la sección de la rutina.}
 {STEP 7-Micro/WIN (AWL, lista de instrucciones del S7-200), en la máquina virtual de la PC del laboratorio.}
-{En Micro/WIN: \emph{Archivo $\to$ Importar} sobre \codigo{brazo\_gemelo.mwp}, copiar la red de arranque al final de MAIN, compilar y descargar con los drivers desenergizados.}
+{Se usa a través de \codigo{brazo\_gemelo\_con\_pi.awl}, que ya trae el programa del brazo, la red de arranque y la rutina: en Micro/WIN, \emph{Archivo $\to$ Nuevo}, \emph{Importar} ese archivo, compilar y descargar solo el bloque de programa, con los drivers desenergizados.}
 {El PLC calcula $u(k)$ cada 25~ms en \codigo{VD1316} y conmuta Q1.0.}
+
+\script{registro\_corte\_tren.py}{documentos/laboratorios/lab06\_control\_discreto\_y\_middleware/}
+{Registra cada prueba de corte del tren (tarea 35) sin mandar órdenes.}
+{Lee \codigo{http://localhost:8050/api/estado} cada 0,1~s y guarda en un CSV el tiempo, los pulsos y la posición, las frecuencias, las entradas I0.0--I0.7, el estado y el error del PLC. Al terminar resume los cambios: cuándo empezó el movimiento, cuándo cambió una entrada del panel o se perdió la comunicación, y qué estado tenía el PLC en ese momento.}
+{Python 3, solo biblioteca estándar (\codigo{urllib.request}, \codigo{json}, \codigo{csv}).}
+{\codigo{python3 registro\_corte\_tren.py seta --segundos 90}, con la app abierta; el movimiento se manda aparte.}
+{\codigo{corte\_tren\_<prueba>\_<fecha>.csv} y el resumen en pantalla.}
+
+\script{medir\_ts\_plc.py}{documentos/laboratorios/lab06\_control\_discreto\_y\_middleware/}
+{Mide el periodo medio de la interrupción sin osciloscopio.}
+{Pone la rutina en modo continuo (\codigo{VB1332} = 2) con error cero, lee el contador de interrupciones \codigo{VW1334} cada 5~s durante un minuto y divide el tiempo transcurrido por las interrupciones contadas (con el desborde del contador de 16 bits resuelto con módulo 65\,536). Al final vuelve el modo a 0. El PI no mueve el brazo.}
+{Python 3; el cliente PPI de la app (\codigo{ppi.py}), con escritura limitada a \codigo{VB1300}--\codigo{VB1337}.}
+{\codigo{python3 medir\_ts\_plc.py --puerto /dev/ttyUSB0 --segundos 60} (app cerrada).}
+{En pantalla, $T_s$ medio y el de cada ventana (guardado en \codigo{ts\_plc\_<fecha>.txt}).}
 
 \script{auditoria\_insercion.sql}{documentos/laboratorios/lab06\_control\_discreto\_y\_middleware/}
 {Audita la telemetría de la planta real (tarea 39).}
@@ -610,7 +676,8 @@ Lo que este laboratorio no pudo cerrar depende de una sola cosa: medir la posici
 \begin{enumerate}
 \item \textbf{Detección de pasos perdidos en el homing.} Al volver a la referencia, el PLC sabe cuántos pulsos debería tardar en pisar el final de carrera: los que tiene contados. Si guarda su cuenta en el instante en que el final cambia de estado (con una interrupción por flanco de esa entrada), la diferencia entre lo esperado y lo contado es el \textbf{error real de posición acumulado} del recorrido. Es una medición indirecta pero real, sin sensor nuevo, y daría el primer dato de cuántos pasos pierde la planta en operación normal.
 \item \textbf{Perfil de velocidad con rampa.} Hoy cada paquete arranca a la frecuencia ordenada. El generador de pulsos del S7-200 admite perfiles de varios segmentos: arrancar y frenar en rampa reduce el par de aceleración, que es la causa más común de pérdida de pasos. Con la detección del punto 1 se puede medir la frecuencia máxima sin pérdida, con y sin rampa.
-\item \textbf{Prueba del PI en lazo flotante y verificación de $T_s$} en el PLC real, para dejar la rutina aprobada.
+\item \textbf{Paro en el pulsador rojo.} Agregar a la red 3 («Paro») el flanco de subida de I1.0 cuando el selector está en automático (I0.5 = 1), sin afectar el jog de la base en manual, o rotular los pulsadores según su función real; y que la app muestre «emergencia» cuando pierde la comunicación justo después de una orden, en vez de solo «sin conexión».
+\item \textbf{Jitter con osciloscopio.} El periodo medio ya está medido (24,997~ms); falta la variación de cada ciclo en Q1.0, con la app leyendo y sin leer el PLC.
 \end{enumerate}
 
 \subsection{Nivel 2: encoders leídos por el PLC}
@@ -633,27 +700,27 @@ Una alternativa que no cambia el PLC: reemplazar los motores y drivers por motor
 \textbf{Nº} & \textbf{Quién} & \textbf{Tarea de la guía} & \textbf{Qué se hizo} & \textbf{Estado}\\
 \midrule
 31 & ETN-902 & Conversión de $D(z)$ a ecuación de diferencias & PI por ubicación de polos, $b_0 = 1600$, $b_1 = -1520$~Hz/mm; forma de la guía con $a_1 = -1$, $a_2 = 0$ & \cumple\\
-32 & ETN-902 & Rutina por interrupción temporizada (SMB34) & \codigo{pi\_lazo\_flotante.awl}: SMB34 = 25, ATCH INT0, 10; verificada contra el emulador; falta cargarla en el PLC & \parcial\\
+32 & ETN-902 & Rutina por interrupción temporizada (SMB34) & SMB34 = 25, ATCH INT0, 10; cargada en el PLC (\codigo{brazo\_gemelo\_con\_pi}); $T_s$ medido: 24,997~ms & \cumple\\
 33 & ETN-902 & Registros de $e(k-1)$ y $u(k-1)$ & VD1312 y VD1320, con antiwindup & \cumple\\
 34 & ETN-1034 & Escalado analógico a unidades de ingeniería & no hay entradas analógicas; escalado de pulsos a mm y grados con constantes de calibración & \parcial\\
-35 & ETN-1034 & Lógica de eventos que corta el tren ante fallas & paro, selector, finales, watchdog y validación de órdenes en \codigo{brazo\_gemelo}; falta la verificación en la planta & \parcial\\
+35 & ETN-1034 & Lógica de eventos que corta el tren ante fallas & verificada en la planta: I0.6, selector, seta y cable cortan el tren ($<0{,}1$~s por programa); el pulsador rojo (I1.0) no actúa en automático & \cumple\\
 36 & ETN-1000 & Lectura cíclica de PV, MV y DV & lectura PPI cada $\approx$155~ms de posiciones (PV) y frecuencias (MV); el brazo no tiene DV medible & \cumple\\
 37 & ETN-1000 & JSON e INSERT parametrizado en PostgreSQL & \codigo{/api/estado} en JSON y \codigo{telemetria.py}; probado con la planta real & \cumple\\
-38 & Auxiliar & Jitter de $T_s$ con osciloscopio & Q1.0 preparado; medición en la sesión en la planta & \parcial\\
+38 & Auxiliar & Jitter de $T_s$ con osciloscopio & $T_s$ medio medido contando interrupciones (24,997~ms); el jitter de cada ciclo necesita el osciloscopio & \parcial\\
 39 & Auxiliar & Auditoría de inserción & 27\,074 muestras reales, 0 duplicadas, 0 truncadas & \cumple\\
-40 & Docente & Aprobación del lazo flotante & prueba automatizada lista; falta correrla en el PLC & \parcial\\
+40 & Docente & Aprobación del lazo flotante & 60 pasos en el PLC real con 0,0000~Hz de diferencia frente a la ecuación & \cumple\\
 41 & Docente & Latencia del middleware & un solo maestro PPI, $\approx$6 lecturas/s; los clientes web no consultan al PLC & \cumple\\
-42 & Entregable & Código del PLC con interrupción y ecuación & \codigo{brazo\_gemelo.mwp} y \codigo{pi\_lazo\_flotante.awl} & \parcial\\
+42 & Entregable & Código del PLC con interrupción y ecuación & \codigo{brazo\_gemelo\_con\_pi.mwp}, cargado y probado en el PLC & \cumple\\
 43 & Entregable & Flujo del middleware & app Python con JSON e inserción en PostgreSQL & \cumple\\
 44 & Entregable & Bitácora lazo abierto frente a cerrado & simulación con pérdida de pasos; no medible sin sensor de posición & \parcial\\
 \bottomrule
 \end{tabularx}
 \end{center}
-\noindent Resumen: 7 tareas cumplidas y 7 parciales. Las parciales son, en su mayoría, lo que espera la sesión en la planta (cargar la rutina, medir el jitter, verificar los eventos) o lo que exige un sensor de posición (la bitácora medida).
+\noindent Resumen: 11 tareas cumplidas y 3 parciales. Las parciales son las que exigen algo que el brazo no tiene: entradas analógicas (34), un osciloscopio para el jitter de cada ciclo (38) y un sensor de posición para medir la bitácora (44).
 
 \section{Entregables (Definition of Done)}
 \begin{dod}
-Código del PLC (.mwp) con interrupción y ecuación de diferencias & \parcial & \codigo{brazo\_gemelo.mwp} (posicionamiento y watchdog) y \codigo{pi\_lazo\_flotante.awl} (PI por interrupción, SMB34 = 25~ms), verificada contra el emulador; falta cargarla y probarla en el PLC\\
+Código del PLC (.mwp) con interrupción y ecuación de diferencias & \cumple & \codigo{brazo\_gemelo\_con\_pi.mwp}: el programa del brazo más la rutina del PI (SMB34 = 25~ms), cargado en el PLC; lazo flotante con 0,0000~Hz de diferencia y $T_s$ medido de 24,997~ms (respaldo previo: \codigo{brazo\_gemelo\_respaldo.mwp})\\
 Flujo del middleware (Python) con JSON e inserción en PostgreSQL & \cumple & \codigo{brazo.py} (PPI), \codigo{gemelo\_brazo.py} (JSON) y \codigo{telemetria.py} (PostgreSQL); probado con la planta real: 27\,074 muestras sin duplicados ni truncadas (\codigo{salida\_auditoria\_insercion.txt})\\
 Bitácora lazo abierto frente a lazo cerrado & \parcial & simulación con pérdida de pasos (\codigo{lazo\_abierto\_vs\_cerrado.py}); la medición real requiere un sensor de posición\\
 \end{dod}
@@ -663,8 +730,8 @@ Bitácora lazo abierto frente a lazo cerrado & \parcial & simulación con pérdi
 \begin{enumerate}
 \item El PLC ya ejecuta una ecuación de diferencias, pero en lazo abierto: su única información de posición es la cuenta de los pulsos que él mismo envía.
 \item Cerrar el lazo sobre esa cuenta no sirve: se demostró que la diferencia entre la posición real y la cuenta es la suma de los pasos perdidos y que el error del controlador no la contiene. La simulación lo confirma: el mismo error de 1,59~mm con y sin «lazo cerrado».
-\item El PI discreto quedó diseñado por ubicación de polos ($b_0 = 1600$, $b_1 = -1520$~Hz/mm, polo doble en 0,9, error de régimen nulo), programado en una interrupción de 25~ms con antiwindup y verificado contra el emulador con 0~Hz de diferencia. Queda listo para la prueba en el PLC y para cerrarse de verdad cuando haya un encoder.
-\item La lógica de eventos del programa corta el tren de pulsos ante paro, cambio de modo, finales y pérdida de la PC; falta verificar cada caso en la planta.
+\item El PI discreto quedó diseñado por ubicación de polos ($b_0 = 1600$, $b_1 = -1520$~Hz/mm, polo doble en 0,9, error de régimen nulo), programado en una interrupción de 25~ms con antiwindup y aprobado en el PLC real: 0,0000~Hz de diferencia con la ecuación en 60 pasos y un periodo medido de 24,997~ms. Queda listo para cerrarse de verdad cuando haya un encoder.
+\item La lógica de eventos se verificó en la planta: el pulsador «Reset» y el selector cortan el tren en menos de 0,1~s, y la seta y la pérdida del cable también detienen el brazo. La prueba encontró que el pulsador rojo «Stop» no detiene un movimiento en automático (está en I1.0, que el programa usa solo en manual).
 \end{enumerate}
 \subsection{Equipo de cómputo (ETN-1000)}
 \begin{enumerate}
@@ -685,7 +752,12 @@ documentos/laboratorios/lab06\_.../lazo\_abierto\_vs\_cerrado.py & bitácora sim
 documentos/laboratorios/lab06\_.../auditoria\_insercion.sql & auditoría de la telemetría\\
 documentos/laboratorios/lab06\_.../salida\_*.txt, *.csv, *.png & resultados de los scripts\\
 programas/gemelo-digital/plc/pi\_lazo\_flotante.awl & rutina del PI para el PLC\\
-programas/gemelo-digital/plc/brazo\_gemelo.mwp & programa del PLC (Micro/WIN)\\
+programas/gemelo-digital/plc/brazo\_gemelo.mwp & programa del PLC sin el PI (Micro/WIN)\\
+programas/gemelo-digital/plc/brazo\_gemelo\_con\_pi.awl, .mwp & programa cargado en el PLC: brazo + rutina del PI\\
+programas/gemelo-digital/plc/brazo\_gemelo\_respaldo.mwp, .awl & respaldo subido del PLC antes de la carga\\
+documentos/laboratorios/lab06\_.../registro\_corte\_tren.py & registro de las pruebas de corte\\
+documentos/laboratorios/lab06\_.../medir\_ts\_plc.py & periodo medio de la interrupción\\
+documentos/laboratorios/lab06\_.../resultados\_corte\_tren.md, resultados\_pi\_plc.md & resultados en la planta\\
 programas/gemelo-digital/app/ & middleware: \codigo{brazo.py}, \codigo{ppi.py}, \codigo{telemetria.py}, \codigo{gemelo\_brazo.py}\\
 documentos/laboratorios/SESION\_PLANTA\_FASE3.pdf & procedimiento de la sesión en la planta\\
 \bottomrule

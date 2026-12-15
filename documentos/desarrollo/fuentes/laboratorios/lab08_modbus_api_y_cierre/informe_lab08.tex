@@ -58,7 +58,7 @@ Al empezar el laboratorio el brazo ya tenía: la app del gemelo comunicada con e
 \item preparar la prueba de estrés con setpoints aleatorios para correrla en la planta;
 \item revisar el estado del repositorio final y proponer el camino del siguiente semestre.
 \end{enumerate}
-\paragraph{Alcance y limitaciones.} La red física con las otras plantas (cableado, direccionamiento IP con la planta de nivel) depende de las otras escuadras y del auxiliar; aquí se deja el brazo listo para conectarse. La demostración en lazo cerrado avanzado (entregable 70) requiere el sensor de posición que el brazo no tiene (laboratorios 6 y 7). La pasarela Modbus TCP y la API se probaron con el PLC simulado; la telemetría y la base, con la planta real.
+\paragraph{Alcance y limitaciones.} La red física con las otras plantas (cableado, direccionamiento IP con la planta de nivel) depende de las otras escuadras y del auxiliar; aquí se deja el brazo listo para conectarse. La demostración en lazo cerrado avanzado (entregable 70) requiere el sensor de posición que el brazo no tiene (laboratorios 6 y 7). La API se probó con el PLC simulado; la pasarela Modbus TCP, la telemetría y la base, también con la planta real (prueba de estrés).
 
 % =====================================================================================================
 \section{Marco teórico}
@@ -217,7 +217,23 @@ La posición leída por Modbus coincidió con la de la app (salida completa en \
 \end{enumerate}
 Ensayada contra la app con el PLC simulado: 4 movimientos aceptados y 235 lecturas Modbus sin errores.
 \paragraph{Limitación.} Sin sensor de posición la prueba no detecta pasos perdidos: la posición registrada es la cuenta del PLC. El procedimiento de la sesión en la planta agrega una marca con cinta en una pose fija antes y después de la prueba, para medir a mano cuánto se corrió la garra.
-\pendiente{Correr \codigo{prueba\_estres.py --movimientos 20 --modbus 127.0.0.1:5020} con la planta real y medir la deriva de la marca (paso A de la sesión en la planta).}
+\paragraph{Resultado con la planta real.} Se corrió \codigo{prueba\_estres.py --movimientos 20 --modbus 127.0.0.1:5020} con el brazo (\codigo{salida\_estres\_20261215\_134611.txt} y \codigo{.csv}, semilla 750703), con la rutina del PI del laboratorio 6 activa en el PLC:
+\begin{center}\small
+\begin{tabular}{l l}
+\toprule
+\textbf{Medida} & \textbf{Resultado}\\
+\midrule
+Movimientos aceptados & \textbf{20 de 20}; 0 errores del PLC; 0 lecturas sin conexión\\
+Rango recorrido & base $-58{,}6^\circ$ a $+56{,}1^\circ$; carros 16,9 a 159,7~mm; 1000 a 4000~Hz\\
+Duración & 157~s (de 3,1 a 19,5~s por movimiento)\\
+Modbus TCP en paralelo & \textbf{777 lecturas, 777 correctas}; 0 sin respuesta, 0 con error; mediana 1,1~ms\\
+Deriva de la marca de cinta & \textbf{ninguna visible}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\paragraph{Cómo se midió la deriva.} Antes de la prueba se llevó el brazo a la pose base $0^\circ$, X = Y = 85~mm (17\,000 pulsos por carro) y se marcó con cinta la punta de la garra. Después de los 20 movimientos se volvió a la misma pose: la punta quedó sobre la marca.
+\ejemplo{Una marca de cinta se lee con una resolución de alrededor de 1~mm, que en un carro son $1 \times 200 = 200$ pulsos. «Sin deriva visible» quiere decir entonces que, en los 20 movimientos, cada carro perdió menos de unos 200 pulsos en total: una cota, no un cero exacto.}
+\significa{El brazo aguantó operación continua con órdenes impredecibles en todo su rango de prueba sin rechazar órdenes, sin errores del PLC y sin pérdida de pasos medible, mientras la pasarela Modbus respondía cada lectura. La mediana de 1,1~ms, mayor que los 0,03~ms con el PLC simulado, se explica, probablemente, porque la PC atendía a la vez la lectura PPI, la base de datos y el dashboard; sigue muy por debajo del periodo de lectura de 0,2~s.}
 
 \subsection{Por qué no hay demostración en lazo cerrado avanzado}
 El entregable 70 pide la planta funcionando en lazo cerrado avanzado y transmitiendo por Modbus. La transmisión sí se puede demostrar (pasarela TCP). El lazo cerrado no, por las dos razones de los laboratorios 6 y 7: no hay medición de la posición real (la cuenta de pulsos no ve los pasos perdidos) y los dos carros comparten un tren de pulsos, lo que hace imposible el LQR de los tres ejes. Lo que se puede mostrar en la defensa es el gemelo siguiendo a la planta, la telemetría real en el dashboard, la API, Modbus y la simulación de lo que daría el lazo cerrado con un encoder.
@@ -394,7 +410,7 @@ Esta sección reúne las propuestas de los laboratorios 6 y 7 con las de manteni
 58 & ETN-902 & Mapa de registros Modbus & 40001--40015 con PV, MV, estado y diagnóstico; DV no medible & \cumple\\
 59 & ETN-902 & Estadísticas de CRC & maestro de prueba TCP y RTU; 1000 de 1000 por TCP; el bus RS-485 real falta & \parcial\\
 60 & ETN-1034 & Red híbrida con la planta de nivel & pasarela TCP lista; la red física depende de las otras plantas & \parcial\\
-61 & ETN-1034 & Pruebas de estrés con setpoints aleatorios & \codigo{prueba\_estres.py} con Modbus en paralelo; falta correrla en la planta & \parcial\\
+61 & ETN-1034 & Pruebas de estrés con setpoints aleatorios & planta real: 20 de 20 movimientos, 777 de 777 lecturas Modbus, sin deriva visible de la marca & \cumple\\
 62 & ETN-1000 & API REST con endpoints por token & \codigo{/api/v1/...} con los endpoints de la guía y más & \cumple\\
 63 & ETN-1000 & Respaldos programados y dashboard en producción & cron diario y restauración probada; dashboard en la app & \cumple\\
 64 & Auxiliar & Certificación de la red STP (ISO/IEC 11801) & depende del tendido del laboratorio & N/R\\
@@ -421,7 +437,7 @@ Demostración física en lazo cerrado con Modbus & \falta & requiere sensor de p
 \begin{enumerate}
 \item El brazo quedó integrable a la red Modbus del laboratorio sin perder la comunicación PPI ni el watchdog, gracias a la pasarela TCP de su PC; el esclavo RTU directo está escrito y tiene un procedimiento de prueba seguro.
 \item El mapa de registros sigue la idea de la guía (PV y MV) adaptada al brazo: tres posiciones de 32 bits, dos frecuencias y el estado; es de solo lectura por seguridad.
-\item La pasarela respondió 1000 de 1000 lecturas sin errores; faltan las estadísticas del bus RS-485 real y la prueba de estrés con la planta.
+\item La pasarela respondió 1000 de 1000 lecturas sin errores con el PLC simulado y 777 de 777 durante la prueba de estrés con la planta real, en la que el brazo hizo 20 de 20 movimientos aleatorios sin deriva visible. Faltan las estadísticas del bus RS-485 real.
 \item La demostración en lazo cerrado avanzado no es realizable sin sensor de posición; el camino para hacerla posible está en la sección~\ref{sec:mejoras}.
 \end{enumerate}
 \subsection{Equipo de cómputo (ETN-1000)}

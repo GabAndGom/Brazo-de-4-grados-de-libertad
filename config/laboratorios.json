@@ -399,7 +399,7 @@
       "fase": "Fase III",
       "titulo": "Control discreto en el PLC y middleware de telemetría",
       "estado": "en curso",
-      "resumen": "Por qué el lazo de posición no se puede cerrar con el hardware actual (la cuenta de pulsos no ve los pasos perdidos), PI discreto diseñado por ubicación de polos y verificado en lazo flotante contra el emulador, y middleware que lleva la telemetría real a PostgreSQL.",
+      "resumen": "Por qué el lazo de posición no se puede cerrar con el hardware actual (la cuenta de pulsos no ve los pasos perdidos), PI discreto diseñado por ubicación de polos, cargado en el PLC por interrupción y aprobado en lazo flotante, cortes del tren de pulsos verificados en la planta y middleware que lleva la telemetría real a PostgreSQL.",
       "resultados": [
         {
           "valor": "1600 / −1520",
@@ -408,8 +408,21 @@
         },
         {
           "valor": "0 Hz",
-          "texto": "diferencia entre la rutina del PLC (emulada en REAL de 32 bits) y la ecuación en 60 pasos de lazo flotante",
-          "nota": "falta correrla en el PLC real"
+          "texto": "diferencia entre el u(k) que calcula el PLC real y la ecuación en 60 pasos de lazo flotante: rutina aprobada"
+        },
+        {
+          "valor": "24,997 ms",
+          "texto": "periodo medio medido de la interrupción del PI (programado 25 ms), contando interrupciones en el PLC",
+          "nota": "el jitter de cada ciclo necesita osciloscopio"
+        },
+        {
+          "valor": "< 0,1 s",
+          "texto": "corte del tren de pulsos con el pulsador «Reset» (I0.6) o el selector a manual; la seta y el cable desconectado también detienen el brazo"
+        },
+        {
+          "valor": "I1.0",
+          "texto": "el pulsador rojo «Stop» no detiene un movimiento en automático: el programa lo usa solo como jog de la base",
+          "alerta": true
         },
         {
           "valor": "27 074",
@@ -439,8 +452,8 @@
       "entregables": [
         {
           "texto": "Programa del PLC con interrupción y ecuación de diferencias",
-          "estado": "parcial",
-          "nota": "escrito, sin cargar en el PLC"
+          "estado": "cumplido",
+          "nota": "brazo_gemelo_con_pi cargado en el PLC, con respaldo previo"
         },
         {
           "texto": "Middleware Python con JSON e inserción en PostgreSQL",
@@ -460,6 +473,14 @@
       ],
       "evidencias": [
         {
+          "ruta": "documentos/laboratorios/lab06_control_discreto_y_middleware/resultados_pi_plc.md",
+          "titulo": "PI en el PLC: carga, lazo flotante y Ts medido"
+        },
+        {
+          "ruta": "documentos/laboratorios/lab06_control_discreto_y_middleware/resultados_corte_tren.md",
+          "titulo": "Corte del tren de pulsos en la planta"
+        },
+        {
           "ruta": "documentos/laboratorios/lab06_control_discreto_y_middleware/salida_auditoria_insercion.txt",
           "titulo": "Auditoría de inserción con la planta real"
         },
@@ -476,8 +497,8 @@
           "titulo": "Diseño del PI (Python)"
         },
         {
-          "ruta": "documentos/laboratorios/lab06_control_discreto_y_middleware/lazo_flotante_EMULADO.csv",
-          "titulo": "Prueba de lazo flotante (emulador)"
+          "ruta": "documentos/laboratorios/lab06_control_discreto_y_middleware/lazo_flotante_PLC_20261215_132838.csv",
+          "titulo": "Lazo flotante en el PLC real"
         },
         {
           "ruta": "programas/gemelo-digital/app/telemetria.py",
@@ -508,6 +529,11 @@
           "texto": "operador, investigador, público general y observador; solo el operador manda el brazo"
         },
         {
+          "valor": "30,30 %",
+          "texto": "eficiencia homeostática medida con la planta real; la baja la explica una alarma de comunicación de casi 2 h",
+          "nota": "fórmula del equipo, falta acordarla"
+        },
+        {
           "valor": "z = 1",
           "texto": "con el hardware actual queda un polo sin mover: no hay LQR de 3 ejes",
           "nota": "X e Y comparten el mismo tren de pulsos",
@@ -525,6 +551,10 @@
         }
       ],
       "figuras": [
+        {
+          "ruta": "documentos/laboratorios/lab07_lqr_dashboard_y_rbac/fotos/dashboard_planta_estres_20261215.jpg",
+          "titulo": "Dashboard con datos de la planta real durante las pruebas"
+        },
         {
           "ruta": "documentos/database/interfaz/dashboard_erp.png",
           "titulo": "Dashboard del ERP"
@@ -546,7 +576,8 @@
         },
         {
           "texto": "Dashboard ERP conectado a PostgreSQL",
-          "estado": "cumplido"
+          "estado": "cumplido",
+          "nota": "usado en vivo con la planta real"
         },
         {
           "texto": "Certificado de seguridad RBAC",
@@ -593,12 +624,20 @@
       "fase": "Fase III",
       "titulo": "Modbus, API REST y cierre del proyecto",
       "estado": "avance",
-      "resumen": "Pasarela PPI → Modbus TCP con mapa de registros de solo lectura, CRC y tramas explicados byte a byte, API REST de históricos con token, respaldos diarios con restauración probada, y las mejoras propuestas para el brazo en el siguiente semestre.",
+      "resumen": "Pasarela PPI → Modbus TCP con mapa de registros de solo lectura, CRC y tramas explicados byte a byte, prueba de estrés con la planta real, API REST de históricos con token, respaldos diarios con restauración probada, y las mejoras propuestas para el brazo en el siguiente semestre.",
       "resultados": [
         {
           "valor": "1000 / 1000",
           "texto": "peticiones Modbus TCP correctas, 0 % de error de CRC",
           "nota": "con el PLC simulado"
+        },
+        {
+          "valor": "20 / 20",
+          "texto": "movimientos aleatorios aceptados en la prueba de estrés con la planta real (1000–4000 Hz), sin deriva visible de la marca de cinta"
+        },
+        {
+          "valor": "777 / 777",
+          "texto": "lecturas Modbus TCP correctas durante la prueba de estrés con la planta real (mediana 1,1 ms)"
         },
         {
           "valor": "500 / 500",
@@ -640,6 +679,14 @@
         }
       ],
       "evidencias": [
+        {
+          "ruta": "documentos/laboratorios/lab08_modbus_api_y_cierre/resultados_estres_planta.md",
+          "titulo": "Prueba de estrés con la planta real"
+        },
+        {
+          "ruta": "documentos/laboratorios/lab08_modbus_api_y_cierre/salida_estres_20261215_134611.txt",
+          "titulo": "Salida de la prueba de estrés"
+        },
         {
           "ruta": "documentos/laboratorios/lab08_modbus_api_y_cierre/mapa_registros_modbus.md",
           "titulo": "Mapa de registros Modbus"
