@@ -11,8 +11,8 @@
  *
  *   brazo_xk_js1_1
  *   ├─ base_fija                       disco inferior 11 (fijo a la mesa)
- *   └─ base_giratoria      R  θ (eje Y del glTF)   disco superior, columna 7, bloque 2, NEMA 17
- *      └─ carro_x          P  sX (eje X)           placas 5 y 10, guías 16, husillos, NEMA 23
+ *   └─ base_giratoria      R  θ (eje Y del glTF)   disco superior, columna 7, bloque 2, NEMA 17 (primitivas)
+ *      └─ carro_x          P  sX (eje X)           placas 5 y 10, guías 16; husillos y 2 NEMA 23 (primitivas)
  *         ├─ carro_y       P  sY (eje X)           bloque 1, escuadra 6
  *         │  └─ biela_12   R  pasiva (pivote C)
  *         ├─ brazo_9       R  pasiva φ (pivote A)  brazo 9 + escuadra 8
@@ -113,6 +113,30 @@ function barra(geo, mat, L, w, z0, z1) {
   prisma(geo, mat, poli, z0, z1);
 }
 
+// Motor paso a paso: cuerpo cuadrado de esquinas achaflanadas, con tapas de aluminio en los extremos.
+// Eje del motor a lo largo de 'eje' ('x' o 'y'), desde la cara de montaje 'a0' (coordenada sobre ese eje)
+// hacia 'a1'; el centro de la sección en (c1, c2) = (y, z) si eje = 'x', o (x, z) si eje = 'y'.
+function motorPaP(geo, eje, a0, a1, c1, c2, lado, tapa) {
+  const h = lado / 2, ch = lado * 0.12;                       // chaflán de las esquinas
+  const sec = [[h, -h + ch], [h, h - ch], [h - ch, h], [-h + ch, h], [-h, h - ch], [-h, -h + ch], [-h + ch, -h], [h - ch, -h]];
+  const s = Math.sign(a1 - a0);
+  const tramos = [[a0, a0 + s * tapa, 'aluminio', 1], [a0 + s * tapa, a1 - s * tapa, 'motor', 0.97], [a1 - s * tapa, a1, 'aluminio', 1]];
+  for (const [p0, p1, mat, k] of tramos) {
+    const lo = Math.min(p0, p1), hi = Math.max(p0, p1);
+    const pt = (q, a) => eje === 'x' ? [a, c1 + q[0] * k, c2 + q[1] * k] : [c1 + q[0] * k, a, c2 + q[1] * k];
+    const n = sec.length;
+    for (let i = 1; i < n - 1; i++) {                           // tapas de la sección
+      tri(geo, mat, pt(sec[0], hi), pt(sec[i], hi), pt(sec[i + 1], hi));
+      tri(geo, mat, pt(sec[0], lo), pt(sec[i + 1], lo), pt(sec[i], lo));
+    }
+    for (let i = 0; i < n; i++) {
+      const q = sec[i], r = sec[(i + 1) % n];
+      if (eje === 'x') quad(geo, mat, pt(q, lo), pt(r, lo), pt(r, hi), pt(q, hi));
+      else quad(geo, mat, pt(q, hi), pt(r, hi), pt(r, lo), pt(q, lo));
+    }
+  }
+}
+
 const pasador = (geo, u, h, z0, z1) => cilindro(geo, 'acero', [u, h, z0], [u, h, z1], 4.5, 16);
 
 // ------------------------------------------------------------------ mallas de Inventor
@@ -196,11 +220,30 @@ pieza(giro, 'baseBrazo_14', 'aluminio');
 pieza(giro, 'baseCorredera_11', 'aluminio');
 pieza(giro, 'baseCorredera_12', 'aluminio');
 pieza(giro, 'BaseRodilloY_8', 'aluminio');
+// Motor de la base: NEMA 17 JMC 42J1848 (42,3 mm de lado y 48 mm de largo, medidas nominales del catálogo:
+// SUPUESTO), vertical en el eje de giro, sobre el disco y entre las columnas; su acople baja por el centro del
+// disco hasta la base fija (foto galeria/motor_nema17_eje_z.jpg).
+const yDisco = 51.0;                                       // cara superior del disco giratorio (baseBrazo_14)
+cilindro(giro.geo, 'acero', [0, yDisco, 0], [0, yDisco + 30, 0], 17, 32);
+motorPaP(giro.geo, 'y', yDisco + 30, yDisco + 30 + 48, 0, 0, 42.3, 7);
 
 // Carro X: placas, guías, soporte del pivote A y poste de A'. Su traslación en el GLB es con sX = 0.
 const cx = nodo('carro_x', giro, { t: [D.u5_0, D.hEjeX, 0], extras: { articulacion: 'prismatica', eje: 'x', variable: 'sX' } });
 for (const k of ['soporteCorrederas_1', 'soporteCorrederas_2', 'Pieza14_10']) pieza(cx, k, 'aluminio');
 for (const k of ['barraDesliz_3', 'barraDesliz_4', 'barraDesliz_5', 'barraDesliz_6', 'soporteRodillo_22']) pieza(cx, k, 'acero');
+// Husillos de bolas (no están en el ensamble de Inventor): uno por nivel, en el plano medio entre las guías,
+// de la placa trasera (x = -317,8 mm) a la delantera (x = 16,2). Ø16 mm y paso 5 mm: SUPUESTO (SFU1605).
+// Abajo (y ≈ 0,7) el del carro X; arriba (y ≈ 60,7) el del carro Y. Motores: dos NEMA 23 JMC 57J1854
+// (56,4 mm de lado y 54 mm de largo, nominales: SUPUESTO), apilados detrás de la placa 10 (trasera) sobre sus
+// adaptadores de 57 × 57 × 50 mm (pieza 3 del levantamiento), en los ejes de los husillos; viajan con el
+// carro X (foto galeria/motores_nema23_ejes_xy.jpg).
+const xPlacaTrasera = -317.8, xPlacaDelantera = 16.2, largoAdaptador = 50, largoNema23 = 54;
+for (const yEje of [0.7, 60.7]) {
+  cilindro(cx.geo, 'acero', [xPlacaTrasera, yEje, 0], [xPlacaDelantera, yEje, 0], 8, 20);
+  caja(cx.geo, 'aluminio', xPlacaTrasera - largoAdaptador / 2, yEje, 0, largoAdaptador, 57, 57);
+  const xCara = xPlacaTrasera - largoAdaptador;
+  motorPaP(cx.geo, 'x', xCara, xCara - largoNema23, yEje, 0, 56.4, 8);
+}
 
 // Carro Y: bloque 1 y escuadra 6. Su traslación en el GLB es con el bloque 1 en g = 0.
 const cyN = nodo('carro_y', cx, { t: [xBloque1_0, 0, 0], extras: { articulacion: 'prismatica', eje: 'x', variable: 'sY' } });

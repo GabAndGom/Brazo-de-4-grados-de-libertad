@@ -10,7 +10,17 @@ node planta/modelo-3d/generar_modelo.js
 ```
 
 El script lee los STL, calcula con `web/js/cinematica.js` la pose en que se exportó el ensamble y lleva cada pieza
-al marco de su nodo. Solo el disco fijo de abajo, que no está en el ensamble, se dibuja con primitivas. Para
+al marco de su nodo. Lo que no está en el ensamble de Inventor se dibuja con primitivas, en la posición de las
+fotos de `galeria/`:
+
+- el disco fijo de abajo;
+- los **dos NEMA 23** (JMC 57J1854) apilados detrás de la placa 10, sobre sus adaptadores de 57 × 57 × 50 mm, y
+  los **dos husillos** (Ø16 mm, SUPUESTO), uno por nivel de guías; viajan con el carro X;
+- el **NEMA 17** (JMC 42J1848), vertical en el eje de la base, sobre el disco giratorio y entre las columnas,
+  con su acople hacia el disco fijo. El informe de cinemática cita engranajes según el manual; en la foto solo
+  se ve el acople.
+
+Las medidas de los motores son las nominales del catálogo para esos modelos (SUPUESTO). Para
 dibujar el modelo en una pose (figuras de los informes): `python3 planta/modelo-3d/dibujar_modelo.py`.
 
 Si cambia el modelo de Inventor: exportar de nuevo `ensambleGeneral.iam` a STL ("un archivo por instancia",
