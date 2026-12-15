@@ -1,0 +1,677 @@
+ORGANIZATION_BLOCK MAIN:OB1
+TITLE=COMENTARIOS DEL PROGRAMA
+BEGIN
+Network 1 // Título de segmento
+// Comentario de segmento
+LD     SM0.1
+R      Q0.0, 8
+MOVB   16#0, SMB67
+MOVB   16#0, SMB77
+FILL   +0, VW1100, 55
+MOVW   +250, VW1116
+MOVW   +400, VW1118
+Network 2 
+LD     SM0.0
+MOVB   16#47, VB1141
+Network 3 
+LD     I0.6
+EU
+LD     I0.5
+EU
+OLD
+LD     I0.5
+ED
+OLD
+MOVB   6, VB1123
+CALL   SBR0
+Network 4 
+LD     I0.1
+A      Q0.5
+A      Q0.3
+AN     SM76.7
+MOVB   16#0, SMB77
+PLS    1
+R      V1200.1, 1
+MOVD   +0, VD1128
+A      Q0.6
+S      V1200.2, 1
+Network 5 
+LD     I0.2
+A      Q0.5
+AN     Q0.3
+AN     SM76.7
+MOVB   16#0, SMB77
+PLS    1
+R      V1200.1, 1
+MOVD   +34000, VD1128
+A      Q0.6
+S      V1200.2, 1
+Network 6 
+LD     I0.3
+A      Q0.6
+A      Q0.4
+AN     SM76.7
+MOVB   16#0, SMB77
+PLS    1
+R      V1200.1, 1
+MOVD   +0, VD1132
+A      Q0.5
+S      V1200.2, 1
+Network 7 
+LD     I0.4
+A      Q0.6
+AN     Q0.4
+AN     SM76.7
+MOVB   16#0, SMB77
+PLS    1
+R      V1200.1, 1
+MOVD   +34000, VD1132
+A      Q0.5
+S      V1200.2, 1
+Network 8 
+LD     SM66.7
+EU
+A      V1200.0
++D     VD1144, VD1124
+R      V1200.0, 1
+Network 9 
+LD     SM76.7
+EU
+A      V1200.1
++D     VD1148, VD1128
++D     VD1152, VD1132
+R      V1200.1, 1
+Network 10 
+LDN    I0.5
+CALL   SBR3
+Network 11 
+LD     I0.5
+CALL   SBR4
+Network 12 
+LD     SM0.0
+MOVB   IB0, VB1138
+MOVB   IB1, VB1139
+MOVB   QB0, VB1140
+Network 13 
+LD     V1200.3
+=      V1122.0
+LD     I0.5
+=      V1122.1
+LDN    SM66.7
+=      V1122.2
+LDN    SM76.7
+=      V1122.3
+LD     V1200.2
+=      V1122.4
+LD     V1200.5
+=      V1122.5
+END_ORGANIZATION_BLOCK
+SUBROUTINE_BLOCK PARO:SBR0
+TITLE=COMENTARIOS DE LA SUBRUTINA
+BEGIN
+Network 1 // Título de segmento
+// Comentario de segmento
+LD     SM0.0
+MOVB   16#0, SMB67
+PLS    0
+MOVB   16#0, SMB77
+PLS    1
+Network 2 
+LD     V1200.0
+O      V1200.1
+S      V1200.2, 1
+R      V1200.3, 1
+Network 3 
+LD     SM0.0
+R      V1200.0, 2
+R      V1200.6, 2
+R      V1201.0, 1
+R      Q0.5, 2
+MOVW   +0, VW1136
+MOVB   0, VB1120
+END_SUBROUTINE_BLOCK
+SUBROUTINE_BLOCK PULSO_BASE:SBR1
+TITLE=
+BEGIN
+Network 1 
+LD     SM0.0
+MOVB   16#85, SMB67
+MOVW   VW1198, SMW68
+MOVD   VD1202, SMD72
+PLS    0
+MOVW   VW1198, VW1158
+MOVD   VD1202, VD1144
+S      V1200.0, 1
+Network 2 
+LD     Q0.2
+MOVD   +0, VD1144
+-D     VD1202, VD1144
+END_SUBROUTINE_BLOCK
+SUBROUTINE_BLOCK PULSO_XY:SBR2
+TITLE=
+BEGIN
+Network 1 
+LD     SM0.0
+MOVB   16#85, SMB77
+MOVW   VW1196, SMW78
+MOVD   VD1202, SMD82
+PLS    1
+MOVW   VW1196, VW1156
+MOVD   +0, VD1148
+MOVD   +0, VD1152
+S      V1200.1, 1
+Network 2 
+LD     Q0.5
+AN     Q0.3
+MOVD   VD1202, VD1148
+Network 3 
+LD     Q0.5
+A      Q0.3
+-D     VD1202, VD1148
+Network 4 
+LD     Q0.6
+AN     Q0.4
+MOVD   VD1202, VD1152
+Network 5 
+LD     Q0.6
+A      Q0.4
+-D     VD1202, VD1152
+END_SUBROUTINE_BLOCK
+SUBROUTINE_BLOCK MANUAL:SBR3
+TITLE=
+BEGIN
+Network 1 
+LD     I0.7
+EU
+LPS
+AN     Q0.7
+S      M10.0, 1
+LRD
+A      Q0.7
+R      Q0.7, 1
+LPP
+A      M10.0
+S      Q0.7, 1
+R      M10.0, 1
+Network 2 
+LD     I1.0
+AN     I1.1
+A      SM66.7
+R      Q0.2, 1
+Network 3 
+LD     I1.0
+AN     I1.1
+TON    T106, +1
+Network 4 
+LD     T106
+AN     Q0.2
+A      SM66.7
+MOVD   +100, VD1202
+MOVW   +400, VW1198
+CALL   SBR1
+Network 5 
+LD     I1.1
+AN     I1.0
+A      SM66.7
+S      Q0.2, 1
+Network 6 
+LD     I1.1
+AN     I1.0
+TON    T107, +1
+Network 7 
+LD     T107
+A      Q0.2
+A      SM66.7
+MOVD   +100, VD1202
+MOVW   +400, VW1198
+CALL   SBR1
+Network 8 
+LD     I1.2
+AN     I1.3
+AN     Q0.6
+A      SM76.7
+S      Q0.5, 1
+R      Q0.3, 1
+Network 9 
+LD     I1.2
+AN     I1.3
+TON    T101, +2
+Network 10 
+LD     T101
+A      Q0.5
+AN     Q0.3
+AN     Q0.6
+AN     I0.2
+A      SM76.7
+MOVD   +100, VD1202
+MOVW   +250, VW1196
+CALL   SBR2
+Network 11 
+LD     I1.3
+AN     I1.2
+AN     Q0.6
+A      SM76.7
+S      Q0.5, 1
+S      Q0.3, 1
+Network 12 
+LD     I1.3
+AN     I1.2
+TON    T102, +2
+Network 13 
+LD     T102
+A      Q0.5
+A      Q0.3
+AN     Q0.6
+AN     I0.1
+A      SM76.7
+MOVD   +100, VD1202
+MOVW   +250, VW1196
+CALL   SBR2
+Network 14 
+LD     I1.4
+AN     I1.5
+AN     Q0.5
+A      SM76.7
+S      Q0.6, 1
+R      Q0.4, 1
+Network 15 
+LD     I1.4
+AN     I1.5
+TON    T103, +2
+Network 16 
+LD     T103
+A      Q0.6
+AN     Q0.4
+AN     Q0.5
+AN     I0.4
+A      SM76.7
+MOVD   +100, VD1202
+MOVW   +250, VW1196
+CALL   SBR2
+Network 17 
+LD     I1.5
+AN     I1.4
+AN     Q0.5
+A      SM76.7
+S      Q0.6, 1
+S      Q0.4, 1
+Network 18 
+LD     I1.5
+AN     I1.4
+TON    T104, +2
+Network 19 
+LD     T104
+A      Q0.6
+A      Q0.4
+AN     Q0.5
+AN     I0.3
+A      SM76.7
+MOVD   +100, VD1202
+MOVW   +250, VW1196
+CALL   SBR2
+Network 20 
+LDN    I1.2
+AN     I1.3
+AN     I1.4
+AN     I1.5
+A      SM76.7
+TON    T105, +3
+Network 21 
+LD     T105
+R      Q0.5, 2
+END_SUBROUTINE_BLOCK
+SUBROUTINE_BLOCK REMOTO:SBR4
+TITLE=
+BEGIN
+Network 1 
+LDW<   VW1116, +200
+MOVW   +200, VW1116
+Network 2 
+LDW>   VW1116, +2000
+MOVW   +2000, VW1116
+Network 3 
+LDW<   VW1118, +250
+MOVW   +250, VW1118
+Network 4 
+LDW>   VW1118, +4000
+MOVW   +4000, VW1118
+Network 5 
+LDW=   VW1102, VW1160
+A      V1200.6
+AW<>   VW1136, +0
+TON    T110, +20
+Network 6 
+LDW<>  VW1102, VW1160
+MOVW   VW1102, VW1160
+Network 7 
+LD     T110
+S      V1200.5, 1
+MOVB   3, VB1123
+CALL   SBR0
+Network 8 
+LDB<>  VB1101, VB1121
+MOVB   VB1101, VB1121
+MOVB   VB1100, VB1162
+MOVB   0, VB1123
+R      V1200.5, 1
+S      V1200.7, 1
+Network 9 
+LD     V1200.7
+AB=    VB1162, 3
+R      V1200.7, 1
+MOVB   6, VB1123
+CALL   SBR0
+Network 10 
+LD     V1200.7
+AW<>   VW1136, +0
+MOVB   1, VB1123
+R      V1200.7, 1
+Network 11 
+LD     V1200.7
+AB=    VB1162, 4
+S      Q0.7, 1
+R      V1200.7, 1
+Network 12 
+LD     V1200.7
+AB=    VB1162, 5
+R      Q0.7, 1
+R      V1200.7, 1
+Network 13 
+LD     V1200.7
+AB=    VB1162, 1
+S      V1200.6, 1
+MOVW   +100, VW1136
+MOVB   1, VB1120
+R      V1200.7, 1
+Network 14 
+LD     I0.7
+EU
+AW=    VW1136, +0
+R      V1200.6, 1
+MOVW   +100, VW1136
+MOVB   1, VB1120
+Network 15 
+LD     V1200.7
+AB=    VB1162, 2
+AN     V1200.3
+MOVB   4, VB1123
+R      V1200.7, 1
+Network 16 
+LD     V1200.7
+AB=    VB1162, 2
+MOVD   VD1128, VD1164
++D     VD1108, VD1164
+MOVD   VD1132, VD1168
++D     VD1112, VD1168
+MOVD   VD1124, VD1172
++D     VD1104, VD1172
+Network 17 
+LD     V1200.7
+AB=    VB1162, 2
+LDD<   VD1164, +0
+OD>    VD1164, +34000
+OD<    VD1168, +0
+OD>    VD1168, +34000
+OD<    VD1172, -50000
+OD>    VD1172, +50000
+ALD
+MOVB   2, VB1123
+R      V1200.7, 1
+Network 18 
+LD     V1200.7
+AB=    VB1162, 2
+S      V1200.6, 1
+MOVW   +10, VW1136
+MOVB   2, VB1120
+R      V1200.7, 1
+Network 19 
+LD     V1200.7
+MOVB   5, VB1123
+R      V1200.7, 1
+Network 20 
+LDW=   VW1136, +10
+MOVD   VD1108, VD1176
+MOVD   VD1112, VD1180
+MOVD   VD1104, VD1184
+Network 21 
+LDW=   VW1136, +10
+AD<    VD1108, +0
+MOVD   +0, VD1176
+-D     VD1108, VD1176
+Network 22 
+LDW=   VW1136, +10
+AD<    VD1112, +0
+MOVD   +0, VD1180
+-D     VD1112, VD1180
+Network 23 
+LDW=   VW1136, +10
+AD<    VD1104, +0
+MOVD   +0, VD1184
+-D     VD1104, VD1184
+Network 24 
+LDW=   VW1136, +10
+MOVD   VD1176, VD1188
+MOVD   VD1176, VD1192
+Network 25 
+LDW=   VW1136, +10
+AD<    VD1180, VD1188
+MOVD   VD1180, VD1188
+Network 26 
+LDW=   VW1136, +10
+AD>    VD1180, VD1192
+MOVD   VD1180, VD1192
+Network 27 
+LDW=   VW1136, +10
+-D     VD1188, VD1192
+Network 28 
+LDW=   VW1136, +10
+AD>    VD1176, +0
+S      Q0.5, 1
+Network 29 
+LDW=   VW1136, +10
+AD>    VD1180, +0
+S      Q0.6, 1
+Network 30 
+LDW=   VW1136, +10
+AD<    VD1108, +0
+S      Q0.3, 1
+Network 31 
+LDW=   VW1136, +10
+AD>=   VD1108, +0
+R      Q0.3, 1
+Network 32 
+LDW=   VW1136, +10
+AD<    VD1112, +0
+S      Q0.4, 1
+Network 33 
+LDW=   VW1136, +10
+AD>=   VD1112, +0
+R      Q0.4, 1
+Network 34 
+LDW=   VW1136, +10
+AD<    VD1104, +0
+S      Q0.2, 1
+Network 35 
+LDW=   VW1136, +10
+AD>=   VD1104, +0
+R      Q0.2, 1
+Network 36 
+LDW=   VW1136, +10
+TON    T111, +3
+Network 37 
+LDW=   VW1136, +10
+A      T111
+MOVW   +11, VW1136
+Network 38 
+LDW=   VW1136, +11
+AD>    VD1184, +0
+A      SM66.7
+MOVD   VD1184, VD1202
+MOVW   VW1118, VW1198
+CALL   SBR1
+Network 39 
+LDW=   VW1136, +11
+AD>    VD1188, +0
+A      SM76.7
+MOVD   VD1188, VD1202
+MOVW   VW1116, VW1196
+S      V1201.0, 1
+CALL   SBR2
+Network 40 
+LD     V1201.0
+R      V1201.0, 1
+MOVW   +12, VW1136
+Network 41 
+LDW=   VW1136, +11
+AD<=   VD1188, +0
+MOVW   +13, VW1136
+Network 42 
+LDW=   VW1136, +12
+TON    T112, +1
+Network 43 
+LDW=   VW1136, +12
+A      T112
+A      SM76.7
+LPS
+AD<=   VD1176, VD1188
+R      Q0.5, 1
+LRD
+AD<=   VD1180, VD1188
+R      Q0.6, 1
+LPP
+MOVW   +13, VW1136
+Network 44 
+LDW=   VW1136, +13
+TON    T113, +3
+Network 45 
+LDW=   VW1136, +13
+A      T113
+A      SM76.7
+AD>    VD1192, +0
+MOVD   VD1192, VD1202
+MOVW   VW1116, VW1196
+S      V1201.0, 1
+CALL   SBR2
+Network 46 
+LD     V1201.0
+R      V1201.0, 1
+MOVW   +14, VW1136
+Network 47 
+LDW=   VW1136, +13
+A      T113
+AD<=   VD1192, +0
+MOVW   +15, VW1136
+Network 48 
+LDW=   VW1136, +14
+TON    T114, +1
+Network 49 
+LDW=   VW1136, +14
+A      T114
+A      SM76.7
+MOVW   +15, VW1136
+Network 50 
+LDW=   VW1136, +15
+TON    T115, +1
+Network 51 
+LDW=   VW1136, +15
+A      T115
+A      SM66.7
+A      SM76.7
+R      Q0.5, 2
+R      V1200.6, 1
+MOVB   0, VB1120
+MOVW   +0, VW1136
+Network 52 
+LDW=   VW1136, +100
+R      Q0.5, 1
+S      Q0.6, 1
+S      Q0.4, 1
+TON    T120, +3
+Network 53 
+LDW=   VW1136, +100
+A      T120
+A      I0.3
+MOVW   +103, VW1136
+Network 54 
+LDW=   VW1136, +100
+A      T120
+AN     I0.3
+A      SM76.7
+MOVB   16#85, SMB77
+MOVW   +250, SMW78
+MOVD   +500000, SMD82
+PLS    1
+MOVW   +102, VW1136
+Network 55 
+LDW=   VW1136, +102
+A      I0.3
+MOVB   16#0, SMB77
+PLS    1
+MOVD   +0, VD1132
+MOVW   +103, VW1136
+Network 56 
+LDW=   VW1136, +103
+R      Q0.6, 1
+S      Q0.5, 1
+S      Q0.3, 1
+TON    T121, +3
+Network 57 
+LDW=   VW1136, +103
+A      T121
+A      I0.1
+MOVW   +106, VW1136
+Network 58 
+LDW=   VW1136, +103
+A      T121
+AN     I0.1
+A      SM76.7
+MOVB   16#85, SMB77
+MOVW   +250, SMW78
+MOVD   +500000, SMD82
+PLS    1
+MOVW   +105, VW1136
+Network 59 
+LDW=   VW1136, +105
+A      I0.1
+MOVB   16#0, SMB77
+PLS    1
+MOVD   +0, VD1128
+MOVW   +106, VW1136
+Network 60 
+LDW=   VW1136, +106
+R      Q0.5, 1
+R      Q0.7, 1
+S      Q0.2, 1
+TON    T122, +4
+Network 61 
+LDW=   VW1136, +106
+A      T122
+A      I0.0
+MOVW   +109, VW1136
+Network 62 
+LDW=   VW1136, +106
+A      T122
+AN     I0.0
+A      SM66.7
+MOVB   16#85, SMB67
+MOVW   +400, SMW68
+MOVD   +500000, SMD72
+PLS    0
+MOVW   +108, VW1136
+Network 63 
+LDW=   VW1136, +108
+A      I0.0
+MOVB   16#0, SMB67
+PLS    0
+MOVW   +109, VW1136
+Network 64 
+LDW=   VW1136, +109
+MOVD   +0, VD1124
+MOVD   +0, VD1128
+MOVD   +0, VD1132
+R      V1200.0, 3
+S      V1200.3, 1
+R      V1200.6, 1
+MOVB   0, VB1120
+MOVW   +0, VW1136
+END_SUBROUTINE_BLOCK

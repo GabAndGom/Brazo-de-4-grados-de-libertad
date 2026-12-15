@@ -1,0 +1,1179 @@
+t_s,app,conectado,pulsos_Z,pulsos_X,pulsos_Y,sX_mm,f_base_hz,f_xy_hz,en_movimiento,plc_estado,plc_error,watchdog,error_app,I0.0,I0.1,I0.2,I0.3,I0.4,I0.5,I0.6,I0.7
+0.0,ok,True,0,0,0,0.0,0,0,False,reposo,,False,,1,1,0,1,0,1,0,0
+0.16,ok,True,0,0,0,0.0,0,0,False,reposo,,False,,1,1,0,1,0,1,0,0
+0.26,ok,True,0,0,0,0.0,0,0,False,reposo,,False,,1,1,0,1,0,1,0,0
+0.36,ok,True,0,0,0,0.0,0,0,False,reposo,,False,,1,1,0,1,0,1,0,0
+0.46,ok,True,0,0,0,0.0,0,0,False,reposo,,False,,1,1,0,1,0,1,0,0
+0.57,ok,True,0,0,0,0.0,0,0,False,reposo,,False,,1,1,0,1,0,1,0,0
+0.67,ok,True,0,0,0,0.0,0,0,False,reposo,,False,,1,1,0,1,0,1,0,0
+0.77,ok,True,0,0,0,0.0,0,0,False,reposo,,False,,1,1,0,1,0,1,0,0
+0.87,ok,True,0,0,0,0.0,0,0,False,reposo,,False,,1,1,0,1,0,1,0,0
+0.97,ok,True,0,0,0,0.0,0,0,False,reposo,,False,,1,1,0,1,0,1,0,0
+1.08,ok,True,0,0,0,0.0,0,0,False,reposo,,False,,1,1,0,1,0,1,0,0
+1.18,ok,True,0,0,0,0.0,0,0,False,reposo,,False,,1,1,0,1,0,1,0,0
+1.28,ok,True,0,0,0,0.0,0,0,False,reposo,,False,,1,1,0,1,0,1,0,0
+1.38,ok,True,0,0,0,0.0,0,0,False,reposo,,False,,1,1,0,1,0,1,0,0
+1.48,ok,True,0,0,0,0.0,0,0,False,reposo,,False,,1,1,0,1,0,1,0,0
+1.59,ok,True,0,0,0,0.0,0,0,False,reposo,,False,,1,1,0,1,0,1,0,0
+1.69,ok,True,0,0,0,0.0,0,0,False,reposo,,False,,1,1,0,1,0,1,0,0
+1.79,ok,True,0,0,0,0.0,0,0,False,reposo,,False,,1,1,0,1,0,1,0,0
+1.89,ok,True,0,0,0,0.0,0,0,False,reposo,,False,,1,1,0,1,0,1,0,0
+1.99,ok,True,0,0,0,0.0,0,0,False,reposo,,False,,1,1,0,1,0,1,0,0
+2.09,ok,True,0,0,0,0.0,0,0,False,reposo,,False,,1,1,0,1,0,1,0,0
+2.2,ok,True,0,0,0,0.0,0,0,False,reposo,,False,,1,1,0,1,0,1,0,0
+2.3,ok,True,0,0,0,0.0,0,0,False,reposo,,False,,1,1,0,1,0,1,0,0
+2.4,ok,True,0,0,0,0.0,0,0,False,reposo,,False,,1,1,0,1,0,1,0,0
+2.5,ok,True,0,0,0,0.0,0,0,True,moviendo,,False,,1,1,0,1,0,1,0,0
+2.6,ok,True,0,0,0,0.0,0,0,True,moviendo,,False,,1,1,0,1,0,1,0,0
+2.71,ok,True,0,0,0,0.0,0,0,True,moviendo,,False,,1,1,0,1,0,1,0,0
+2.81,ok,True,0,0,0,0.0,0,1000,True,moviendo,,False,,1,1,0,1,0,1,0,0
+2.91,ok,True,0,0,0,0.0,0,1000,True,moviendo,,False,,1,1,0,1,0,1,0,0
+3.01,ok,True,0,0,0,0.8161056041717529,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+3.11,ok,True,0,0,0,0.8161056041717529,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+3.22,ok,True,0,0,0,0.8161056041717529,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+3.32,ok,True,0,0,0,2.2372639179229736,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+3.42,ok,True,0,0,0,3.0565035343170166,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+3.52,ok,True,0,0,0,3.0565035343170166,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+3.63,ok,True,0,0,0,3.870323896408081,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+3.73,ok,True,0,0,0,3.870323896408081,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+3.83,ok,True,0,0,0,4.686096906661987,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+3.93,ok,True,0,0,0,4.686096906661987,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+4.04,ok,True,0,0,0,6.112692356109619,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+4.14,ok,True,0,0,0,6.112692356109619,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+4.24,ok,True,0,0,0,6.928673982620239,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+4.35,ok,True,0,0,0,7.744534015655518,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+4.45,ok,True,0,0,0,7.744534015655518,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+4.55,ok,True,0,0,0,8.561500310897827,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+4.65,ok,True,0,0,0,8.561500310897827,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+4.75,ok,True,0,0,0,8.561500310897827,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+4.85,ok,True,0,0,0,9.98220682144165,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+4.96,ok,True,0,0,0,10.799137353897095,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+5.06,ok,True,0,0,0,10.799137353897095,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+5.16,ok,True,0,0,0,11.614551544189453,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+5.26,ok,True,0,0,0,11.614551544189453,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+5.37,ok,True,0,0,0,12.428520917892456,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+5.47,ok,True,0,0,0,12.428520917892456,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+5.57,ok,True,0,0,0,13.847144842147827,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+5.67,ok,True,0,0,0,13.847144842147827,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+5.78,ok,True,0,0,0,14.670653343200684,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+5.88,ok,True,0,0,0,14.670653343200684,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+5.98,ok,True,0,0,0,15.490468740463257,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+6.09,ok,True,0,0,0,16.30456805229187,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+6.19,ok,True,0,0,0,16.30456805229187,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+6.29,ok,True,0,0,0,16.30456805229187,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+6.4,ok,True,0,0,0,17.733018398284912,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+6.5,ok,True,0,0,0,17.733018398284912,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+6.61,ok,True,0,0,0,18.565845489501953,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+6.71,ok,True,0,0,0,19.3850839138031,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+6.81,ok,True,0,0,0,19.3850839138031,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+6.92,ok,True,0,0,0,20.200239419937134,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+7.02,ok,True,0,0,0,20.200239419937134,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+7.12,ok,True,0,0,0,21.62158727645874,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+7.22,ok,True,0,0,0,21.62158727645874,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+7.32,ok,True,0,0,0,22.437353134155273,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+7.43,ok,True,0,0,0,22.437353134155273,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+7.53,ok,True,0,0,0,23.25143337249756,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+7.63,ok,True,0,0,0,24.066978693008423,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+7.73,ok,True,0,0,0,24.066978693008423,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+7.83,ok,True,0,0,0,24.066978693008423,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+7.93,ok,True,0,0,0,25.483486652374268,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+8.03,ok,True,0,0,0,25.483486652374268,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+8.14,ok,True,0,0,0,26.299337148666382,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+8.24,ok,True,0,0,0,27.116798162460327,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+8.34,ok,True,0,0,0,27.116798162460327,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+8.44,ok,True,0,0,0,27.93245553970337,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+8.54,ok,True,0,0,0,27.93245553970337,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+8.65,ok,True,0,0,0,27.93245553970337,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+8.75,ok,True,0,0,0,29.354686737060547,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+8.85,ok,True,0,0,0,30.174555778503418,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+8.96,ok,True,0,0,0,30.174555778503418,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+9.06,ok,True,0,0,0,30.99265456199646,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+9.16,ok,True,0,0,0,31.80983066558838,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+9.26,ok,True,0,0,0,31.80983066558838,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+9.37,ok,True,0,0,0,31.80983066558838,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+9.47,ok,True,0,0,0,33.229066133499146,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+9.57,ok,True,0,0,0,33.229066133499146,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+9.67,ok,True,0,0,0,34.0456485748291,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+9.77,ok,True,0,0,0,34.860697984695435,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+9.88,ok,True,0,0,0,34.860697984695435,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+9.98,ok,True,0,0,0,35.67672252655029,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+10.08,ok,True,0,0,0,35.67672252655029,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+10.18,ok,True,0,0,0,35.67672252655029,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+10.28,ok,True,0,0,0,37.09828853607178,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+10.38,ok,True,0,0,0,37.91148781776428,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+10.48,ok,True,0,0,0,37.91148781776428,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+10.58,ok,True,0,0,0,38.7274956703186,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+10.69,ok,True,0,0,0,38.7274956703186,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+10.79,ok,True,0,0,0,39.54162001609802,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+10.89,ok,True,0,0,0,39.54162001609802,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+10.99,ok,True,0,0,0,40.95975875854492,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+11.09,ok,True,0,0,0,40.95975875854492,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+11.19,ok,True,0,0,0,41.77387833595276,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+11.3,ok,True,0,0,0,41.77387833595276,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+11.4,ok,True,0,0,0,42.587984800338745,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+11.5,ok,True,0,0,0,43.403202295303345,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+11.6,ok,True,0,0,0,43.403202295303345,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+11.7,ok,True,0,0,0,43.403202295303345,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+11.8,ok,True,0,0,0,44.819703102111816,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+11.9,ok,True,0,0,0,44.819703102111816,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+12.01,ok,True,0,0,0,45.6338906288147,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+12.11,ok,True,0,0,0,46.447471380233765,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+12.21,ok,True,0,0,0,46.447471380233765,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+12.31,ok,True,0,0,0,47.263368368148804,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+12.41,ok,True,0,0,0,47.263368368148804,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+12.51,ok,True,0,0,0,47.263368368148804,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+12.62,ok,True,0,0,0,48.683615922927856,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+12.72,ok,True,0,0,0,49.4970440864563,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+12.82,ok,True,0,0,0,49.4970440864563,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+12.92,ok,True,0,0,0,50.311312675476074,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+13.02,ok,True,0,0,0,51.12518668174744,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+13.12,ok,True,0,0,0,51.12518668174744,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+13.22,ok,True,0,0,0,51.12518668174744,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+13.33,ok,True,0,0,0,52.54141688346863,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+13.43,ok,True,0,0,0,52.54141688346863,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+13.53,ok,True,0,0,0,53.355876207351685,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+13.63,ok,True,0,0,0,54.169806241989136,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+13.73,ok,True,0,0,0,54.169806241989136,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+13.84,ok,True,0,0,0,54.98379826545715,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+13.94,ok,True,0,0,0,54.98379826545715,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+14.04,ok,True,0,0,0,54.98379826545715,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+14.14,ok,True,0,0,0,56.40030026435852,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+14.24,ok,True,0,0,0,57.21576690673828,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+14.35,ok,True,0,0,0,57.21576690673828,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+14.45,ok,True,0,0,0,58.02966594696045,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+14.55,ok,True,0,0,0,58.02966594696045,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+14.65,ok,True,0,0,0,58.84381413459778,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+14.75,ok,True,0,0,0,58.84381413459778,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+14.85,ok,True,0,0,0,60.26006579399109,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+14.95,ok,True,0,0,0,60.26006579399109,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+15.06,ok,True,0,0,0,61.07428431510925,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+15.16,ok,True,0,0,0,61.07428431510925,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+15.26,ok,True,0,0,0,61.89024090766907,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+15.36,ok,True,0,0,0,62.70581841468811,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+15.46,ok,True,0,0,0,62.70581841468811,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+15.56,ok,True,0,0,0,62.70581841468811,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+15.66,ok,True,0,0,0,64.1237199306488,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+15.77,ok,True,0,0,0,64.1237199306488,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+15.87,ok,True,0,0,0,64.93950724601746,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+15.97,ok,True,0,0,0,65.75350165367126,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+16.07,ok,True,0,0,0,65.75350165367126,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+16.17,ok,True,0,0,0,66.5672755241394,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+16.27,ok,True,0,0,0,66.5672755241394,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+16.37,ok,True,0,0,0,66.5672755241394,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+16.48,ok,True,0,0,0,67.98717975616455,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+16.58,ok,True,0,0,0,68.80117058753967,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+16.68,ok,True,0,0,0,68.80117058753967,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+16.78,ok,True,0,0,0,69.61714506149292,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+16.88,ok,True,0,0,0,70.43116211891174,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+16.98,ok,True,0,0,0,70.43116211891174,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+17.08,ok,True,0,0,0,70.43116211891174,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+17.18,ok,True,0,0,0,71.8471372127533,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+17.29,ok,True,0,0,0,71.8471372127533,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+17.39,ok,True,0,0,0,72.66467571258545,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+17.49,ok,True,0,0,0,72.66467571258545,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+17.59,ok,True,0,0,0,73.48052501678467,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+17.69,ok,True,0,0,0,74.29629564285278,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+17.79,ok,True,0,0,0,74.29629564285278,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+17.89,ok,True,0,0,0,74.29629564285278,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+18.0,ok,True,0,0,0,75.71442008018494,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+18.1,ok,True,0,0,0,75.71442008018494,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+18.2,ok,True,0,0,0,76.52842164039612,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+18.3,ok,True,0,0,0,77.3421859741211,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+18.4,ok,True,0,0,0,77.3421859741211,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+18.5,ok,True,0,0,0,78.15653443336487,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+18.6,ok,True,0,0,0,78.15653443336487,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+18.71,ok,True,0,0,0,78.15653443336487,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+18.81,ok,True,0,0,0,79.57467794418335,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+18.91,ok,True,0,0,0,80.39021968841553,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+19.01,ok,True,0,0,0,80.39021968841553,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+19.11,ok,True,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+19.21,ok,True,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+19.31,ok,True,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+19.42,ok,True,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+19.52,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,respuesta con suma de control incorrecta,1,0,0,1,0,1,0,0
+19.62,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,respuesta con suma de control incorrecta,1,0,0,1,0,1,0,0
+19.72,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,respuesta con suma de control incorrecta,1,0,0,1,0,1,0,0
+19.82,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,respuesta con suma de control incorrecta,1,0,0,1,0,1,0,0
+19.93,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,respuesta con suma de control incorrecta,1,0,0,1,0,1,0,0
+20.03,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,respuesta con suma de control incorrecta,1,0,0,1,0,1,0,0
+20.13,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,respuesta con suma de control incorrecta,1,0,0,1,0,1,0,0
+20.23,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,respuesta con suma de control incorrecta,1,0,0,1,0,1,0,0
+20.33,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,respuesta con suma de control incorrecta,1,0,0,1,0,1,0,0
+20.44,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,respuesta con suma de control incorrecta,1,0,0,1,0,1,0,0
+20.54,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,respuesta con suma de control incorrecta,1,0,0,1,0,1,0,0
+20.64,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,respuesta con suma de control incorrecta,1,0,0,1,0,1,0,0
+20.74,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,respuesta con suma de control incorrecta,1,0,0,1,0,1,0,0
+20.84,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,respuesta con suma de control incorrecta,1,0,0,1,0,1,0,0
+20.94,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,respuesta con suma de control incorrecta,1,0,0,1,0,1,0,0
+21.04,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,respuesta con suma de control incorrecta,1,0,0,1,0,1,0,0
+21.15,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,respuesta con suma de control incorrecta,1,0,0,1,0,1,0,0
+21.25,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,respuesta con suma de control incorrecta,1,0,0,1,0,1,0,0
+21.35,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,respuesta con suma de control incorrecta,1,0,0,1,0,1,0,0
+21.45,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,respuesta con suma de control incorrecta,1,0,0,1,0,1,0,0
+21.55,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+21.65,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+21.75,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+21.86,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+21.96,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+22.06,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+22.16,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+22.26,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+22.36,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+22.46,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+22.57,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+22.67,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+22.77,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+22.87,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+22.97,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+23.07,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+23.17,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+23.28,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+23.38,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+23.48,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+23.58,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+23.68,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+23.78,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+23.88,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+23.99,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+24.09,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+24.19,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+24.29,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+24.39,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+24.49,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+24.59,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+24.7,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+24.8,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+24.9,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+25.0,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+25.1,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+25.2,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+25.31,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+25.41,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+25.51,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+25.61,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+25.72,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+25.82,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+25.92,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+26.03,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+26.13,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+26.23,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+26.33,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+26.44,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+26.54,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+26.64,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+26.74,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+26.84,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+26.95,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+27.05,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+27.15,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+27.26,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+27.36,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+27.46,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+27.56,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+27.67,ok,False,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,no responde ningún PLC en /dev/ttyUSB0,1,0,0,1,0,1,0,0
+27.77,ok,True,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+27.88,ok,True,0,0,0,81.20428442955017,0,1000,True,moviendo,,False,,1,0,0,1,0,1,0,0
+27.98,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+28.08,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+28.18,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+28.29,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+28.39,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+28.49,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+28.59,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+28.69,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+28.8,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+28.9,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+29.0,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+29.1,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+29.2,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+29.31,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+29.41,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+29.51,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+29.61,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+29.71,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+29.82,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+29.92,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+30.02,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+30.12,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+30.22,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+30.33,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+30.43,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+30.53,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+30.63,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+30.73,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+30.84,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+30.94,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+31.04,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+31.15,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+31.25,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+31.35,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+31.45,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+31.56,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+31.66,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+31.76,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+31.86,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+31.97,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+32.07,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+32.17,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+32.27,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+32.37,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+32.48,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+32.58,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+32.68,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+32.78,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+32.89,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+32.99,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+33.09,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+33.19,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+33.3,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+33.4,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+33.5,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+33.6,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+33.7,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+33.8,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+33.91,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+34.01,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+34.11,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+34.21,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+34.31,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+34.41,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+34.52,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+34.62,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+34.72,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+34.82,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+34.93,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+35.03,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+35.13,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+35.23,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+35.34,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+35.44,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+35.54,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+35.64,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+35.74,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+35.84,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+35.95,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+36.05,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+36.15,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+36.25,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+36.35,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+36.46,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+36.56,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+36.66,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+36.76,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+36.86,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+36.97,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+37.07,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+37.17,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+37.27,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+37.37,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+37.48,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+37.58,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+37.68,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+37.78,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+37.88,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+37.98,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+38.09,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+38.19,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+38.29,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+38.39,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+38.49,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+38.6,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+38.7,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+38.8,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+38.9,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+39.0,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+39.11,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+39.21,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+39.31,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+39.41,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+39.51,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+39.61,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+39.71,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+39.82,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+39.92,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+40.02,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+40.12,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+40.22,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+40.32,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+40.43,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+40.53,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+40.63,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+40.74,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+40.84,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+40.94,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+41.04,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+41.15,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+41.25,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+41.35,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+41.45,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+41.55,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+41.65,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+41.76,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+41.86,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+41.96,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+42.06,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+42.16,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+42.26,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+42.36,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+42.47,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+42.57,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+42.67,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+42.77,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+42.87,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+42.98,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+43.08,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+43.18,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+43.28,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+43.38,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+43.49,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+43.59,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+43.69,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+43.79,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+43.89,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+44.0,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+44.1,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+44.2,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+44.31,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+44.41,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+44.51,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+44.61,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+44.72,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+44.82,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+44.92,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+45.02,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+45.13,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+45.23,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+45.33,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+45.43,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+45.54,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+45.64,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+45.74,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+45.84,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+45.95,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+46.05,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+46.15,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+46.25,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+46.36,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+46.46,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+46.56,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+46.66,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+46.76,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+46.87,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+46.97,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+47.07,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,1,0,0,1,0,1,0,0
+47.17,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+47.27,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+47.37,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+47.47,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+47.58,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+47.68,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+47.78,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+47.88,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+47.98,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+48.08,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+48.19,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+48.29,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+48.39,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+48.49,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+48.59,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+48.7,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+48.8,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+48.9,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+49.0,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+49.1,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+49.2,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+49.3,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+49.41,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+49.51,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+49.61,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+49.71,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+49.81,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+49.91,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+50.02,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+50.12,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+50.22,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+50.32,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+50.42,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+50.52,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+50.62,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+50.73,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+50.83,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+50.93,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+51.03,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+51.13,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+51.23,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+51.33,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+51.44,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+51.54,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+51.64,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+51.74,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+51.84,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+51.94,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+52.05,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+52.15,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+52.25,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+52.35,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+52.45,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+52.55,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+52.66,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+52.76,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+52.86,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+52.96,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+53.06,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+53.16,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+53.26,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+53.37,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+53.47,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+53.57,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+53.67,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+53.77,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+53.87,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+53.98,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+54.08,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+54.18,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+54.28,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+54.38,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+54.48,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+54.58,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+54.69,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+54.79,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+54.89,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+54.99,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+55.09,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+55.19,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+55.3,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+55.4,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+55.5,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+55.6,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+55.7,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+55.8,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+55.9,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+56.01,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+56.11,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+56.21,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+56.31,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+56.41,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+56.51,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+56.62,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+56.72,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+56.82,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+56.92,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+57.02,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+57.12,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+57.23,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+57.33,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+57.43,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+57.53,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+57.63,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+57.73,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+57.83,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+57.94,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+58.04,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+58.14,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+58.24,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+58.34,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+58.45,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+58.55,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+58.65,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+58.75,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+58.85,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+58.95,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+59.05,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+59.16,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+59.26,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+59.36,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+59.46,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+59.56,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+59.66,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+59.76,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+59.87,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+59.97,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+60.07,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+60.17,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+60.27,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+60.37,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+60.48,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+60.58,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+60.68,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+60.78,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+60.88,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+60.98,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+61.09,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+61.19,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+61.29,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+61.39,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+61.49,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+61.59,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+61.69,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+61.8,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+61.9,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+62.0,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+62.1,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+62.2,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+62.31,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+62.41,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+62.51,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+62.61,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+62.71,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+62.81,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+62.91,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+63.02,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+63.12,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+63.22,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+63.32,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+63.42,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+63.52,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+63.62,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+63.73,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+63.83,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+63.93,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+64.03,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+64.13,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+64.24,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+64.34,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+64.44,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+64.54,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+64.64,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+64.74,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+64.85,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+64.95,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+65.05,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+65.15,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+65.25,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+65.35,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+65.45,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+65.56,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+65.66,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+65.76,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+65.86,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+65.96,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+66.07,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+66.17,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+66.27,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+66.37,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+66.47,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+66.57,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+66.67,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+66.78,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+66.88,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+66.98,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+67.08,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+67.18,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+67.28,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+67.38,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+67.49,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+67.59,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+67.69,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+67.79,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+67.89,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+67.99,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+68.1,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+68.2,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+68.3,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+68.4,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+68.5,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+68.6,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+68.71,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+68.81,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+68.91,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+69.01,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+69.11,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+69.21,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+69.32,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+69.42,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+69.52,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+69.62,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+69.72,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+69.82,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+69.93,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+70.03,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+70.13,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+70.23,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+70.33,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+70.43,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+70.53,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+70.64,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+70.74,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+70.84,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+70.94,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+71.04,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+71.14,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+71.25,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+71.35,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+71.45,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+71.55,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+71.65,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+71.75,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+71.85,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+71.96,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+72.06,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+72.16,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+72.26,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+72.36,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+72.46,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+72.57,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+72.67,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+72.77,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+72.87,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+72.97,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+73.08,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+73.18,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+73.28,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+73.38,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+73.48,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+73.58,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+73.69,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+73.79,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+73.89,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+73.99,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+74.09,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+74.2,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+74.3,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+74.4,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+74.5,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+74.6,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+74.7,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+74.81,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+74.91,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+75.01,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+75.11,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+75.21,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+75.31,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+75.41,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+75.52,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+75.62,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+75.72,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+75.82,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+75.92,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+76.03,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+76.13,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+76.23,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+76.33,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+76.43,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+76.53,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+76.64,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+76.74,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+76.84,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+76.94,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+77.04,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+77.14,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+77.24,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+77.35,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+77.45,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+77.55,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+77.65,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+77.75,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+77.85,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+77.96,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+78.06,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+78.16,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+78.26,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+78.36,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+78.46,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+78.57,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+78.67,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+78.77,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+78.87,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+78.97,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+79.07,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+79.17,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+79.28,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+79.38,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+79.48,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+79.58,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+79.68,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+79.79,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+79.89,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+79.99,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+80.09,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+80.19,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+80.29,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+80.39,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+80.5,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+80.6,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+80.7,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+80.8,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+80.9,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+81.0,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+81.11,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+81.21,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+81.31,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+81.41,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+81.51,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+81.61,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+81.72,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+81.82,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+81.92,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+82.02,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+82.13,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+82.23,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+82.33,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+82.43,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+82.53,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+82.63,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+82.73,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+82.84,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+82.94,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+83.04,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+83.14,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+83.24,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+83.34,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+83.45,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+83.55,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+83.65,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+83.75,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+83.85,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+83.96,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+84.06,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+84.16,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+84.26,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+84.36,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+84.46,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+84.57,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+84.67,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+84.77,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+84.87,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+84.97,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+85.07,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+85.17,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+85.28,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+85.38,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+85.48,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+85.58,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+85.68,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+85.78,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+85.89,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+85.99,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+86.09,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+86.19,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+86.29,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+86.39,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+86.5,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+86.6,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+86.7,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+86.8,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+86.9,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+87.0,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+87.11,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+87.21,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+87.31,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+87.41,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+87.51,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+87.62,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+87.72,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+87.82,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+87.92,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+88.02,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+88.12,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+88.23,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+88.33,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+88.43,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+88.53,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+88.63,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+88.73,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+88.83,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+88.94,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+89.04,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+89.14,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+89.24,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+89.34,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+89.45,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+89.55,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+89.65,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+89.75,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+89.85,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+89.95,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+90.05,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+90.16,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+90.26,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+90.36,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+90.46,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+90.56,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+90.66,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+90.77,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+90.87,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+90.97,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+91.07,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+91.17,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+91.27,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+91.37,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+91.48,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+91.58,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+91.68,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+91.79,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+91.89,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+91.99,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+92.1,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+92.2,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+92.31,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+92.41,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+92.51,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+92.61,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+92.72,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+92.82,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+92.92,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+93.02,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+93.13,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+93.23,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+93.33,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+93.43,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+93.53,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+93.64,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+93.74,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+93.84,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+93.94,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+94.04,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+94.14,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+94.25,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+94.35,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+94.45,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+94.55,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+94.65,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+94.75,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+94.86,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+94.96,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+95.06,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+95.16,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+95.26,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+95.37,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+95.47,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+95.57,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+95.67,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+95.78,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+95.88,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+95.98,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+96.08,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+96.18,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+96.29,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+96.39,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+96.49,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+96.59,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+96.69,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+96.8,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+96.9,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+97.0,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+97.1,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+97.21,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+97.31,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+97.41,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+97.51,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+97.61,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+97.71,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+97.82,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+97.92,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+98.02,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+98.13,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+98.23,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+98.33,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+98.43,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+98.54,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+98.64,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+98.74,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+98.85,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+98.95,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+99.05,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+99.15,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+99.25,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+99.36,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+99.46,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+99.56,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+99.66,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+99.76,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+99.86,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+99.97,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+100.07,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+100.17,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+100.27,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+100.37,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+100.48,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+100.58,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+100.68,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+100.78,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+100.88,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+100.99,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+101.09,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+101.19,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+101.29,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+101.4,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+101.5,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+101.6,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+101.7,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+101.8,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+101.91,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+102.01,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+102.11,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+102.21,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+102.32,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+102.42,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+102.52,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+102.62,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+102.73,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+102.83,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+102.93,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+103.04,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+103.14,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+103.24,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+103.34,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+103.44,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+103.55,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+103.65,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+103.75,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+103.85,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+103.96,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+104.06,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+104.16,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+104.26,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+104.36,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+104.47,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+104.57,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+104.67,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+104.77,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+104.87,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+104.97,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+105.08,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+105.18,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+105.28,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+105.38,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+105.48,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+105.58,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+105.69,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+105.79,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+105.89,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+105.99,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+106.1,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+106.2,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+106.3,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+106.4,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+106.5,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+106.6,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+106.7,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+106.8,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+106.91,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+107.01,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+107.11,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+107.21,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+107.31,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+107.41,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+107.51,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+107.62,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+107.72,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+107.82,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+107.92,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+108.02,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+108.13,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+108.23,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+108.33,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+108.43,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+108.53,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+108.64,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+108.74,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+108.84,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+108.94,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+109.04,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+109.14,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+109.25,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+109.35,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+109.45,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+109.55,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+109.65,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+109.75,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+109.86,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+109.96,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+110.06,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+110.16,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+110.26,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+110.37,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+110.47,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+110.57,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+110.67,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+110.77,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+110.87,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+110.97,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+111.08,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+111.18,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+111.28,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+111.38,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+111.48,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+111.58,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+111.68,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+111.79,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+111.89,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+111.99,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+112.09,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+112.19,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+112.3,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+112.4,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+112.5,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+112.6,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+112.7,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+112.8,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+112.9,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+113.0,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+113.11,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+113.21,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+113.31,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+113.41,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+113.51,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+113.61,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+113.72,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+113.82,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+113.92,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+114.02,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+114.12,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+114.22,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+114.33,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+114.43,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+114.53,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+114.63,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+114.73,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+114.83,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+114.94,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+115.04,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+115.14,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+115.24,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+115.34,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+115.44,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+115.54,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+115.65,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+115.75,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+115.85,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+115.95,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+116.05,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+116.16,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+116.26,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+116.36,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+116.46,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+116.56,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+116.66,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+116.76,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+116.87,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+116.97,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+117.07,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+117.17,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+117.27,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+117.37,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+117.48,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+117.58,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+117.68,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+117.78,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+117.88,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+117.99,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+118.09,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+118.19,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+118.29,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+118.39,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+118.49,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+118.6,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+118.71,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+118.81,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+118.91,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+119.02,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+119.12,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+119.22,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+119.32,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+119.42,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+119.52,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+119.63,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+119.73,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+119.83,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0
+119.93,ok,True,0,0,0,0.0,0,0,False,reposo,watchdog: se perdió la comunicación con la PC,True,,0,0,0,1,0,1,0,0

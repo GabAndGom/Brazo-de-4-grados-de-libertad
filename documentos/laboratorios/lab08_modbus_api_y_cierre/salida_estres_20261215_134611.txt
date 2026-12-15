@@ -1,0 +1,4 @@
+# Prueba de estrés con setpoints aleatorios (planta real), semilla 750703
+movimientos: 20   aceptados: 20   con error del PLC: 0   lecturas sin conexión: 0   duración total: 157 s
+límites: base (-60.0, 60.0) °, carros (10.0, 160.0) mm, frecuencias (1000, 4000) Hz
+Modbus TCP durante la prueba: 777 lecturas, 777 correctas, 0 sin respuesta, 0 con error (0.00 %), mediana 1.1 ms

@@ -1,0 +1,12 @@
+2246 interrupciones en 56.14 s -> Ts medio = 24.997 ms (programado 25 ms)
+  tramo   5.10 s:  204 interrupciones -> 25.020 ms
+  tramo   5.10 s:  204 interrupciones -> 25.019 ms
+  tramo   5.10 s:  204 interrupciones -> 25.019 ms
+  tramo   5.10 s:  205 interrupciones -> 24.897 ms
+  tramo   5.10 s:  204 interrupciones -> 25.019 ms
+  tramo   5.10 s:  204 interrupciones -> 25.019 ms
+  tramo   5.10 s:  204 interrupciones -> 25.018 ms
+  tramo   5.10 s:  204 interrupciones -> 25.019 ms
+  tramo   5.10 s:  204 interrupciones -> 25.019 ms
+  tramo   5.10 s:  205 interrupciones -> 24.897 ms
+  tramo   5.10 s:  204 interrupciones -> 25.020 ms

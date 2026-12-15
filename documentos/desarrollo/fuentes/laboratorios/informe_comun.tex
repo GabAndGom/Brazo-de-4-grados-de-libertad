@@ -81,3 +81,29 @@ Cómputo (ETN-1000): & Miguel Alejandro Lima Huarachi\\
 \newenvironment{dod}{\begin{center}\small\begin{longtable}{>{\raggedright}p{5.2cm} >{\raggedright}p{1.8cm} >{\raggedright\arraybackslash}p{7.6cm}}
 \toprule \textbf{Entregable} & \textbf{Estado} & \textbf{Evidencia / observación}\\ \midrule \endhead}
 {\bottomrule\end{longtable}\end{center}}
+
+% ---------------------------------------------------------------- recuadros explicativos (informes de la fase III)
+% \significa{texto}: interpretación en palabras de una fórmula o un resultado
+\newcommand{\significa}[1]{\par\smallskip\noindent\colorbox{azulw!7}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{\color{azulw}Qué significa.} #1}}\par\smallskip}
+% \ejemplo{texto}: cálculo numérico trabajado
+\newcommand{\ejemplo}[1]{\par\smallskip\noindent\colorbox{verde!6}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{\color{verde}Ejemplo con números.} #1}}\par\smallskip}
+% \script{nombre}{ruta}{qué hace}{cómo lo hace}{herramientas}{cómo se ejecuta}{qué deja}
+\newcommand{\script}[7]{\par\medskip\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\leavevmode\color{naranja!80!black}\bfseries}p{2.6cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\multicolumn{2}{@{}l}{\large\bfseries\codigo{#1}}\\
+Ubicación & \codigo{#2}\\
+Qué hace & #3\\
+Cómo lo hace & #4\\
+Herramientas & #5\\
+Cómo se ejecuta & #6\\
+Qué deja & #7\\
+\bottomrule
+\end{tabularx}\par\medskip}
+% Tabla de símbolos: \begin{simbolos} símbolo & significado & unidad \\ ... \end{simbolos}
+\newenvironment{simbolos}{\begin{center}\small\begin{longtable}{>{\centering}p{2.2cm} >{\raggedright}p{9.6cm} >{\raggedright\arraybackslash}p{2.6cm}}
+\toprule \textbf{Símbolo} & \textbf{Significado} & \textbf{Unidad} \\ \midrule \endhead}
+{\bottomrule\end{longtable}\end{center}}
+% Glosario: \begin{glosario} término & explicación \\ ... \end{glosario}
+\newenvironment{glosario}{\begin{center}\small\begin{longtable}{>{\raggedright\bfseries}p{3.4cm} >{\raggedright\arraybackslash}p{11.2cm}}
+\toprule \textbf{Término} & \textbf{Qué quiere decir en este informe} \\ \midrule \endhead}
+{\bottomrule\end{longtable}\end{center}}
