@@ -319,12 +319,18 @@ const visor = {
 let cargando = null;
 function cargarVisor() {
   if (cargando) return cargando;
-  $('#m3d-estado-carga').textContent = 'Cargando three.js y el modelo…';
-  $('#m3d-cargar').disabled = true;
+  // Mientras carga se ve un indicador, no un botón apagado que parece no responder
+  $('#m3d-estado-carga').textContent = 'Cargando el visor 3D y el modelo del brazo…';
+  $('#m3d-cargar').hidden = true;
+  $('#m3d-carga').classList.add('cargando');
+  $('#m3d-carga').setAttribute('aria-busy', 'true');
   cargando = iniciarVisor().catch(err => {
     console.error(err);
+    $('#m3d-carga').classList.remove('cargando');
+    $('#m3d-carga').removeAttribute('aria-busy');
     $('#m3d-estado-carga').textContent = 'No se pudo cargar el visor 3D: ' + err.message;
-    $('#m3d-cargar').disabled = false;
+    $('#m3d-cargar').hidden = false;
+    $('#m3d-cargar').textContent = 'Reintentar';
     cargando = null;
   });
   return cargando;

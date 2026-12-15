@@ -18,10 +18,10 @@ html.app:root {
 .app-boton-barra:hover { background: rgba(255, 255, 255, .08) !important; }
 .app-usuario { display: inline-flex; align-items: center; gap: var(--e-1); font-size: var(--t-s); color: var(--c-barra-texto-2); white-space: nowrap; }
 @media (max-width: 760px) {
-  .app .sd-barra { flex-wrap: wrap; padding: var(--e-2) var(--e-4); }
-  .app .sd-marca small { display: none; }
-  .app .sd-derecha { width: 100%; justify-content: flex-start; }
-  .app .sd-derecha .sd-pastilla { max-width: 100%; }
+  .app .sd-derecha .sd-pastilla { max-width: none; }
+  .app .app-usuario { display: none; }                  /* el usuario se ve en el menú */
+  .app #app-menu-texto { display: none; }               /* solo el ícono: el modo ya lo dice el punto de estado */
+  .app #app-menu { min-width: 44px; }
 }
 
 /* disposición */
