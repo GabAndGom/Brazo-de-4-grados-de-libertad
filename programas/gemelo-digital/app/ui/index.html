@@ -63,6 +63,12 @@
         </div>
 
         <div class="m3d-panel">
+          <div class="m3d-acciones" role="group" aria-label="Acciones del brazo">
+            <button type="button" class="boton boton-paro" id="m3d-detener">Detener</button>
+            <button type="button" class="boton" id="m3d-homing">Homing</button>
+            <button type="button" class="boton" id="m3d-garra" aria-pressed="false">Cerrar garra</button>
+            <p class="m3d-aviso-homing" id="m3d-aviso-homing" role="status" hidden>Falta la referencia: haga homing antes de mover.</p>
+          </div>
           <div class="pestanas" role="tablist" aria-label="Modo de control">
             <button class="pestana" role="tab" id="tab-articular" aria-controls="m3d-articular" aria-selected="true">Articular</button>
             <button class="pestana" role="tab" id="tab-cartesiano" aria-controls="m3d-cartesiano" aria-selected="false" tabindex="-1">Cartesiano</button>
@@ -90,11 +96,6 @@
               <span class="m3d-unidad">mm</span>
             </div>
             <p class="m3d-ayuda" id="m3d-aviso-mover" hidden>El programa cargado en el PLC no acepta posiciones desde la PC: aquí se ve el brazo real. Homing y secuencias: selector del panel en AUTOMÁTICO y botones Homing / Iniciar. Garra: selector en MANUAL. Para mover a cualquier posición cargue el programa del gemelo digital.</p>
-            <div class="m3d-botones">
-              <button type="button" class="boton" id="m3d-garra" aria-pressed="false">Cerrar garra</button>
-              <button type="button" class="boton" id="m3d-homing">Homing</button>
-              <button type="button" class="boton" id="m3d-detener">Detener</button>
-            </div>
             <div class="m3d-control m3d-control-simple">
               <label for="m3d-velocidad">Velocidad <small>de la simulación</small></label>
               <input type="range" id="m3d-velocidad" min="10" max="100" step="5" value="40">
@@ -201,8 +202,9 @@
           if (r.status === 401) { location.href = 'login'; return; }
           if (r.status === 503 && yo.menu) { location.href = 'menu'; return; }
           const e = await r.json();
-          con.className = 'sd-pastilla ' + (e.conectado ? 'ok' : 'mal');
-          con.textContent = e.conectado ? 'PLC conectado · ' + e.perfil : 'Sin PLC' + (e.error ? ': ' + e.error : '');
+          con.className = 'sd-pastilla ' + (!e.conectado ? 'mal' : e.simulado ? 'aviso' : 'ok');
+          con.textContent = !e.conectado ? 'Sin PLC' + (e.error ? ': ' + e.error : '')
+            : (e.simulado ? 'PLC simulado · ' : 'PLC conectado · ') + e.perfil;
           con.title = e.error || '';
           man.hidden = !e.conectado;
           man.className = 'sd-pastilla ' + (e.mando && e.mando_de === yo.usuario ? 'ok' : e.mando ? 'aviso' : '');

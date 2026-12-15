@@ -57,8 +57,9 @@
           if (r.status === 401) { location.href = 'login'; return; }
           if (r.status === 503 && yo.menu) { location.href = 'menu'; return; }
           const e = await r.json();
-          con.className = 'sd-pastilla ' + (e.conectado ? 'ok' : 'mal');
-          con.textContent = e.conectado ? 'PLC conectado · ' + e.perfil : 'Sin PLC' + (e.error ? ': ' + e.error : '');
+          con.className = 'sd-pastilla ' + (!e.conectado ? 'mal' : e.simulado ? 'aviso' : 'ok');
+          con.textContent = !e.conectado ? 'Sin PLC' + (e.error ? ': ' + e.error : '')
+            : (e.simulado ? 'PLC simulado · ' : 'PLC conectado · ') + e.perfil;
           con.title = e.error || '';
           man.hidden = !e.conectado;
           man.className = 'sd-pastilla ' + (e.mando && e.mando_de === yo.usuario ? 'ok' : e.mando ? 'aviso' : '');

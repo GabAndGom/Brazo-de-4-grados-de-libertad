@@ -292,8 +292,12 @@ button, input, select { font: inherit; color: inherit; }
   background: var(--superficie-2); border: 1px solid var(--borde);
   font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--texto-suave); text-transform: uppercase;
 }
-.ext.pdf { color: #c2352b; border-color: color-mix(in srgb, #c2352b 30%, transparent); }
-.ext.dwg, .ext.dxf, .ext.glb { color: #2f7fc1; border-color: color-mix(in srgb, #2f7fc1 30%, transparent); }
+/* Colores de tipo de archivo con contraste ≥ 4,5:1 sobre --superficie-2 en los dos temas */
+:root { --ext-pdf: #c2352b; --ext-cad: #236aa6; }
+:root[data-theme="dark"] { --ext-pdf: #ff7a6e; --ext-cad: #6cb4ee; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ext-pdf: #ff7a6e; --ext-cad: #6cb4ee; } }
+.ext.pdf { color: var(--ext-pdf); border-color: color-mix(in srgb, var(--ext-pdf) 30%, transparent); }
+.ext.dwg, .ext.dxf, .ext.glb { color: var(--ext-cad); border-color: color-mix(in srgb, var(--ext-cad) 30%, transparent); }
 .ext.mwp, .ext.mwl, .ext.awl { color: var(--exito); border-color: color-mix(in srgb, var(--exito) 30%, transparent); }
 .archivo-info { min-width: 0; }
 .archivo-info h4 { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
@@ -475,6 +479,14 @@ button, input, select { font: inherit; color: inherit; }
 .m3d-num { grid-area: nm; }
 .m3d-unidad { grid-area: un; font-family: var(--mono); font-size: 12px; color: var(--texto-suave); }
 .m3d-botones { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+/* Acciones del brazo: fuera de las pestañas, siempre a la vista. Detener es la más visible. */
+.m3d-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+.m3d-acciones .boton { flex: 1 1 0; min-height: 44px; }
+.m3d-acciones .boton-paro { flex-grow: 1.4; }
+.boton.boton-paro { background: #c0392b; border-color: #c0392b; color: #fff; font-weight: 700; }
+.boton.boton-paro:hover { background: #a93226; border-color: #a93226; color: #fff; }
+.m3d-aviso-homing { flex-basis: 100%; margin: 0; font-size: .85rem; color: var(--texto); padding: 6px 10px;
+  border-left: 3px solid var(--acento); background: var(--acento-suave, rgba(255, 140, 0, .12)); border-radius: 4px; }
 .m3d-check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--texto-suave); }
 .m3d-check input { accent-color: var(--acento); margin-top: 3px; }
 .m3d-ayuda { margin: 0 0 12px; font-size: 13px; color: var(--texto-suave); }

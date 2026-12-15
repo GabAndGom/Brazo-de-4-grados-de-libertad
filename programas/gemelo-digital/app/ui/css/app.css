@@ -35,6 +35,18 @@ html.app:root {
   .app-principal .m3d { grid-template-columns: 1fr; }
   .app-principal .m3d-lienzo { height: 58vh; min-height: 320px; }
 }
+/* Celular: visor más bajo y las acciones fijas abajo, para que Detener esté siempre a un toque */
+@media (max-width: 760px) {
+  .app-principal { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
+  .app-principal .m3d-lienzo { height: 45vh; min-height: 260px; }
+  .app .m3d-acciones { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; margin: 0;
+    padding: var(--e-3) var(--e-4) calc(var(--e-3) + env(safe-area-inset-bottom));
+    background: var(--c-superficie); border-top: 1px solid var(--c-borde); box-shadow: 0 -6px 18px rgba(0, 0, 0, .35); }
+  .app .m3d-acciones .boton { min-height: 48px; }
+}
+.app .boton.boton-paro { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+.app .boton.boton-paro:hover { filter: brightness(.92); }
+.app .m3d-aviso-homing { background: var(--c-aviso-suave); border-left-color: var(--c-aviso); color: var(--c-texto); }
 
 /* superficies */
 .app .m3d-visor, .app .m3d-panel, .app .m3d-tarjeta { border-radius: var(--r-tarjeta); border-color: var(--c-borde); box-shadow: var(--sombra-1); }

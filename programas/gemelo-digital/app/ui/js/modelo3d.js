@@ -282,7 +282,10 @@ function telemetria(ahora) {
 
   // Indicadores
   const chips = chipsPlanta();
-  if (!sim.referenciado) chips.push(['alerta', 'Sin referencia: haga homing']);
+  // La falta de referencia se avisa junto al botón Homing, que pasa a ser la acción principal
+  const enHoming = sim.homing || !!(planta.activa && planta.e && planta.e.plc && planta.e.plc.estado === 'homing');
+  $('#m3d-homing').classList.toggle('boton-primario', !sim.referenciado && !enHoming);
+  $('#m3d-aviso-homing').hidden = sim.referenciado || enHoming;
   if (sim.homing) chips.push(['', 'Homing en curso']);
   if (ent['I0.1'] || ent['I0.2']) chips.push(['alerta', 'Límite carro X']);
   if (ent['I0.3'] || ent['I0.4']) chips.push(['alerta', 'Límite carro Y']);
