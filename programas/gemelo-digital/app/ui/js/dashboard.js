@@ -61,6 +61,7 @@ function kpis(k) {
   const p = $('planta');
   p.className = 'sd-pastilla ' + (k.planta_en_operacion ? 'ok' : 'mal');
   p.textContent = k.planta_en_operacion ? 'Planta en operación' : 'Planta fuera de operación (trigger)';
+  p.title = p.textContent;
   $('rearmar').hidden = yo.rol !== 'operador' || k.planta_en_operacion;
 }
 
@@ -204,6 +205,7 @@ async function iniciar() {
     yo = await api('api/v1/yo');
   } catch (e) { $('estado').textContent = 'Error: ' + e.message; }
   $('quien').textContent = `${yo.usuario || ''} · ${yo.rol}`;
+  $('quien').title = $('quien').textContent;
   crearGraficos();
   $('periodo').addEventListener('change', actualizar);
   $('rearmar').addEventListener('click', async () => {

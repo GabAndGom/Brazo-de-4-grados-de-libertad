@@ -147,6 +147,21 @@ body.sd {
 .sd-barra .sd-pastilla { background: rgba(255, 255, 255, .08); color: var(--c-barra-texto); }
 .sd-barra .sd-pastilla.ok { color: #6ee7a0; }
 .sd-barra .sd-pastilla.mal { color: #fca5a5; }
+.sd-barra .sd-pastilla.aviso { color: #fbbf24; }
+/* Celular: la barra en una sola fila. El título se recorta, los estados quedan como un punto de color
+   (el texto sigue para lectores de pantalla y en el título emergente) y los botones se mantienen. */
+@media (max-width: 760px) {
+  .sd-barra { flex-wrap: nowrap; gap: var(--e-2); min-height: 56px; padding: var(--e-2) var(--e-3); }
+  .sd-marca { flex: 1 1 auto; }
+  .sd-marca img { width: 28px; height: 28px; }
+  .sd-marca small { display: none; }
+  .sd-marca strong { font-size: var(--t-s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sd-marca span { min-width: 0; }
+  .sd-barra .sd-derecha { flex-wrap: nowrap; gap: var(--e-1); flex: none; }
+  .sd-barra .sd-pastilla { font-size: 0; gap: 0; padding: 0; width: 28px; justify-content: center; }
+  .sd-barra .sd-pastilla::before { width: 10px; height: 10px; }
+  .sd-barra .sd-boton.chico { padding: 0 var(--e-2); }
+}
 .sd-mensaje { min-height: 1.5em; font-size: var(--t-s); margin-top: var(--e-2); }
 .sd-mensaje.ok { color: var(--c-exito); }
 .sd-mensaje.mal { color: var(--c-peligro); }

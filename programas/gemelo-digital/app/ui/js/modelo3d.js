@@ -282,7 +282,10 @@ function telemetria(ahora) {
 
   // Indicadores
   const chips = chipsPlanta();
-  if (!sim.referenciado) chips.push(['alerta', 'Sin referencia: haga homing']);
+  // La falta de referencia se avisa junto al botón Homing, que pasa a ser la acción principal
+  const enHoming = sim.homing || !!(planta.activa && planta.e && planta.e.plc && planta.e.plc.estado === 'homing');
+  $('#m3d-homing').classList.toggle('boton-primario', !sim.referenciado && !enHoming);
+  $('#m3d-aviso-homing').hidden = sim.referenciado || enHoming;
   if (sim.homing) chips.push(['', 'Homing en curso']);
   if (ent['I0.1'] || ent['I0.2']) chips.push(['alerta', 'Límite carro X']);
   if (ent['I0.3'] || ent['I0.4']) chips.push(['alerta', 'Límite carro Y']);
@@ -316,12 +319,18 @@ const visor = {
 let cargando = null;
 function cargarVisor() {
   if (cargando) return cargando;
-  $('#m3d-estado-carga').textContent = 'Cargando three.js y el modelo…';
-  $('#m3d-cargar').disabled = true;
+  // Mientras carga se ve un indicador, no un botón apagado que parece no responder
+  $('#m3d-estado-carga').textContent = 'Cargando el visor 3D y el modelo del brazo…';
+  $('#m3d-cargar').hidden = true;
+  $('#m3d-carga').classList.add('cargando');
+  $('#m3d-carga').setAttribute('aria-busy', 'true');
   cargando = iniciarVisor().catch(err => {
     console.error(err);
+    $('#m3d-carga').classList.remove('cargando');
+    $('#m3d-carga').removeAttribute('aria-busy');
     $('#m3d-estado-carga').textContent = 'No se pudo cargar el visor 3D: ' + err.message;
-    $('#m3d-cargar').disabled = false;
+    $('#m3d-cargar').hidden = false;
+    $('#m3d-cargar').textContent = 'Reintentar';
     cargando = null;
   });
   return cargando;

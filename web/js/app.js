@@ -258,6 +258,16 @@
     $('#filtro-subsistema').value = filtros.subsistema;
   }
 
+  // Listas largas: se muestran las primeras y un botón para ver el resto (la página no crece sin fin)
+  const LIMITE_LISTA = 6;
+  const listasAbiertas = new Set();
+  function listaLimitada(clave, items, todo) {
+    const ver = todo || listasAbiertas.has(clave) ? items : items.slice(0, LIMITE_LISTA);
+    const resto = items.length - ver.length;
+    return `<div class="archivos">${ver.map(tarjetaArchivo).join('')}</div>` + (resto > 0
+      ? `<button type="button" class="boton mas" data-mas="${esc(clave)}">Ver ${resto === 1 ? 'el que falta' : `los ${resto} restantes`}</button>` : '');
+  }
+
   function renderDocumentos() {
     const lista = documentos.filter(a =>
       (!filtros.semestre || a.semestre === filtros.semestre) &&
@@ -283,7 +293,7 @@
     $('#lista-documentos').innerHTML = grupos.map(([k, l]) => `
       <div class="grupo">
         <div class="grupo-titulo">${esc(C.categorias[k])} <span>${l.length}</span></div>
-        <div class="archivos">${l.map(tarjetaArchivo).join('')}</div>
+        ${listaLimitada('doc-' + k, l, !!filtros.q || grupos.length === 1)}
       </div>`).join('');
   }
 
@@ -309,7 +319,7 @@
     const lista = ordenar(programas.filter(a =>
       (!filtrosProg.lenguaje || a.lenguaje === filtrosProg.lenguaje) && coincide(a, filtrosProg.q)));
     $('#lista-programas').innerHTML = lista.length
-      ? `<div class="archivos">${lista.map(tarjetaArchivo).join('')}</div>`
+      ? listaLimitada('prog', lista, !!filtrosProg.q)
       : `<div class="vacio">${programas.length ? 'No hay programas con esos filtros.' :
         'Todavía no hay programas. Súbalos a <span class="codigo-inline">programas/</span>.'}</div>`;
   }
@@ -403,6 +413,11 @@
       if (pedida !== carpetaActual) return;
       leeme.innerHTML = `<div class="markdown">${html}</div>`;
       leeme.hidden = false;
+      // Un README largo se muestra recortado; el botón lo despliega entero
+      leeme.classList.toggle('corto', leeme.scrollHeight > 700);
+      if (leeme.classList.contains('corto')) {
+        leeme.insertAdjacentHTML('beforeend', '<button type="button" class="boton mas" data-leer-todo>Leer todo el README</button>');
+      }
     } catch (e) { /* sin README */ }
   }
 
@@ -677,6 +692,14 @@
 
   // ---------------------------------------------------------------- eventos
   document.addEventListener('click', e => {
+    const mas = e.target.closest('[data-mas]');
+    if (mas) {
+      listasAbiertas.add(mas.dataset.mas);
+      if (mas.dataset.mas === 'prog') renderProgramas(); else renderDocumentos();
+      return;
+    }
+    const leer = e.target.closest('[data-leer-todo]');
+    if (leer) { $('#leeme').classList.remove('corto'); leer.remove(); return; }
     const el = e.target.closest('[data-ver], [data-video], [data-subsistema], [data-ver-semestre], [data-ir-carpeta], [data-quitar], [data-pestana], [data-cerrar], [data-lab], [data-fig]');
     if (!el) return;
     const d = el.dataset;
@@ -748,7 +771,7 @@
   renderAvanceGeneral();
   const pedidoLab = /^#lab-(\d+)$/.exec(location.hash);
   if (pedidoLab) labActual = Math.max(0, LABS.findIndex(l => String(l.n) === pedidoLab[1]));
-  else { const enCurso = LABS.findIndex(l => l.estado !== 'entregado'); labActual = enCurso > 0 ? enCurso - 1 : 0; }
+  else { const enCurso = LABS.findIndex(l => l.estado !== 'entregado'); labActual = enCurso >= 0 ? enCurso : LABS.length - 1; }
   renderLineaLabs();
   renderDetalleLab();
   if (pedidoLab) setTimeout(() => $('#laboratorios').scrollIntoView(), 0);

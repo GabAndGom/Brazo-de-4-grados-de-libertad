@@ -725,7 +725,7 @@ class Brazo:
     def leer_estado(self):
         with self.lock:
             e = dict(self.estado) if self.estado else {}
-        e.update({'conectado': self.conectado, 'mando': self.mando, 'mando_de': self.mando_de, 'error': self.error,
+        e.update({'conectado': self.conectado, 'simulado': self.simulado, 'mando': self.mando, 'mando_de': self.mando_de, 'error': self.error,
                   'perfil': self.perfil.nombre if self.perfil else None,
                   'edad_s': round(time.time() - self.t_lectura, 2) if self.t_lectura else None})
         return e

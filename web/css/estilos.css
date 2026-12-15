@@ -292,8 +292,12 @@ button, input, select { font: inherit; color: inherit; }
   background: var(--superficie-2); border: 1px solid var(--borde);
   font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--texto-suave); text-transform: uppercase;
 }
-.ext.pdf { color: #c2352b; border-color: color-mix(in srgb, #c2352b 30%, transparent); }
-.ext.dwg, .ext.dxf, .ext.glb { color: #2f7fc1; border-color: color-mix(in srgb, #2f7fc1 30%, transparent); }
+/* Colores de tipo de archivo con contraste ≥ 4,5:1 sobre --superficie-2 en los dos temas */
+:root { --ext-pdf: #c2352b; --ext-cad: #236aa6; }
+:root[data-theme="dark"] { --ext-pdf: #ff7a6e; --ext-cad: #6cb4ee; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ext-pdf: #ff7a6e; --ext-cad: #6cb4ee; } }
+.ext.pdf { color: var(--ext-pdf); border-color: color-mix(in srgb, var(--ext-pdf) 30%, transparent); }
+.ext.dwg, .ext.dxf, .ext.glb { color: var(--ext-cad); border-color: color-mix(in srgb, var(--ext-cad) 30%, transparent); }
 .ext.mwp, .ext.mwl, .ext.awl { color: var(--exito); border-color: color-mix(in srgb, var(--exito) 30%, transparent); }
 .archivo-info { min-width: 0; }
 .archivo-info h4 { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
@@ -373,6 +377,8 @@ button, input, select { font: inherit; color: inherit; }
 .arbol .carpeta svg { color: var(--acento); }
 .arbol small { font-family: var(--mono); font-size: 12px; color: var(--texto-suave); }
 .leeme { border-top: 1px solid var(--borde); padding: 4px 22px 18px; }
+.leeme.corto .markdown { max-height: 560px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 75%, transparent); mask-image: linear-gradient(#000 75%, transparent); }
 
 /* ------------------------------------------------------------ markdown */
 .markdown { line-height: 1.65; }
@@ -447,6 +453,10 @@ button, input, select { font: inherit; color: inherit; }
 .m3d-lienzo canvas { display: block; width: 100%; height: 100%; outline: none; }
 .m3d-carga { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 16px; text-align: center; }
 .m3d-carga small { color: var(--texto-suave); font-size: 12px; font-family: var(--mono); }
+.m3d-carga.cargando::before { content: ''; width: 34px; height: 34px; border-radius: 50%;
+  border: 3px solid var(--borde-fuerte); border-top-color: var(--acento); animation: m3d-girar .9s linear infinite; }
+@keyframes m3d-girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .m3d-carga.cargando::before { animation-duration: 3s; } }
 .m3d-barra { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--borde); background: var(--superficie); }
 .m3d-vistas { display: flex; flex-wrap: wrap; gap: 6px; }
 .m3d-vistas .boton[aria-pressed="true"] { border-color: var(--acento); color: var(--acento); background: var(--acento-suave); }
@@ -475,6 +485,14 @@ button, input, select { font: inherit; color: inherit; }
 .m3d-num { grid-area: nm; }
 .m3d-unidad { grid-area: un; font-family: var(--mono); font-size: 12px; color: var(--texto-suave); }
 .m3d-botones { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+/* Acciones del brazo: fuera de las pestañas, siempre a la vista. Detener es la más visible. */
+.m3d-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+.m3d-acciones .boton { flex: 1 1 0; min-height: 44px; }
+.m3d-acciones .boton-paro { flex-grow: 1.4; }
+.boton.boton-paro { background: #c0392b; border-color: #c0392b; color: #fff; font-weight: 700; }
+.boton.boton-paro:hover { background: #a93226; border-color: #a93226; color: #fff; }
+.m3d-aviso-homing { flex-basis: 100%; margin: 0; font-size: .85rem; color: var(--texto); padding: 6px 10px;
+  border-left: 3px solid var(--acento); background: var(--acento-suave, rgba(255, 140, 0, .12)); border-radius: 4px; }
 .m3d-check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--texto-suave); }
 .m3d-check input { accent-color: var(--acento); margin-top: 3px; }
 .m3d-ayuda { margin: 0 0 12px; font-size: 13px; color: var(--texto-suave); }
@@ -722,6 +740,15 @@ button, input, select { font: inherit; color: inherit; }
 .lab-miniaturas button { width: 72px; height: 50px; padding: 0; border: 2px solid var(--borde); border-radius: 4px; background: #fff; cursor: pointer; overflow: hidden; }
 .lab-miniaturas button.activa { border-color: var(--acento); }
 .lab-miniaturas img { width: 100%; height: 100%; object-fit: cover; }
+/* Figuras con fondo blanco (matplotlib, Simulink) en tema oscuro: lámina con margen y algo menos de brillo,
+   para que se lean como figuras y no encandilen */
+.lab-figura { padding: 10px; }
+:root[data-theme="dark"] .lab-figura, :root[data-theme="dark"] .lab-miniaturas button { background: #e6e2db; border-color: #3a3f47; }
+:root[data-theme="dark"] .lab-figura img, :root[data-theme="dark"] .lab-miniaturas img { filter: brightness(.9) contrast(1.05); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .lab-figura, :root:not([data-theme="light"]) .lab-miniaturas button { background: #e6e2db; border-color: #3a3f47; }
+  :root:not([data-theme="light"]) .lab-figura img, :root:not([data-theme="light"]) .lab-miniaturas img { filter: brightness(.9) contrast(1.05); }
+}
 .lab-lado h4 { display: flex; justify-content: space-between; font-size: 14px; margin: 0 0 8px; }
 .lab-lado h4 + .evidencias, .lab-lado .entregables + h4 { margin-top: 0; }
 .entregables { list-style: none; margin: 0 0 16px; padding: 0; }

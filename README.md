@@ -43,14 +43,14 @@ Levantamiento por inspección física y medición pasiva (Informe 1, II-2026).
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="galeria/plc_s7-200_cpu224.jpg" width="240"><br><b>PLC S7-200 CPU 224</b></td>
-    <td align="center" width="33%"><img src="galeria/drivers_2m542_2m530.jpg" width="240"><br><b>Drivers 2M542 y 2M530</b></td>
-    <td align="center" width="33%"><img src="galeria/motores_nema23_ejes_xy.jpg" width="240"><br><b>Motores NEMA 23 (X-Y)</b></td>
+    <td align="center" width="33%"><img src="galeria/plc_s7-200_cpu224.jpg" width="240" alt="PLC S7-200 CPU 224"><br><b>PLC S7-200 CPU 224</b></td>
+    <td align="center" width="33%"><img src="galeria/drivers_2m542_2m530.jpg" width="240" alt="Drivers 2M542 y 2M530"><br><b>Drivers 2M542 y 2M530</b></td>
+    <td align="center" width="33%"><img src="galeria/motores_nema23_ejes_xy.jpg" width="240" alt="Motores NEMA 23 (X-Y)"><br><b>Motores NEMA 23 (X-Y)</b></td>
   </tr>
   <tr>
-    <td align="center"><img src="galeria/eje_z_sensor_inductivo.jpg" width="240"><br><b>Eje Z y sensor inductivo</b></td>
-    <td align="center"><img src="galeria/garra_solenoide.jpg" width="240"><br><b>Garra con solenoide</b></td>
-    <td align="center"><img src="galeria/botonera.jpg" width="240"><br><b>Botonera de operación</b></td>
+    <td align="center"><img src="galeria/eje_z_sensor_inductivo.jpg" width="240" alt="Eje Z y sensor inductivo"><br><b>Eje Z y sensor inductivo</b></td>
+    <td align="center"><img src="galeria/garra_solenoide.jpg" width="240" alt="Garra con solenoide"><br><b>Garra con solenoide</b></td>
+    <td align="center"><img src="galeria/botonera.jpg" width="240" alt="Botonera de operación"><br><b>Botonera de operación</b></td>
   </tr>
 </table>
 

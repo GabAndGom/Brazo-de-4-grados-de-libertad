@@ -5,6 +5,8 @@ exporta la app autónoma a otra carpeta y a un .zip.
     python3 empaquetar.py                                  # actualiza ui/ desde el repo
     python3 empaquetar.py --destino ~/gemelo_brazo_app     # además copia la app allí (+ .zip)
 
+La app exportada lleva también documentos/ (manuales) y plc/ (programas del PLC).
+
 Copia: web/js/cinematica.js, web/js/conexion-plc.js, web/js/modelo3d.js, web/css/estilos.css,
 planta/modelo-3d/brazo_xk-js1-1.glb, parametros.json y el script de la base (base_datos/). La sección "Modelo 3D" de index.html
 se inserta en plantilla.html: así la ventana de la app y la página usan los mismos controles.
@@ -13,6 +15,7 @@ import argparse
 import os
 import re
 import shutil
+import zipfile
 
 APP = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(APP, '..', '..', '..'))
@@ -44,10 +47,15 @@ def actualizar_ui():
         shutil.copy2(os.path.join(REPO, origen), d)
     with open(os.path.join(REPO, 'index.html'), encoding='utf-8') as f:
         html = f.read()
-    m = re.search(r'    <!-- MODELO 3D -->\n(.*?)\n    <!-- SUBSISTEMAS -->', html, re.S)
+    # La sección va desde su comentario hasta el cierre de su <section> (las secciones no se anidan)
+    m = re.search(r'    <!-- MODELO 3D -->\n(    <section id="modelo3d".*?\n    </section>)', html, re.S)
     if not m:
         raise SystemExit('no se encontró la sección Modelo 3D en index.html')
     seccion = m.group(1)
+    # En la app no hay menú de la página: sin data-menu ni la subnavegación de la sección Planta
+    seccion = re.sub(r' data-menu="[^"]*"', '', seccion)
+    seccion = re.sub(r'\n\s*<nav class="subnav".*?</nav>', '', seccion, flags=re.S)
+    seccion = seccion.replace('<h2>La planta · modelo 3D</h2>', '<h2>Modelo 3D</h2>') + '\n'
     # Los botones que abren documentos del repositorio no existen en la app
     seccion = re.sub(r'\s*<button class="enlace-boton" data-ver="[^"]*">[^<]*</button>', '', seccion)
     # En la app el modo por defecto es el brazo real
@@ -87,7 +95,20 @@ def exportar(destino):
         origen = os.path.join(APP, '..', 'manual', n)
         if os.path.exists(origen):
             shutil.copy2(origen, docs)
-    archivo = shutil.make_archive(destino, 'zip', os.path.dirname(destino), os.path.basename(destino))
+    # Programas del PLC (para cargarlos con Micro/WIN): el del gemelo, el que lleva el PI y el respaldo
+    plc = os.path.join(APP, '..', 'plc')
+    if os.path.isdir(plc):
+        shutil.copytree(plc, os.path.join(destino, 'plc'), dirs_exist_ok=True)
+    # El .zip lleva solo la app: nunca los datos de esta PC (usuarios, clave TLS, registro, telemetría)
+    archivo = destino + '.zip'
+    base = os.path.dirname(destino)
+    with zipfile.ZipFile(archivo, 'w', zipfile.ZIP_DEFLATED) as z:
+        for raiz, dirs, archivos in os.walk(destino):
+            dirs[:] = [d for d in dirs if d not in EXCLUIR]
+            for n in archivos:
+                if n not in EXCLUIR:
+                    ruta = os.path.join(raiz, n)
+                    z.write(ruta, os.path.relpath(ruta, base))
     print('app exportada en', destino, 'y', archivo)
 
 
