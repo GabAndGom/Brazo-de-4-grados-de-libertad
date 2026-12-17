@@ -607,6 +607,12 @@ En la operación real el brazo trabajó unas 3~h con la telemetría activa (cicl
 \end{center}
 Hay 24 pausas mayores a 2~s: son tramos sin el brazo referenciado (homing, desconexión), en los que el registrador no guarda posiciones a propósito, porque sin homing la posición no significa nada. Salida completa en \codigo{salida\_auditoria\_insercion.txt}.
 \significa{La telemetría de la planta real entró completa, una vez por segundo, sin repetirse ni corromperse: la tarea 39 se cumple con datos reales, no simulados.}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{../../../../laboratorios/lab06_control_discreto_y_middleware/telemetria_planta_real.png}
+\caption{Telemetría de la planta real guardada por el middleware (ciclos 10 a 24). Arriba, la posición de los carros X e Y tal como quedó en la tabla \codigo{muestra}. Abajo a la izquierda, las muestras de cada variable; a la derecha, el tiempo entre muestras consecutivas de una misma variable dentro de cada ciclo. Datos: base \codigo{brazo4gdl}.}\label{fig:telemetria}
+\end{figure}
+\significa{La curva de arriba es la sesión del brazo vista desde la base de datos: cada escalón es un movimiento y cada corte es un tramo sin brazo referenciado (homing o desconexión), donde el registrador no guarda posiciones. Abajo se ve que las cinco variables tienen una cantidad parecida de muestras y que casi todos los intervalos son exactamente de 1~s: el registrador no se atrasa aunque la lectura PPI y la app trabajen a la vez. Las 24 pausas son esos cortes, no pérdidas de datos.}
 
 \paragraph{Prueba previa con el PLC simulado.} Antes se probó con el PLC simulado sobre una base de prueba (\codigo{brazo4gdl\_prueba}): 3360 muestras, ninguna duplicada, periodo entre muestras de 1,000~s (mínimo 0,998, máximo 1,002), 122 cambios de señales y 23 órdenes registradas.
 

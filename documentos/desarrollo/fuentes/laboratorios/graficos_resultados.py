@@ -5,6 +5,7 @@ Usa solo datos reales que ya están en el repositorio:
   - historial de Git de la rama main (commits por semana y PR fusionados)
   - lab06: lazo_flotante_PLC_*.csv (PI en el PLC real) y corte_tren_*.csv (paros en la planta)
   - lab08: salida_estres_*.csv (prueba de estrés con Modbus TCP)
+  - base brazo4gdl (PostgreSQL local), ciclos 10 a 24: telemetría real de la planta del 28/11 (lab06)
 
     python3 documentos/desarrollo/fuentes/laboratorios/graficos_resultados.py
 """
@@ -196,8 +197,74 @@ def figura_estres():
     guardar(fig, os.path.join(LAB8, 'estres_modbus_planta.png'), 'lab08/' + os.path.basename(ruta) + ' y resultados_estres_planta.md')
 
 
+# ------------------------------------------------------------------ 5. Telemetría real en PostgreSQL
+def figura_telemetria():
+    sql = ("select v.tag_isa, m.ciclo_id, extract(epoch from m.instante), m.valor from muestra m "
+           "join variable v on v.id = m.variable_id where m.ciclo_id between 10 and 24 order by v.tag_isa, m.instante")
+    try:
+        filas = subprocess.run(['psql', '-d', 'brazo4gdl', '-At', '-F', ',', '-c', sql], capture_output=True, text=True,
+                               check=True).stdout.strip().splitlines()
+    except (OSError, subprocess.CalledProcessError) as ex:
+        print('telemetría: sin acceso a la base brazo4gdl, no se dibuja', ex)
+        return
+    serie, por_ciclo = {}, {}
+    for f in filas:
+        tag, ciclo, t, v = f.split(',')
+        serie.setdefault(tag, []).append((float(t), float(v)))
+        por_ciclo.setdefault((tag, ciclo), []).append(float(t))
+    t0 = min(p[0] for v in serie.values() for p in v)
+    intervalos = []                                   # como la auditoría: dentro de cada ciclo y variable
+    for ts in por_ciclo.values():
+        intervalos += [b - a for a, b in zip(ts, ts[1:])]
+    normal = sum(1 for d in intervalos if 0.99 <= d <= 1.01)
+    pausas = sum(1 for d in intervalos if d > 2)
+    otros = len(intervalos) - normal - pausas
+
+    fig = plt.figure(figsize=(12, 7))
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.25, 1], hspace=0.55, wspace=0.28, left=0.07, right=0.98, top=0.86, bottom=0.1)
+    a1 = fig.add_subplot(gs[0, :])
+    for tag, nombre, color in (('ZI-102', 'carro X', AZUL), ('ZI-103', 'carro Y', NARANJA)):
+        xs, ys = [], []
+        for (ta, va), (tb, vb) in zip(serie[tag], serie[tag][1:] + [(None, None)]):
+            xs.append((ta - t0) / 60); ys.append(va)
+            if tb is None or tb - ta > 2:                     # pausa: se corta la línea
+                a1.plot(xs, ys, color=color, lw=1.4)
+                xs, ys = [], []
+        a1.plot([], [], color=color, lw=2, label=f'{tag} · {nombre}')
+    a1.set_ylabel('posición [mm]'); a1.set_xlabel('minutos desde el inicio de la sesión (28/11, 09:24)')
+    a1.legend(loc='upper right', frameon=False, ncol=2, fontsize=9.5)
+    a1.set_title('Posición de los carros guardada en PostgreSQL, una muestra por segundo (los cortes son pausas sin brazo referenciado)',
+                 loc='left', fontsize=10, fontweight='normal', color=TINTA2)
+
+    a2 = fig.add_subplot(gs[1, 0])
+    tags = sorted(serie)
+    cant = [len(serie[t]) for t in tags]
+    a2.bar(tags, cant, color=AZUL, edgecolor=FONDO, linewidth=2, width=0.6)
+    for x, c in zip(tags, cant):
+        a2.text(x, c + 80, f'{c:,}'.replace(',', ' '), ha='center', fontsize=9, color=TINTA)
+    a2.set_ylim(0, max(cant) * 1.18); a2.set_ylabel('muestras'); a2.grid(axis='x', visible=False)
+    a2.set_title(f'{sum(cant):,} muestras en 5 variables · 0 duplicadas · 0 fuera de rango'.replace(',', ' '), loc='left',
+                 fontsize=10, fontweight='normal', color=TINTA2)
+
+    a3 = fig.add_subplot(gs[1, 1])
+    cats = ['1,00 s (±0,01)', 'otros < 2 s', 'pausas > 2 s']
+    vals = [normal, otros, pausas]
+    a3.barh(cats[::-1], vals[::-1], color=[AQUA, GRIS, GRIS][::-1], edgecolor=FONDO, linewidth=2, height=0.6)
+    for y, v in zip(cats[::-1], vals[::-1]):
+        a3.text(v + 300, y, f'{v:,}'.replace(',', ' '), va='center', fontsize=9.5, color=TINTA)
+    a3.set_xlim(0, len(intervalos) * 1.15); a3.set_xlabel('intervalos entre muestras consecutivas'); a3.grid(axis='y', visible=False)
+    a3.set_title(f'Periodo de registro: {100 * normal / len(intervalos):.1f} % exactamente cada 1 s'.replace('.', ','), loc='left',
+                 fontsize=10, fontweight='normal', color=TINTA2)
+
+    fig.suptitle('Middleware de telemetría con la planta real: del PLC a PostgreSQL sin perder ni repetir datos', x=0.07,
+                 ha='left', fontsize=13, fontweight='bold', color=TINTA)
+    guardar(fig, os.path.join(LAB6, 'telemetria_planta_real.png'),
+            'base brazo4gdl, ciclos 10 a 24 (planta real, 28/11) · auditoria_insercion.sql')
+
+
 if __name__ == '__main__':
     figura_git()
     figura_pi()
     figura_corte()
     figura_estres()
+    figura_telemetria()
