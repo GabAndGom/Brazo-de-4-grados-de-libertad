@@ -423,6 +423,12 @@ $k$ & $e$ simulado [mm] & $u$ del PLC [Hz] & qué muestra\\
 \end{tabular}
 \end{center}
 Diferencia máxima entre el $u(k)$ del PLC y la ecuación: \textbf{0,0000~Hz en los 60 pasos}. La rutina queda aprobada.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{../../../../laboratorios/lab06_control_discreto_y_middleware/pi_plc_lazo_flotante.png}
+\caption{Lazo flotante en el PLC real. Arriba, el error simulado que escribe la PC en cada paso. Abajo, la acción $u(k)$: la banda azul es la ecuación de diferencias del diseño y los puntos naranjas son los valores que calculó el S7-200. Datos: \codigo{lazo\_flotante\_PLC\_20261215\_132838.csv}.}\label{fig:pi_plc}
+\end{figure}
+\significa{Cada punto naranja cae en el centro de la banda azul: el PLC ejecuta exactamente el controlador diseñado. Se ven las tres propiedades del PI: con error constante la acción sube 80~Hz por muestra (la parte integral, $K_iT_s$); cuando el error vuelve a cero la acción no vuelve a cero, sino que conserva lo acumulado; y con el salto de 20~mm se queda en 5000~Hz sin seguir creciendo (saturación con antiwindup).}
 \ejemplo{$k = 10$: el error pasa de 1 a 0. $u = u(9) + 1600\cdot0 - 1520\cdot1 = 2320 - 1520 = 800$~Hz, y desde ahí no cambia porque $e(k) = e(k-1) = 0$. Es lo que haría un integrador: la acción acumulada se mantiene aunque el error ya sea nulo.}
 
 \paragraph{Periodo de muestreo medido (tarea 38, parcial).} Sin osciloscopio, \codigo{medir\_ts\_plc.py} pone la rutina en modo continuo con error cero y cuenta las interrupciones con el contador \codigo{VW1334} en ventanas de unos 5~s, medidas con el reloj de la PC, mientras la PC lee el PLC por PPI sin parar (\codigo{ts\_plc\_20261215.txt}):
@@ -522,6 +528,12 @@ pulsador rojo «Stop» (I1.0) & --- & \textbf{no} & el carro llegó a 160~mm: el
 \bottomrule
 \end{tabularx}
 \end{center}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{../../../../laboratorios/lab06_control_discreto_y_middleware/corte_tren_de_pulsos.png}
+\caption{Posición del carro X, leída cada 0,1~s, hasta cada corte. En las cuatro primeras pruebas el tiempo se cuenta desde el evento (línea punteada) y el punto verde marca dónde se detuvo; en la última, el pulsador rojo no tuvo efecto y el carro llegó al final del recorrido (punto rojo). Datos: \codigo{corte\_tren\_*.csv}.}\label{fig:corte_tren}
+\end{figure}
+\significa{Las cuatro rampas terminan justo en el evento: el carro no siguió avanzando después del corte. La quinta rampa es la que importa para la seguridad: el pulsador que el operador identifica como «Stop» deja que el carro complete su recorrido.}
 En todos los cortes el PLC marcó la posición como incierta y pidió homing: con un tramo cortado a medias ya no sabe cuántos pulsos llegaron. El homing posterior funcionó siempre (5--5,5~s).
 \significa{La lógica de eventos funciona: los cortes por programa actúan en el mismo ciclo, y los dos cortes por hardware (seta y pérdida del cable) también detienen el brazo. Pero la prueba encontró un problema de la botonera: el pulsador rojo rotulado «Stop» está cableado a I1.0, en paralelo con S2 (el jog de la base, como figura en el plano del laboratorio 2), y el programa lo usa solo en manual. El paro real del programa está en el pulsador rotulado «Reset».}
 Dos observaciones más:

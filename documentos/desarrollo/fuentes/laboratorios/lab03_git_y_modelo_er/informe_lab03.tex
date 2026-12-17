@@ -178,6 +178,14 @@ Base de datos: documento completo (E-R, modelo lógico, normalización, DFD, dic
 \end{lstlisting}
 Así el historial sirve como bitácora Kaizen: muestra qué se corrigió, cuándo y por qué, y permite volver a cualquier versión anterior de un plano o programa.
 
+\paragraph{Actividad del repositorio durante el semestre.} La figura~\ref{fig:git_semanas} resume el historial completo de \codigo{main} al cierre de la gestión: cuántos commits entraron cada semana y en qué semanas se fusionaron Pull Requests.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{../../../../laboratorios/lab03_git_y_modelo_er/git_commits_por_semana.png}
+\caption{Commits por semana en la rama \codigo{main} (cada barra es una semana, con fecha de su lunes) y Pull Requests fusionados esa semana (etiqueta sobre la barra). Datos: \codigo{git log} del repositorio.}\label{fig:git_semanas}
+\end{figure}
+\significa{El trabajo no se concentró al final: hubo commits casi todas las semanas, que es lo que el docente evalúa como «frecuencia» de los aportes. Desde que se adoptó el flujo con ramas los cambios grandes entran por Pull Request en vez de directo a \codigo{main}.}
+
 \paragraph{Qué hace útil un mensaje de commit.} El docente evalúa la «frecuencia, claridad y pertinencia técnica» de los commits. El mismo historial muestra la diferencia entre un mensaje útil y uno que no lo es:
 \begin{center}\small
 \begin{tabularx}{\linewidth}{>{\ttfamily\raggedright}p{6.6cm} >{\raggedright\arraybackslash}X}

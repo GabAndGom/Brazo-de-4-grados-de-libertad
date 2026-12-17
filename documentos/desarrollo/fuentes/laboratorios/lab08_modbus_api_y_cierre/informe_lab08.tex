@@ -231,6 +231,12 @@ Deriva de la marca de cinta & \textbf{ninguna visible}\\
 \bottomrule
 \end{tabular}
 \end{center}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{../../../../laboratorios/lab08_modbus_api_y_cierre/estres_modbus_planta.png}
+\caption{Prueba de estrés con la planta real. Izquierda: duración de cada uno de los 20 movimientos aleatorios, con su frecuencia en kHz sobre la barra. Derecha: lecturas Modbus TCP hechas en paralelo durante toda la prueba. Datos: \codigo{salida\_estres\_20261215\_134611.csv}.}\label{fig:estres}
+\end{figure}
+\significa{Todas las barras existen porque todas las órdenes se aceptaron y terminaron. Las duraciones dependen de la distancia y de la frecuencia: el movimiento 8, el más largo, es a 1000~Hz, la frecuencia más baja. A la derecha, la barra de errores es cero: la pasarela Modbus respondió cada lectura mientras el brazo se movía.}
 \paragraph{Cómo se midió la deriva.} Antes de la prueba se llevó el brazo a la pose base $0^\circ$, X = Y = 85~mm (17\,000 pulsos por carro) y se marcó con cinta la punta de la garra. Después de los 20 movimientos se volvió a la misma pose: la punta quedó sobre la marca.
 \ejemplo{Una marca de cinta se lee con una resolución de alrededor de 1~mm, que en un carro son $1 \times 200 = 200$ pulsos. «Sin deriva visible» quiere decir entonces que, en los 20 movimientos, cada carro perdió menos de unos 200 pulsos en total: una cota, no un cero exacto.}
 \significa{El brazo aguantó operación continua con órdenes impredecibles en todo su rango de prueba sin rechazar órdenes, sin errores del PLC y sin pérdida de pasos medible, mientras la pasarela Modbus respondía cada lectura. La mediana de 1,1~ms, mayor que los 0,03~ms con el PLC simulado, se explica, probablemente, porque la PC atendía a la vez la lectura PPI, la base de datos y el dashboard; sigue muy por debajo del periodo de lectura de 0,2~s.}
