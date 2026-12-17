@@ -120,9 +120,9 @@ function fijarQ(q) {
   sim.q = { theta: limitar('theta', q.theta), sX: limitar('sX', q.sX), sY: limitar('sY', q.sY) };
 }
 
-function moverArticular(q, factor) {
+function moverArticular(q, factor, opciones) {
   const destino = { theta: limitar('theta', q.theta), sX: limitar('sX', q.sX), sY: limitar('sY', q.sY) };
-  if (planta.activa) return ordenPlanta('mover', destino).then(r => r.error ? { detenido: true, error: r.error } : esperarFin());
+  if (planta.activa) return ordenPlanta('mover', destino).then(r => r.error ? { detenido: true, error: r.error } : esperarFin(120, opciones));
   return ejecutar(segmentosArticulares(Object.assign({}, sim.q), destino, factor));
 }
 
@@ -670,10 +670,32 @@ function prepararControles() {
 let secuencia = [];
 let detenerSecuencia = false;
 
+// Secuencia predeterminada (pick & place grabado en la app, 17/12/2026): se carga cuando no hay una
+// secuencia guardada y con el botón «Predeterminada». θ en °, carros en mm, garra: true = cerrada.
+const SECUENCIA_PREDETERMINADA = [
+  { theta: 0, sX: 0, sY: 0, garra: false },
+  { theta: 25, sX: 100, sY: 0, garra: false },
+  { theta: 25, sX: 100, sY: 0, garra: true },
+  { theta: 25, sX: 100, sY: 170, garra: true },
+  { theta: -175, sX: 100, sY: 170, garra: true },
+  { theta: -175, sX: 0, sY: 170, garra: true },
+  { theta: -175, sX: 0, sY: 0, garra: true },
+  { theta: -175, sX: 0, sY: 0, garra: false },
+  { theta: -175, sX: 0, sY: 109, garra: false },
+  { theta: -175, sX: 0, sY: 109, garra: true },
+  { theta: -175, sX: 0, sY: 109, garra: false },
+  { theta: -175, sX: 0, sY: 109, garra: true },
+  { theta: -175, sX: 0, sY: 109, garra: false }
+];
+const copiaPredeterminada = () => SECUENCIA_PREDETERMINADA.map(p => Object.assign({}, p));
+
 function guardarSecuencia() {
   try { localStorage.setItem(CLAVE_SEQ, JSON.stringify(secuencia)); } catch (e) { /* sin almacenamiento */ }
 }
 function cargarSecuencia() {
+  let guardada = null;
+  try { guardada = localStorage.getItem(CLAVE_SEQ); } catch (e) { /* sin almacenamiento */ }
+  if (guardada == null) { secuencia = copiaPredeterminada(); return; }
   try { secuencia = JSON.parse(localStorage.getItem(CLAVE_SEQ) || '[]').filter(p => isFinite(p.theta) && isFinite(p.sX) && isFinite(p.sY)); }
   catch (e) { secuencia = []; }
 }
@@ -721,21 +743,36 @@ function csvPulsos() {
   return filas.map(f => f.join(',')).join('\r\n') + '\r\n';
 }
 
+// ¿El brazo ya está en ese punto? (con el brazo conectado, según la posición que informa el PLC)
+function enPosicion(p) {
+  const e = planta.activa ? planta.e : null;
+  const q = e && e.theta_deg != null ? { theta: e.theta_deg, sX: e.sX_mm, sY: e.sY_mm } : sim.q;
+  return Math.abs(q.theta - limitar('theta', p.theta)) < 0.05 && Math.abs(q.sX - limitar('sX', p.sX)) < 0.01 &&
+    Math.abs(q.sY - limitar('sY', p.sY)) < 0.01;
+}
+
 async function reproducir() {
   if (!secuencia.length) return;
   detenerSecuencia = false;
   const msg = $('#m3d-msg-seq');
+  let error = '';
   for (let i = 0; i < secuencia.length; i++) {
     if (detenerSecuencia) break;
     renderSecuencia(i);
     msg.textContent = `Punto ${i + 1} de ${secuencia.length}`;
-    const r = await PLC.enviarPosicion({ theta: secuencia[i].theta, sX: secuencia[i].sX, sY: secuencia[i].sY });
+    // Con el brazo (PLC real o simulado por la app) la orden 'mover' vuelve en cuanto el PLC la recibe:
+    // hay que esperar a que el movimiento termine antes de mandar el punto siguiente. moverArticular lo hace
+    // (esperarFin); en la simulación de la página espera a que termine la animación.
+    // Si el punto solo cambia la garra (misma posición), no se manda 'mover': el PLC no se movería y
+    // esperarFin gastaría el plazo de arranque.
+    const r = enPosicion(secuencia[i]) ? {} : await moverArticular(secuencia[i], undefined, { continuar: true });
+    if (r && r.error) { error = `Punto ${i + 1}: ${r.error}`; break; }
     if (r && r.detenido) break;
     await garra(secuencia[i].garra);
-    await new Promise(ok => setTimeout(ok, 350));
+    await dormir(350);
   }
   renderSecuencia();
-  msg.textContent = detenerSecuencia ? 'Secuencia detenida.' : 'Secuencia terminada.';
+  msg.textContent = error ? 'Secuencia interrumpida. ' + error : detenerSecuencia ? 'Secuencia detenida.' : 'Secuencia terminada.';
 }
 
 function prepararSecuencias() {
@@ -750,6 +787,11 @@ function prepararSecuencias() {
   $('#m3d-borrar').addEventListener('click', () => {
     if (secuencia.length && !confirm('¿Borrar todos los puntos de la secuencia?')) return;
     secuencia = []; guardarSecuencia(); renderSecuencia();
+  });
+  $('#m3d-predeterminada').addEventListener('click', () => {
+    if (secuencia.length && !confirm('¿Reemplazar la secuencia actual por la predeterminada (13 puntos)?')) return;
+    secuencia = copiaPredeterminada(); guardarSecuencia(); renderSecuencia();
+    $('#m3d-msg-seq').textContent = 'Secuencia predeterminada cargada.';
   });
   $('#m3d-lista').addEventListener('click', e => {
     const b = e.target.closest('button');
@@ -861,17 +903,23 @@ async function sondear() {
   planta.sondeo = setTimeout(sondear, 120);
 }
 
-// Espera a que el PLC empiece y termine el movimiento pedido
-async function esperarFin(maxS = 120) {
-  detenerSecuencia = false;
+// Espera a que el PLC empiece y termine el movimiento pedido. La orden tarda en verse en el estado: el PLC
+// arranca 0,35 a 0,6 s después de recibirla (ensayo de escalón del 05/12) y la app lo lee unas 6 veces por
+// segundo, así que se dan hasta 2,5 s para ver el arranque. El fin se acepta con dos lecturas seguidas sin
+// movimiento, para no cortar entre el tramo común de X e Y y el tramo restante del PTO compartido.
+// opciones.continuar: dentro de una secuencia no se borra un paro pedido antes (detenerSecuencia).
+const ARRANQUE_MAX_MS = 2500;
+async function esperarFin(maxS = 120, opciones = {}) {
+  if (!opciones.continuar) detenerSecuencia = false;
   const t0 = performance.now();
-  let visto = false;
+  let visto = false, quietas = 0;
   while (performance.now() - t0 < maxS * 1000) {
     await dormir(150);
     if (!planta.activa || detenerSecuencia) return { detenido: true };
     const e = planta.e || {};
-    if (e.en_movimiento) visto = true;
-    else if (visto || performance.now() - t0 > 900) return { detenido: false };
+    if (e.en_movimiento) { visto = true; quietas = 0; }
+    else if (visto) { if (++quietas >= 2) return { detenido: false }; }
+    else if (performance.now() - t0 > ARRANQUE_MAX_MS) return { detenido: false, sin_movimiento: true };
   }
   return { detenido: true };
 }
