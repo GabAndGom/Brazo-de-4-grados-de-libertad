@@ -3,19 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Brazo 4 GDL · Laboratorio de Control UMSA</title>
+  <title>Brazo robótico XK-JS1-1 | Laboratorio de Control, UMSA</title>
   <meta name="description" content="Documentación del brazo robótico didáctico XK-JS1-1 de 4 grados de libertad: planos, programas de PLC, informes y datasheets.">
-  <link rel="icon" href="web/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="web/img/umsa_escudo_96.png" type="image/png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="web/img/icono-192.png">
-  <meta name="theme-color" content="#1b1916">
+  <meta name="theme-color" content="#2b3036">
   <script>
     try { var t = localStorage.getItem('tema'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="web/css/estilos.css">
+  <link rel="stylesheet" href="web/css/sitio.css">
   <!-- three.js solo se descarga cuando se abre la sección Modelo 3D (web/js/modelo3d.js) -->
   <script type="importmap">
     {
@@ -29,34 +30,43 @@
 <body>
 
   <header class="barra">
-    <div class="contenedor barra-interior">
-      <a href="#inicio" class="marca">
-        <svg class="marca-icono" viewBox="0 0 32 32" aria-hidden="true"><use href="#icono-brazo"/></svg>
-        <span>
-          <strong>Brazo 4 GDL</strong>
-          <small>Laboratorio de Control · UMSA</small>
-        </span>
-      </a>
-      <nav class="menu" id="menu">
-        <a href="#inicio">Inicio</a>
-        <a href="#planta">Planta</a>
-        <a href="#laboratorios">Documentos</a>
-        <a href="#programas">Programas</a>
-        <a href="#galeria">Galería</a>
-        <a href="#explorador">Repositorio</a>
-        <a href="#equipo">Equipo</a>
-        <a href="#versiones">Versiones</a>
-      </nav>
-      <div class="barra-acciones">
-        <button class="boton-icono" id="cambiar-tema" title="Cambiar tema" aria-label="Cambiar tema">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-        </button>
-        <a class="boton-icono" id="enlace-github" href="https://github.com/GabAndGom/Brazo-de-4-grados-de-libertad" target="_blank" rel="noopener" title="Repositorio en GitHub" aria-label="Repositorio en GitHub">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.1 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>
+    <div class="barra-inst">
+      <div class="contenedor barra-inst-interior">
+        <a href="#inicio" class="marca" aria-label="Ir al inicio">
+          <span class="marca-texto">
+            <strong>Repositorio del brazo robótico de 4 grados de libertad</strong>
+            <small>Laboratorio de Control. Asignaturas: ETN-902, ETN-1000 y ETN-1034</small>
+          </span>
         </a>
-        <button class="boton-icono menu-movil" id="abrir-menu" aria-label="Abrir menú" aria-controls="menu" aria-expanded="false">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </button>
+        <div class="barra-umsa">
+          <span><strong>Universidad Mayor de San Andrés</strong><small>Facultad de Ingeniería, Ingeniería Electrónica</small></span>
+          <img class="marca-escudo" src="web/img/umsa_escudo_96.png" width="48" height="96" alt="Escudo de la Universidad Mayor de San Andrés">
+          <img class="marca-etn" src="web/img/etn_logo.jpg" width="40" height="60" alt="Logo de Ingeniería Electrónica UMSA">
+        </div>
+        <div class="barra-acciones">
+          <button class="boton-icono" id="cambiar-tema" title="Cambiar tema" aria-label="Cambiar tema">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+          <a class="boton-icono" id="enlace-github" href="https://github.com/GabAndGom/Brazo-de-4-grados-de-libertad" target="_blank" rel="noopener" title="Repositorio en GitHub" aria-label="Repositorio en GitHub">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.1 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>
+          </a>
+          <button class="boton-icono menu-movil" id="abrir-menu" aria-label="Abrir menú" aria-controls="menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="barra-menu">
+      <div class="contenedor">
+        <nav class="menu" id="menu" aria-label="Secciones">
+          <a href="#inicio" class="menu-inicio"><svg class="icono-casa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg><span>Inicio</span></a>
+          <a href="#habilidades">Habilidades</a>
+          <a href="#laboratorios">Laboratorios</a>
+          <a href="#planta">Planta</a>
+          <a href="#programas">Programas</a>
+          <a href="#galeria">Galería</a>
+          <a href="#explorador">Repositorio</a>
+        </nav>
       </div>
     </div>
   </header>
@@ -67,46 +77,100 @@
     <section id="inicio" class="seccion">
       <div class="portada">
         <div class="portada-texto">
-          <span class="etiqueta">Ingeniería Electrónica · UMSA</span>
-          <h1>Brazo robótico didáctico de 4 grados de libertad</h1>
-          <p>
-            Documentación del brazo <strong>XK-JS1-1</strong> del Laboratorio de Control: planos, programas de PLC,
-            informes, guías y datasheets de cada semestre.
-          </p>
-          <p class="portada-detalle">
-            El brazo mueve sus ejes X, Y y Z con motores paso a paso controlados por un PLC Siemens S7-200 (CPU 224) mediante
-            trenes de pulsos a través de drivers 2M542 y 2M530, y una garra accionada por solenoide de 24 V. Opera en lazo abierto con finales de carrera y un sensor inductivo como referencias.
-          </p>
+          <p class="portada-sello"><img src="web/img/umsa_escudo_96.png" width="22" height="44" alt=""> Proyecto del Laboratorio de Control</p>
+          <h1>Brazo robótico <span class="sin-corte">XK-JS1-1</span></h1>
+          <p class="portada-lema">Un brazo didáctico de cuatro grados de libertad que recibimos sin documentación confiable. En la gestión II/2026 lo auditamos, lo documentamos con normas, lo modelamos y lo conectamos a un gemelo digital y a una base de datos.</p>
           <div class="portada-acciones">
-            <a href="#laboratorios" class="boton boton-primario">Avance de los laboratorios</a>
-            <a href="#documentos" class="boton">Ver documentos</a>
-            <a href="#explorador" class="boton">Explorar carpetas</a>
+            <a href="#habilidades" class="boton boton-primario">Ver las habilidades del equipo</a>
+            <a href="#laboratorios" class="boton boton-claro">Avance de los laboratorios</a>
+            <button type="button" class="boton boton-claro" data-ver="galeria/brazo_vista_general.jpg">Ver la foto del brazo</button>
           </div>
         </div>
-        <figure class="portada-figura">
-          <button class="portada-foto" data-ver="galeria/brazo_vista_general.jpg" aria-label="Ver foto del brazo en grande">
-            <img src="web/img/brazo.jpg" alt="Brazo robótico XK-JS1-1 en el Laboratorio de Control" width="1200" height="754">
-          </button>
-          <figcaption>Brazo XK-JS1-1 en el Laboratorio de Control · II-2026</figcaption>
-        </figure>
       </div>
 
-      <div class="cifras" id="cifras"></div>
+      <div class="inicio-datos">
+        <aside class="placa" aria-label="Datos de la planta">
+          <p class="placa-cabecera">Placa de datos</p>
+          <dl>
+            <div><dt>Modelo</dt><dd>XK-JS1-1</dd></div>
+            <div><dt>Ejes</dt><dd>Base, carro X, carro Y y garra</dd></div>
+            <div><dt>Controlador</dt><dd>Siemens S7-200, CPU 224</dd></div>
+            <div><dt>Accionamiento</dt><dd>Motores paso a paso con drivers 2M542 y 2M530</dd></div>
+            <div><dt>Comunicación</dt><dd>PPI y Modbus TCP</dd></div>
+            <div><dt>Materias</dt><dd>ETN-902, ETN-1034 y ETN-1000</dd></div>
+          </dl>
+        </aside>
+        <div class="cifras" id="cifras"></div>
+      </div>
 
+      <h2 class="inicio-titulo">Nuestro trabajo</h2>
       <div class="accesos" id="accesos">
-        <a class="acceso" href="#modelo3d"><strong>Modelo 3D</strong><span>Mueva el brazo con su cinemática directa e inversa</span></a>
-        <a class="acceso" href="#laboratorios"><strong>Laboratorios</strong><span>Resultados y evidencias de cada guía, paso a paso</span></a>
-        <button class="acceso" data-ver="documentos/documentacion/planos_isa/pid/brazo_pid_v2.pdf"><strong>Planos v2.0</strong><span>P&amp;ID (ISA-5.1) y eléctrico (IEC 60617)</span></button>
-        <a class="acceso" href="#programas"><strong>Programas</strong><span>PLC, gemelo digital, Python y MATLAB</span></a>
+        <a class="acceso" href="#habilidades" style="background-image: url('web/img/equipo.jpg')"><strong>Habilidades</strong><span>Qué aprendió a hacer el equipo y la evidencia de cada habilidad</span></a>
+        <a class="acceso acceso-documento" href="#laboratorios" style="background-image: url('web/img/portadas_informes.png')"><strong>Laboratorios</strong><span>Resultados de las 8 guías, entregables e informes</span></a>
+        <a class="acceso" href="#planta" style="background-image: url('galeria/final_de_carrera_rieles_xy.jpg')"><strong>Planta</strong><span>Ficha del hardware y modelo 3D interactivo</span></a>
+        <a class="acceso" href="#programas" style="background-image: url('galeria/plc_s7-200_cpu224.jpg')"><strong>Programas</strong><span>Código del PLC, Python y MATLAB</span></a>
+        <a class="acceso" href="#galeria" style="background-image: url('galeria/garra_solenoide.jpg')"><strong>Galería</strong><span>Componentes del brazo, capturas y videos</span></a>
+        <a class="acceso" href="#explorador" style="background-image: url('documentos/documentacion/planos_isa/pid/brazo_pid_v2_vista.png')"><strong>Repositorio</strong><span>Carpetas, versiones y semestres anteriores</span></a>
       </div>
 
       <div class="avance-inicio" id="avance-inicio"></div>
     </section>
 
+    <!-- HABILIDADES (web/js/habilidades-datos.js) -->
+    <section id="habilidades" class="seccion">
+      <div class="encabezado">
+        <h2>Habilidades del equipo</h2>
+        <p>Lo que aprendimos a hacer en II/2026 y el entregable que lo demuestra. Cada evidencia abre el archivo del repositorio.</p>
+      </div>
+      <div class="hab-pestanas" id="hab-pestanas" role="tablist" aria-label="Habilidades del equipo y de cada integrante"></div>
+      <div class="hab-panel" id="hab-panel" role="tabpanel" tabindex="0"></div>
+    </section>
+
+    <!-- LABORATORIOS: avance progresivo (config/laboratorios.json) -->
+    <section id="laboratorios" class="seccion">
+      <div class="encabezado">
+        <h2>Avance por laboratorio</h2>
+        <p>Resultados principales de cada guía de II-2026, con sus figuras, el estado de cada entregable y dónde está la evidencia</p>
+      </div>
+      <nav class="subnav" aria-label="Partes de la sección Documentos">
+        <a href="#laboratorios">Avance por laboratorio</a>
+        <a href="#subsistemas-seccion">Subsistemas</a>
+        <a href="#documentos">Todos los documentos</a>
+      </nav>
+      <div class="lab-progreso" id="lab-progreso"></div>
+      <ol class="lab-linea" id="lab-linea" role="tablist" aria-label="Laboratorios"></ol>
+      <div class="lab-detalle" id="lab-detalle" role="tabpanel" aria-live="polite"></div>
+    </section>
+
+    <!-- SUBSISTEMAS (filtro de los documentos) -->
+    <section class="seccion" id="subsistemas-seccion" data-menu="#laboratorios">
+      <div class="encabezado">
+        <h2>Subsistemas</h2>
+        <p>Elija uno para ver sus documentos</p>
+      </div>
+      <div class="rejilla-subsistemas" id="subsistemas"></div>
+    </section>
+
+    <!-- DOCUMENTOS -->
+    <section id="documentos" class="seccion" data-menu="#laboratorios">
+      <div class="encabezado">
+        <h2 id="titulo-documentos">Documentos</h2>
+        <p>Entregables del semestre en curso: informes, guías y planos. Con «General» se suman datasheets, manuales y normativas de la planta; los semestres anteriores están en <a href="#explorador">Repositorio</a>.</p>
+      </div>
+      <div class="filtros">
+        <input type="search" id="buscar-docs" placeholder="Buscar (ej. driver, P&ID, informe)" aria-label="Buscar documentos">
+        <select id="filtro-semestre" aria-label="Semestre"></select>
+        <select id="filtro-categoria" aria-label="Categoría"></select>
+        <select id="filtro-subsistema" aria-label="Subsistema"></select>
+      </div>
+      <div class="filtros-activos" id="filtros-activos"></div>
+      <div id="lista-documentos"></div>
+    </section>
+
     <!-- PLANTA -->
     <section id="planta" class="seccion">
       <div class="encabezado">
-        <h2>La planta · descripción general</h2>
+        <h2>La planta</h2>
         <p>Ficha técnica del hardware, con fotos tomadas en la auditoría de II-2026</p>
       </div>
       <nav class="subnav" aria-label="Partes de la sección Planta">
@@ -119,7 +183,7 @@
     <!-- MODELO 3D -->
     <section id="modelo3d" class="seccion" data-menu="#planta">
       <div class="encabezado">
-        <h2>La planta · modelo 3D</h2>
+        <h2>Modelo 3D de la planta</h2>
         <p>Gemelo digital articulado: cinemática directa e inversa, pulsos del PLC y secuencias</p>
       </div>
       <nav class="subnav" aria-label="Partes de la sección Planta">
@@ -269,47 +333,6 @@
       <div class="m3d-telemetria" id="m3d-telemetria" aria-label="Telemetría"></div>
     </section>
 
-    <!-- LABORATORIOS: avance progresivo (config/laboratorios.json) -->
-    <section id="laboratorios" class="seccion">
-      <div class="encabezado">
-        <h2>Documentos · avance por laboratorio</h2>
-        <p>Resultados principales de cada guía de II-2026, con sus figuras, el estado de cada entregable y dónde está la evidencia</p>
-      </div>
-      <nav class="subnav" aria-label="Partes de la sección Documentos">
-        <a href="#laboratorios">Avance por laboratorio</a>
-        <a href="#subsistemas-seccion">Subsistemas</a>
-        <a href="#documentos">Todos los documentos</a>
-      </nav>
-      <div class="lab-progreso" id="lab-progreso"></div>
-      <ol class="lab-linea" id="lab-linea" role="tablist" aria-label="Laboratorios"></ol>
-      <div class="lab-detalle" id="lab-detalle" role="tabpanel" aria-live="polite"></div>
-    </section>
-
-    <!-- SUBSISTEMAS (filtro de los documentos) -->
-    <section class="seccion" id="subsistemas-seccion" data-menu="#laboratorios">
-      <div class="encabezado">
-        <h2>Subsistemas</h2>
-        <p>Elija uno para ver sus documentos</p>
-      </div>
-      <div class="rejilla-subsistemas" id="subsistemas"></div>
-    </section>
-
-    <!-- DOCUMENTOS -->
-    <section id="documentos" class="seccion" data-menu="#laboratorios">
-      <div class="encabezado">
-        <h2 id="titulo-documentos">Documentos</h2>
-        <p>Entregables del semestre en curso: informes, guías y planos. Con «General» se suman datasheets, manuales y normativas de la planta; los semestres anteriores están en <a href="#explorador">Repositorio</a>.</p>
-      </div>
-      <div class="filtros">
-        <input type="search" id="buscar-docs" placeholder="Buscar (ej. driver, P&ID, informe)" aria-label="Buscar documentos">
-        <select id="filtro-semestre" aria-label="Semestre"></select>
-        <select id="filtro-categoria" aria-label="Categoría"></select>
-        <select id="filtro-subsistema" aria-label="Subsistema"></select>
-      </div>
-      <div class="filtros-activos" id="filtros-activos"></div>
-      <div id="lista-documentos"></div>
-    </section>
-
     <!-- PROGRAMAS -->
     <section id="programas" class="seccion">
       <div class="encabezado">
@@ -336,7 +359,7 @@
     <!-- EXPLORADOR -->
     <section id="explorador" class="seccion">
       <div class="encabezado">
-        <h2>Repositorio · semestres pasados</h2>
+        <h2>Repositorio y semestres pasados</h2>
         <p>Lo que hicieron los equipos anteriores y las carpetas del proyecto tal como están en GitHub</p>
       </div>
       <div class="lista-semestres" id="semestres"></div>
@@ -350,16 +373,16 @@
     </section>
 
     <!-- EQUIPO -->
-    <section id="equipo" class="seccion">
+    <section id="equipo" class="seccion" data-menu="#explorador">
       <div class="encabezado">
-        <h2>Equipo</h2>
-        <p>Integrantes de cada semestre</p>
+        <h2>Equipos de cada semestre</h2>
+        <p>Integrantes y docente de cada gestión</p>
       </div>
       <div class="rejilla-equipo" id="lista-equipo"></div>
     </section>
 
     <!-- VERSIONES -->
-    <section id="versiones" class="seccion">
+    <section id="versiones" class="seccion" data-menu="#explorador">
       <div class="encabezado">
         <h2>Versiones y revisión de merges</h2>
         <p>Cada cambio entra por una rama y un pull request que se revisa antes de fusionarlo en main</p>
@@ -372,6 +395,8 @@
     </section>
 
   </main>
+
+  <a href="#inicio" class="volver-inicio" id="volver-inicio" aria-label="Volver al inicio" title="Volver al inicio"><svg class="icono-casa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></a>
 
   <!-- VISOR -->
   <div class="visor" id="visor" hidden>
@@ -421,6 +446,9 @@
 
   <script src="web/data/catalogo.js"></script>
   <script src="web/js/app.js"></script>
+  <script src="web/js/habilidades-datos.js"></script>
+  <script src="web/js/habilidades.js"></script>
+  <script src="web/js/vistas.js"></script>
   <script src="web/js/cinematica.js"></script>
   <script src="web/js/conexion-plc.js"></script>
   <script type="module" src="web/js/modelo3d.js"></script>
