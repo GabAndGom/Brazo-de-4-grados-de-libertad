@@ -22,32 +22,6 @@ Este informe documenta cómo se integró el brazo XK-JS1-1 a esa arquitectura, q
 \end{itemize}
 
 % =====================================================================================================
-\section{Cómo leer este informe: términos}
-\begin{glosario}
-Modbus & Protocolo de comunicación industrial abierto, muy usado entre PLC y sistemas de supervisión. Funciona por pregunta y respuesta.\\
-Maestro y esclavo & El maestro (cliente) pregunta; el esclavo (servidor) solo responde. Un esclavo nunca habla por iniciativa propia.\\
-Modbus RTU & Modbus por línea serie (RS-485), con los datos en binario y un CRC al final de cada trama.\\
-Modbus TCP & Modbus sobre Ethernet (TCP/IP), con una cabecera MBAP en lugar del CRC.\\
-RS-485 & Norma eléctrica de comunicación serie por par trenzado; permite varios equipos en el mismo bus.\\
-PDU & \emph{Protocol Data Unit}: la parte del mensaje que es igual en RTU y en TCP (código de función y datos).\\
-Registro de retención & Palabra de 16 bits que el esclavo publica; se numeran desde 40001. Se leen con la función 03.\\
-Código de función & Número que dice qué se pide: 03 leer registros de retención, 04 leer registros de entrada, 06 y 16 escribir.\\
-Excepción & Respuesta de error: 01 función no permitida, 02 dirección fuera del mapa, 03 valor de dato no válido.\\
-CRC & Código de redundancia cíclica: 16 bits calculados con todos los bytes de la trama, que permiten detectar errores de transmisión.\\
-MBAP & Cabecera de Modbus TCP: transacción, protocolo, largo y unidad.\\
-PPI & Protocolo propio de Siemens para el S7-200, por el mismo puerto RS-485.\\
-Pasarela & Programa que traduce de un protocolo a otro: aquí, de PPI a Modbus TCP.\\
-PV, MV, DV & Variable de proceso (lo que se mide), variable manipulada (lo que el controlador ajusta) y variable de perturbación.\\
-int16, int32 & Entero con signo de 16 bits ($-32\,768$ a $32\,767$) o de 32 bits.\\
-API REST & Interfaz para que otros programas pidan datos por HTTP con una URL por recurso y respuestas en JSON.\\
-Endpoint & Cada URL de la API, por ejemplo \codigo{/api/v1/kpi}.\\
-Latencia & Tiempo entre enviar una petición y recibir la respuesta.\\
-Mediana y percentil 95 & La mediana es el valor del medio de las latencias ordenadas; el percentil 95, el valor que solo supera el 5~\% más lento.\\
-cron & Programador de tareas de Linux: ejecuta un comando a una hora fija.\\
-pg\_dump / pg\_restore & Herramientas de PostgreSQL para sacar una copia de la base a un archivo y para restaurarla.\\
-Node-RED & Herramienta de programación visual por flujos, sugerida por la guía para el middleware.\\
-\end{glosario}
-
 % =====================================================================================================
 \section{Punto de partida y plan}
 Al empezar el laboratorio el brazo ya tenía: la app del gemelo comunicada con el PLC por PPI, con watchdog y control de acceso por roles; la telemetría en PostgreSQL probada con la planta real (laboratorio 6); y el dashboard sobre la API de la app (laboratorio 7). Faltaba que el brazo hablara el protocolo común del laboratorio (Modbus) y que la base fuera accesible para agentes externos de forma segura. El plan:
@@ -134,6 +108,29 @@ El brazo se comunica con la PC por \textbf{PPI} en el puerto 0 RS-485 a 9600~bit
 \draw[flecha] (mw) -- (api);
 \end{tikzpicture}
 \caption{Arquitectura de la guía 8 y cómo entra el brazo: por la pasarela Modbus TCP de su PC (implementada). El esclavo RTU directo (escrito, sin probar) reemplazaría la flecha PPI.}
+\end{figure}
+
+\paragraph{Cómo habla hoy la PC con el PLC.} Antes de la pasarela conviene ver el camino completo de una orden y de una lectura: la orden atraviesa la interfaz, la app, el protocolo PPI y el programa del PLC; la lectura vuelve por el mismo camino hasta el modelo 3D. La pasarela Modbus toma ese mismo estado leído por PPI y lo publica como registros.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{bucle_ida.png}
+\caption{Ida: de un punto pedido en la interfaz a los pulsos que genera el PLC.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{bucle_vuelta.png}
+\caption{Vuelta: de la cuenta de pulsos del PLC al modelo 3D.}
+\end{figure}
+\figuradiagrama{\diagramaOrden}{Secuencia de una orden «mover», archivo por archivo.}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{buzon_orden.png}
+\caption{La orden de 20 bytes que escribe \codigo{brazo.py} en VB1100--VB1119 (ejemplo: X +20~mm e Y $-$10~mm).}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{buzon_estado.png}
+\caption{El estado de 40 bytes que lee la app desde VB1120 y cómo lo convierte a unidades de ingeniería.}
 \end{figure}
 
 \subsection{Camino 1, implementado: la pasarela Modbus TCP}
@@ -384,7 +381,7 @@ Esta sección reúne las propuestas de los laboratorios 6 y 7 con las de manteni
 \item[Detección de pasos perdidos en el homing.] Al volver a la referencia, el PLC sabe cuántos pulsos debería tardar en pisar el final de carrera: los que tiene contados. Si guarda su cuenta en el instante en que el final cambia de estado (interrupción por flanco), la diferencia entre lo esperado y lo contado es el \textbf{error real de posición acumulado}. Sería la primera medición real de cuántos pasos pierde la planta. \emph{Requiere}: un cambio en \codigo{brazo\_gemelo}.
 \item[Perfiles de velocidad con rampa.] Arrancar y frenar en rampa con los perfiles de varios segmentos del generador de pulsos reduce el par de aceleración, la causa más común de pérdida de pasos; con el punto anterior se mide la frecuencia máxima segura. \emph{Requiere}: un cambio en \codigo{brazo\_gemelo}.
 \item[LQR de un eje en el PLC sobre la cuenta.] Ejecutar la ley de la guía 7 en el PLC, con frenado exponencial y sintonía de $\rho$ desde la HMI. \emph{Requiere}: la interrupción del laboratorio 6.
-\item[Recalibrar la geometría.] Subir la fidelidad del gemelo del 82,3~\% al 95~\% que pide la guía 5: volver a medir las cotas del carro Y y el paso real de los husillos (hoy supuesto). \emph{Requiere}: medición en la planta.
+\item[Recalibrar la geometría.] Subir la fidelidad del gemelo del 82,3~\% al 95~\% que pide la guía 5: volver a medir las cotas del carro Y en más poses para subir la fidelidad. \emph{Requiere}: medición en la planta.
 \item[Probar el esclavo Modbus RTU.] Integrar el brazo directo al bus RS-485 del laboratorio. \emph{Requiere}: la sesión en la planta.
 \end{description}
 

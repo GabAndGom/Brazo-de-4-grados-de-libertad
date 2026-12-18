@@ -596,7 +596,7 @@ CREATE INDEX muestra_variable_instante ON muestra (variable_id, instante);
 
 \paragraph{Por qué ese índice.} Casi todas las consultas del dashboard piden «la variable $V$ entre $t_1$ y $t_2$» o «el último valor de $V$». Un índice B-tree con \codigo{variable\_id} primero y \codigo{instante} después deja todas las muestras de una variable juntas y ordenadas por tiempo, así que PostgreSQL encuentra el intervalo sin recorrer la tabla. El orden de las columnas importa: al revés, el índice serviría para buscar por tiempo, pero mezclaría todas las variables.
 
-\paragraph{Validación.} Se ejecutó en PostgreSQL 16.2 el 12/11/2026, en la PC de desarrollo del equipo: la base se crea sin errores, las 7 pruebas de \codigo{prueba\_reglas.sql} dan «correcta», se cargaron 18\,000 muestras sintéticas (\codigo{datos\_sinteticos.sql}) y las 14 consultas del dashboard responden; el plan de ejecución confirma que el índice por marca de tiempo se usa. Todo queda en \codigo{database/scripts/registro\_ejecucion.txt}. Falta repetirlo en la PC del laboratorio.
+\paragraph{Validación.} Se ejecutó en PostgreSQL 16.2, en la PC de desarrollo del equipo: la base se crea sin errores, las 7 pruebas de \codigo{prueba\_reglas.sql} dan «correcta», se cargaron 18\,000 muestras sintéticas (\codigo{datos\_sinteticos.sql}) y las 14 consultas del dashboard responden; el plan de ejecución confirma que el índice por marca de tiempo se usa. Todo queda en \codigo{database/scripts/registro\_ejecucion.txt}. Falta repetirlo en la PC del laboratorio.
 
 % =====================================================================
 \section{Reglas de integridad}\label{sec:reglas}

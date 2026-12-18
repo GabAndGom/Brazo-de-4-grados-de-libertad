@@ -1,0 +1,18 @@
+# Medición independiente de la garra para el índice de fidelidad del gemelo (guía 5, tarea 24 y 27).
+# Procedimiento: homing; mandar cada pose desde la app (theta, sX, sY); con el brazo detenido medir con
+# flexómetro o calibre el centro de las mordazas (TCP):
+#   r_medido_mm = distancia horizontal desde el eje de giro de la base hasta el TCP
+#   z_medido_mm = altura del TCP sobre la mesa donde apoya la base
+# Dejar vacías las filas no medidas. Luego: python3 indice_fidelidad.py --calibre medicion_calibre.csv
+theta_deg,sX_mm,sY_mm,r_medido_mm,z_medido_mm,observacion
+0,0,0,465,82,"05/12/2026, re-medida (antes r=470 z=84)"
+0,85,0,548,84,"05/12/2026, re-medida (antes r=550 z=85)"
+0,170,0,633,85,"05/12/2026, re-medida (antes r=635 z=85)"
+0,0,85,510,305,"05/12/2026, medido por el equipo"
+0,85,85,600,303,"05/12/2026, medido por el equipo"
+0,170,85,680,303,"05/12/2026, medido por el equipo"
+0,0,170,428,452,"05/12/2026, re-medida (antes r=425 z=450)"
+0,85,170,510,482,"05/12/2026, re-medida (antes r=463 z=460: r mal medida)"
+0,170,170,595,480,"05/12/2026, re-medida (antes r=591 z=457)"
+45,85,85,605,305,"05/12/2026, medido por el equipo; giro de la base estimado a ojo en 45°"
+-45,85,85,600,294,"05/12/2026, re-medida (antes r=615 z=293); giro de la base a ojo -45°"

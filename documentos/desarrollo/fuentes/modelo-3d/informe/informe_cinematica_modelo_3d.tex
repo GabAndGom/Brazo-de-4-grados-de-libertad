@@ -27,7 +27,7 @@
 
 %*** FIGURAS***
 \usepackage{graphicx}
-\graphicspath{{figuras/}}
+\graphicspath{{figuras/}{../../figuras_explicativas/png/}}
 \usepackage{float}
 \usepackage{subcaption}
 \usepackage{tikz}
@@ -83,9 +83,8 @@
 \titleformat{\section}{\color{cafe}\normalfont\Large\bfseries}{\thesection}{1em}{}
 \titleformat{\subsection}{\color{cafe}\normalfont\large\bfseries}{\thesubsection}{1em}{}
 
-% Marca de supuestos
-\newcommand{\supuesto}{\textcolor{naranja}{\textsc{supuesto}}}
 \newcommand{\codigo}[1]{\texttt{\small #1}}
+\newcommand{\leyenda}[1]{\par\vspace{-3pt}\noindent{\small\color{gray}\textbf{Donde:} #1}\par\smallskip}
 
 \begin{document}
 \color{grayblack}
@@ -195,12 +194,11 @@ Obtener el modelo cinemático del brazo XK-JS1-1 a partir de sus medidas reales 
 \item Integrar el modelo 3D y la cinemática en la página, con una interfaz preparada para el PLC real.
 \end{itemize}
 
-\subsection{Alcance y supuestos}
-El trabajo se hizo en gabinete y no se movieron los actuadores. Las cotas que no se pudieron medir
-(posición de algunos pivotes, paso del husillo, micropasos de los drivers y reducción de la base) se
-marcan como \supuesto{} en este informe, en el código y en la página. Todas están en un solo archivo
-(\codigo{web/js/cinematica.js}): cuando se midan en la planta, basta corregirlas ahí y volver a generar las
-figuras y el modelo.
+\subsection{Alcance}
+Las cotas del mecanismo salen del modelo de Inventor del equipo y se corroboraron en la planta, igual que
+el paso del husillo (5~mm), los micropasos de los drivers (1000 pulsos por vuelta) y la reducción de la base
+(190,3 pulsos/° medidos con transportador). Todas están en un solo archivo, \codigo{web/js/cinematica.js}:
+si alguna cambia, basta corregirla ahí y volver a generar las figuras y el modelo.
 
 %==================================================================== 3
 \section{Marco teórico}
@@ -223,6 +221,7 @@ pares de dos, la movilidad es
 \begin{equation}
 M = 3(n-1) - 2j_1 - j_2 .
 \end{equation}
+\leyenda{$M$: grados de libertad del mecanismo plano; $n$: eslabones, contando el bastidor; $j_1$: pares de un grado de libertad (revolutas y prismáticos); $j_2$: pares de dos grados.}
 
 \subsection{Jacobiano y singularidades}
 El jacobiano $J = \partial \mathbf{x}/\partial \mathbf{q}$ relaciona velocidades articulares con velocidades
@@ -246,7 +245,7 @@ numerada. La otra son fotos del brazo con etiquetas que llevan esos mismos núme
 identificó cada pieza y su función. El detalle está en
 \codigo{documentos/desarrollo/fuentes/modelo-3d/levantamiento/levantamiento\_medidas.md}. Cada dato se clasificó como
 \emph{leído} (cota del boceto), \emph{estimado} (medido sobre la foto con una cota leída como escala),
-\emph{fabricante} (manual o ficha comercial) o \supuesto. Las cotas estimadas del mecanismo se
+\emph{fabricante} (manual o ficha comercial) o \emph{medida} (en la planta). Las cotas estimadas del mecanismo se
 ajustaron con la foto de perfil del manual (figura 1.3.3 A): con ellas el modelo reproduce la pose de esa
 foto con menos de 5 mm de diferencia en los pivotes $B$ y $C$. No se encontraron fotos ni planos públicos
 del equipo; la única referencia externa es la ficha comercial del fabricante \cite{ficha}.
@@ -311,7 +310,7 @@ eje Y como ``arriba--abajo'' \cite{manual}, y con el GLB de trabajo, cuyos nodos
 6 & Escuadra (pivote $C$) & 110 alto, base 49, punta 24, esp. 11 & leída & fija al bloque 1\\
 12 & Biela & 240 × 24 × 11.1; ranura 160 & leída & revoluta $C$, $B$\\
 8 & Escuadra del balancín & igual que 6 & leída & fija al brazo 9\\
-9 & Brazo principal & ancho 46, esp. 10; largo A--E \supuesto{} 300 & leída / est. & revoluta $A$\\
+9 & Brazo principal & ancho 46, esp. 10; largo A--E 300 & Inventor & revoluta $A$\\
 13 & Varilla & Ø11 × 300 & leída & revolutas $A'$, $E'$\\
 14 & Postes ×2 & 46 × 10 & leída & fijos\\
 4 & Cuerpo de la pinza & 80 × 55 × 55 & leída & revoluta $E$\\
@@ -341,7 +340,7 @@ $c_{u0}$, $c_h$ & pivote $C$ respecto de $A$ (bloque 1 en su tope trasero) & $-2
 $d_g$, $h_g$ & TCP respecto del pivote $E$ (pinza horizontal) & 120.8 mm; 0 mm & Inventor\\
 $s_X$ & recorrido útil del carro X & 0--170 mm & dato del equipo (igual que el carro Y)\\
 $s_Y$ & recorrido útil del carro Y & 0--170 mm & dato del equipo; carrera libre 202 mm\\
-$\theta$ & rango de la base & $\pm$175° & \supuesto{} (manual: 360°)\\
+$\theta$ & rango de la base & $\pm$175° & medido: límite de los cables (manual: 360°)\\
 \bottomrule
 \end{tabular}
 \caption{Parámetros del modelo cinemático.}
@@ -394,6 +393,7 @@ ley de cosenos, el ángulo $\alpha$ en $A$ es
 \begin{equation}
 d = \sqrt{(g+c_{u0})^2 + c_h^2},\qquad \cos\alpha = \frac{a^2 + d^2 - L_{12}^2}{2ad},
 \end{equation}
+\leyenda{$d$: distancia A--C [mm]; $\alpha$: ángulo en A del triángulo A--B--C; $a = 134{,}1$~mm: balancín A--B; $L_{12} = 230$~mm: biela B--C; $(c_{u0}, c_h)$: posición de C respecto de A con el bloque en su tope trasero.}
 y el ángulo de $A$--$B$ resulta
 \begin{equation}
 \psi = \operatorname{atan2}(c_h,\, g + c_{u0}) - \alpha .
@@ -407,6 +407,7 @@ recorrido $d$ varía entre 133 y 269 mm, así que el lazo siempre cierra.
 \begin{equation}
 \varphi = \psi - \beta .
 \end{equation}
+\leyenda{$\varphi$: ángulo del brazo A--E sobre la horizontal; $\beta = 50{,}2°$: ángulo fijo entre A--B y el brazo.}
 
 \paragraph{Paso 4: inclinación de la pinza.} $A'$ está fijo a $L_{14}$ sobre $A$; $E'$ está en la pinza, en
 $\mathbf{v} = (u_{E2}, L_{14E}) = (0.5,\ 63.5)$ mm desde $E$ con la pinza horizontal; la varilla exige
@@ -416,6 +417,7 @@ $|\mathbf{E} + R(\gamma)\mathbf{v} - \mathbf{A}'| = L_{13}$. Con $\mathbf{w} = \
        - \arccos\frac{|\mathbf{v}|^2 + |\mathbf{w}|^2 - L_{13}^2}{2|\mathbf{v}||\mathbf{w}|},
 \label{eq:gamma}
 \end{equation}
+\leyenda{$\gamma$: inclinación de la pinza; $\mathbf{v}$: E$'$ desde E con la pinza horizontal; $\mathbf{w} = A' - E$; $L_{13} = 295$~mm: varilla 13.}
 con la rama en que $E'$ queda por encima de $E$. Si los postes y la varilla fueran iguales ($L_{14} = L_{14E}$,
 $L_{13} = L_9$) sería un paralelogramo y $\gamma = 0$; con las cotas reales $\gamma$ va de 0.2° a 13.3°.
 
@@ -425,6 +427,7 @@ r &= u_{50} + s_X + u_A + L_9\cos\varphi + d_g\cos\gamma + h_g\sin\gamma, \label
 z &= h_A + L_9\sin\varphi + d_g\sin\gamma - h_g\cos\gamma, \label{eq:z}\\
 X &= r\cos\theta,\quad Y = r\sin\theta,\quad Z = z .
 \end{align}
+\leyenda{$r$, $z$: alcance y altura de la garra (TCP) [mm]; $u_{50}$: cara de la placa delantera con $s_X = 0$; $u_A$, $h_A$: posición del pivote A; $L_9 = 300$~mm: brazo A--E; $d_g = 120{,}8$~mm y $h_g = 0$: del pivote E al TCP; $\theta$: giro de la base; $(X, Y, Z)$: garra en coordenadas cartesianas.}
 El carro X aparece \emph{solo} en $r$: es una traslación radial pura. El carro Y entra a través de
 $\varphi(s_Y)$ y mueve la garra sobre un arco de radio $L_9$, cambiando a la vez $r$ y $z$.
 
@@ -442,6 +445,22 @@ Con los parámetros de la tabla~\ref{tab:parametros}, $\varphi$ va de $-44.5°$ 
 $47.0°$ ($s_Y = 170$ mm, brazo arriba), con $d\varphi/ds_Y \approx 0.54$ °/mm en promedio.
 
 %==================================================================== 7
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{cinematica_lateral_anotada.png}
+\caption{Las cotas y ángulos de la directa sobre el modelo 3D.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{cinematica_triangulo_abc.png}
+\caption{El triángulo $A$--$B$--$C$ que se cierra con la ley de cosenos.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{mecanismo_arco.png}
+\caption{La directa en movimiento: el carro Y lleva la garra en arco.}
+\end{figure}
+
 \section{Cinemática inversa}
 
 Dado un objetivo $(X, Y, Z)$ se procede así:
@@ -450,6 +469,7 @@ Dado un objetivo $(X, Y, Z)$ se procede así:
 \begin{equation}
 r = \sqrt{X^2+Y^2},\qquad \theta = \operatorname{atan2}(Y,X) + k\cdot 360°,\quad k\in\{-1,0,1\}.
 \end{equation}
+\leyenda{$k$: vueltas enteras que se prueban para quedar dentro de $[\theta_{min}, \theta_{max}] = [-175°, 175°]$.}
 Se conservan los valores de $\theta$ que caen en $[\theta_{min}, \theta_{max}]$ y se elige el más cercano
 a la posición actual, para que la base no dé una vuelta innecesaria. Si $r \approx 0$ el objetivo está
 sobre el eje de giro y se rechaza.
@@ -463,12 +483,14 @@ $\varphi_2 \in [90°, 270°]$ (hacia atrás). Si no hay raíz, la altura es inal
 \begin{equation}
 s_X = r - d_g\cos\gamma - h_g\sin\gamma - L_9\cos\varphi - u_{50} - u_A .
 \end{equation}
+\leyenda{$s_X$: carrera del carro X que completa el alcance $r$ una vez conocido $\varphi$ [mm].}
 
 \paragraph{Carro Y.} Con $\psi = \varphi + \beta$ queda determinado $B$. El pivote $C$ está a altura
 fija $c_h$ y a distancia $L_{12}$ de $B$:
 \begin{equation}
 g = a\cos\psi \pm \sqrt{L_{12}^2 - \left(c_h - a\sin\psi\right)^2} - c_{u0},\qquad s_Y = S_Y - g .
 \end{equation}
+\leyenda{$S_Y = 198$~mm: carrera libre menos las holguras; el signo elige la rama de montaje real.}
 Si el radicando es negativo, la biela no alcanza y la posición es inalcanzable.
 
 \paragraph{Selección de la solución.} Se generan hasta $3\times2\times2$ combinaciones ($\theta$,
@@ -504,6 +526,7 @@ J = \frac{\partial(X,Y,Z)}{\partial(\theta, s_X, s_Y)} =
 \end{bmatrix},\qquad
 |\det J| = r\,\zeta\,\varphi' .
 \end{equation}
+\leyenda{$J$: jacobiano; $\rho = \partial r/\partial\varphi$ y $\zeta = \partial z/\partial\varphi$ [mm/rad]; $\varphi' = d\varphi/ds_Y$ [rad/mm].}
 Como intervienen dos lazos, \codigo{cinematica.js} evalúa $J$ por diferencias centradas, y la prueba lo
 contrasta con diferencias finitas independientes.
 
@@ -529,6 +552,7 @@ J = \begin{bmatrix} -279.0 & 0.866 & 1.569\\ 483.2 & 0.500 & 0.906\\ 0 & 0 & 3.3
 \Delta s &= \frac{p}{N_{paso}\,\mu}\,N_p, &
 \Delta\theta &= \frac{360°}{N_{paso}\,\mu_Z\,i_\theta}\,N_p .
 \end{align}
+\leyenda{$\Delta s$, $\Delta\theta$: avance del carro [mm] y giro de la base [°]; $p = 5$~mm: paso del husillo; $N_{paso} = 200$: pasos enteros por vuelta del motor; $\mu = \mu_Z = 5$: micropasos; $i_\theta = 68{,}5$: reducción de la base; $N_p$: pulsos.}
 
 \begin{table}[H]
 \centering
@@ -537,12 +561,12 @@ J = \begin{bmatrix} -279.0 & 0.866 & 1.569\\ 483.2 & 0.500 & 0.906\\ 0 & 0 & 3.3
 \textbf{Dato} & \textbf{Carros X e Y} & \textbf{Base ($\theta$)}\\
 \midrule
 Motor & NEMA 23, 57J1854-828, 1.8° & NEMA 17, 42J1848-604, 1.8°\\
-Driver & JMC 2M542-N & otro modelo (DIP rojo), por confirmar\\
-Micropasos & $\mu = 5$: 1000 pulsos/rev (leído) & $\mu_Z = 5$: 1000 pulsos/rev \supuesto\\
-DIP (foto 26/10/2026) & SW1--SW8 = OFF OFF ON OFF ON ON ON OFF & la misma posición\\
-Transmisión \supuesto & husillo de bolas, $p = 5$ mm/rev & engranaje $i_\theta = 5$\\
-\textbf{Resolución} & \textbf{0.005 mm/pulso} (200 pulsos/mm) & \textbf{0.072 °/pulso} (13.9 pulsos/°)\\
-Velocidad a 20 kHz & 100 mm/s & 1440 °/s\\
+Driver & JMC 2M542-N & JMC 2M530 (DIP rojo)\\
+Micropasos & $\mu = 5$: 1000 pulsos/rev (leído) & $\mu_Z = 5$: 1000 pulsos/rev\\
+DIP (foto) & SW1--SW8 = OFF OFF ON OFF ON ON ON OFF & la misma posición\\
+Transmisión & husillo de bolas, $p = 5$ mm/rev & engranaje, $i_\theta = 68{,}5$ (medido)\\
+\textbf{Resolución} & \textbf{0.005 mm/pulso} (200 pulsos/mm) & \textbf{0.00526 °/pulso} (190,3 pulsos/°)\\
+Velocidad a 20 kHz & 100 mm/s & 105 °/s\\
 \bottomrule
 \end{tabular}
 \caption{Relación pulsos $\rightarrow$ movimiento (unidad del PLC: pulsos).}
@@ -569,6 +593,7 @@ distancia a la misma velocidad. Un movimiento con $|\Delta N_X| \neq |\Delta N_Y
 N_{com} = \min(|\Delta N_X|, |\Delta N_Y|)\ \text{(K1 y K2 cerrados)},\qquad
 N_{resto} = \big||\Delta N_X| - |\Delta N_Y|\big|\ \text{(solo el relé del eje más largo)},
 \end{equation}
+\leyenda{$N_{com}$: pulsos del tramo común de los dos carros; $N_{resto}$: pulsos que faltan al carro de mayor recorrido; $\Delta N_X$, $\Delta N_Y$: pulsos que necesita cada carro.}
 mientras la base se mueve en paralelo con Q0.0. Una trayectoria recta de la garra pediría en general
 velocidades distintas en X e Y, así que no es realizable en la planta; el movimiento simultáneo sí. El
 simulador de la página ofrece los dos casos, y el CSV de pulsos de las secuencias ya separa los dos tramos. También persiste una discrepancia en las entradas: el manual asigna \textbf{I0.0 al sensor
@@ -634,8 +659,8 @@ Las bielas pasivas no se animan a mano: la página calcula sus ángulos con la c
 \end{figure}
 
 \paragraph{Garra.} Las mordazas de Inventor \textbf{abren y cierran en el plano horizontal} (foto f18). En el
-modelo, los nodos \codigo{mordaza\_izq} y \codigo{mordaza\_der} giran $\pm25°$ (\supuesto) alrededor de un pivote
-vertical en su extremo trasero (\supuesto) con la garra abierta, y quedan juntas con la garra cerrada (Q0.7 ON).
+modelo, los nodos \codigo{mordaza\_izq} y \codigo{mordaza\_der} giran $\pm25°$ (medido) alrededor de un pivote
+vertical en su extremo trasero con la garra abierta, y quedan juntas con la garra cerrada (Q0.7 ON).
 El TCP es el centro de las mordazas cerradas.
 
 \begin{figure}[H]
@@ -751,11 +776,11 @@ $s_X$ [mm] & $s_Y$ [mm] & $\varphi$ [°] & $r$ [mm] & $z$ [mm] & pulsos X & puls
       husillos. El brazo amplifica el juego angular: un juego de 0.5° en $A$ desplaza el TCP
       $L_9 \cdot 0.5° \approx 2.6$ mm.
 \item \textbf{Cotas del modelo de Inventor.} El mecanismo se tomó del modelo de Inventor del equipo, no de una
-      medición de la planta con instrumentos. Un error de 5 mm en $h_A$ es un error de 5 mm en $z$. La
-      validación del apartado anterior debe confirmarlas. La altura del disco giratorio sobre la mesa (15 + 21 mm)
+      medición directa con instrumentos, y se corroboró en la planta. Un error de 5 mm en $h_A$ sería un
+      error de 5 mm en $z$; la medición con calibre de 11 poses lo acota. La altura del disco giratorio sobre la mesa (15 + 21 mm)
       sigue saliendo del levantamiento, porque el ensamble no incluye el disco fijo.
-\item \textbf{Transmisión supuesta.} Si el paso real fuera 10 mm/rev, todas las distancias calculadas a
-      partir de pulsos se duplicarían. Medirlo es la prioridad número uno.
+\item \textbf{Transmisión.} El paso de 5 mm/rev está medido: el ensayo de escalón da una pendiente de
+      0,997 con 200 pulsos/mm, y el carro X recorre lo que dice la cuenta de pulsos.
 \item \textbf{Modelo solo cinemático.} No incluye masas, inercias ni la dinámica de los motores. Para el
       espacio de estados de la Guía 5 debe combinarse con la identificación del Laboratorio 4.
 \item \textbf{Colisiones.} Solo se comprueba la mesa, no las colisiones entre piezas del propio brazo ni
@@ -794,8 +819,7 @@ Versionado en GitHub (ramas y merge) & Rama \codigo{feat/cinematica-modelo-3d}, 
       busca $\varphi$ por bisección y el resto es analítico; con la rama de montaje y los límites aplicados da una
       solución única por cada $\theta$. No hay singularidades en el recorrido; el ángulo de transmisión
       (30°--91°) es bajo cerca del homing.
-\item Con los supuestos actuales, la resolución es de 0.005 mm/pulso en los carros y 0.072 °/pulso en la
-      base. Como $d\varphi/ds_Y \approx 0.54$ °/mm, un pulso del carro Y mueve el TCP unos 14 µm: la
+\item La resolución es de 0.005 mm/pulso en los carros y 0.00526 °/pulso en la base. Como $d\varphi/ds_Y \approx 0.54$ °/mm, un pulso del carro Y mueve el TCP unos 14 µm: la
       precisión real no la limitan los pulsos, sino las holguras y la pérdida de pasos.
 \item El PTO compartido de la CPU 224 (Q0.1 con los relés independientes K1 y K2) permite mover X e Y a la
       vez, pero siempre a la misma velocidad: cada movimiento se programa como un tramo común y un tramo

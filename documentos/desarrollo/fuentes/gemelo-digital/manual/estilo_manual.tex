@@ -17,6 +17,7 @@
 \usepackage{booktabs,longtable,array,tabularx}
 \usepackage{graphicx}
 \usepackage{float}
+\usepackage{adjustbox}
 \usepackage{caption}
 \captionsetup{font=small, labelfont=bf}
 \usepackage{tikz}
@@ -38,6 +39,8 @@
 \newcommand{\codigo}[1]{\texttt{#1}}
 \newcommand{\archivo}[1]{\textbf{\texttt{#1}}}
 \newcommand{\aviso}[1]{\par\smallskip\noindent\colorbox{rojo!10}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{\color{rojo}Atención.} #1}}\par\smallskip}
+% \leyenda{...}: qué es cada símbolo de la fórmula de arriba (en lugar de glosarios)
+\newcommand{\leyenda}[1]{\par\vspace{-3pt}\noindent{\small\color{grisos}\textbf{Donde:} #1}\par\smallskip}
 \newcommand{\nota}[1]{\par\smallskip\noindent\colorbox{gris}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}\par\smallskip}
 \tikzset{
   marca/.style={circle, fill=naranja, text=white, font=\bfseries\footnotesize, inner sep=1.4pt, minimum size=4.6mm, draw=white, line width=0.8pt},

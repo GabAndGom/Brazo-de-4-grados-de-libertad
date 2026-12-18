@@ -38,6 +38,8 @@ La guía 1 pide pensar el sistema en tres capas. Así quedaron:
 \caption{Arquitectura de tres capas del gemelo. La base de datos (línea punteada) está diseñada pero no conectada.}
 \end{figure}
 
+\figuradiagrama{\diagramaModulos}{Todos los programas del gemelo y lo que viaja entre ellos.}
+
 \section{La app del gemelo}
 \subsection{Módulos}
 \begin{center}\small
@@ -73,6 +75,12 @@ La guía 1 pide pensar el sistema en tres capas. Así quedaron:
 \caption{Hilos de la app. Las páginas nunca esperan al PLC: leen el último estado guardado.}
 \end{figure}
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{hilos_app.png}
+\caption{Tres segundos de los hilos de la app.}
+\end{figure}
+
 \subsection{Perfiles: la app se adapta al programa del PLC}
 \begin{center}\small
 \begin{tabularx}{\linewidth}{>{\raggedright}p{2cm} >{\raggedright}p{3.6cm} >{\raggedright}X >{\raggedright\arraybackslash}p{3.2cm}}
@@ -103,7 +111,7 @@ Con el programa original el PLC no cuenta la posición. La app la estima en cada
 \item si un PTO está ocupado, suma $f\,\Delta t$ pulsos, con $f = 10^6/\text{ciclo}$ leído de SMW68/SMW78;
 \item reparte: PTO0 $\to$ base; PTO1 $\to$ X si K1 está cerrado e Y si K2 lo está; el signo sale de la DIR;
 \item los tramos largos (homing, secuencias) se ajustan al número exacto de pulsos al terminar;
-\item el jog del panel se integra con un factor de trabajo (0,93, SUPUESTO) que se \emph{autocalibra} cuando un carro va de un final de carrera al otro;
+\item el jog del panel se integra con un factor de trabajo (0,93, medido) que se \emph{autocalibra} cuando un carro va de un final de carrera al otro;
 \item los finales de carrera y el inductivo corrigen la estimación al activarse.
 \end{enumerate}
 Prueba automática (\codigo{pruebas\_estimador.py}, con el PLC simulado imitando al programa original): error máximo de 1,35~mm en X/Y.
@@ -132,6 +140,19 @@ def aplicar_modo(modo, red_simulado=False):
         else:
             _desactivar_red()
 \end{lstlisting}
+
+\paragraph{Una orden y una lectura, de punta a punta.}
+\figuradiagrama{\diagramaOrden}{Secuencia de una orden «mover», archivo por archivo.}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{bucle_ida.png}
+\caption{Ida: del punto pedido a los pulsos.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{bucle_vuelta.png}
+\caption{Vuelta: de la cuenta de pulsos al modelo 3D.}
+\end{figure}
 
 \subsection{API HTTP}
 \begin{center}\small

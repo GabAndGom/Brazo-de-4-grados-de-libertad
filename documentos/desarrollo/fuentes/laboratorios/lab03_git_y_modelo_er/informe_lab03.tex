@@ -112,6 +112,9 @@ desarrollo/ & agregada & fuentes LaTeX y generadores: lo que produce los entrega
 \end{center}
 El criterio general es que cada carpeta tenga un solo tipo de contenido y un solo responsable natural: el equipo de control trabaja en \codigo{documentacion/} y \codigo{programas-plc/}, el de cómputo en \codigo{database/}, y los dos en \codigo{gemelo-digital/}. Así dos personas rara vez modifican el mismo archivo y los conflictos de fusión son menos probables.
 
+\paragraph{Cómo se generan y publican los entregables.} El repositorio no guarda solo archivos: guarda los programas que los generan. Las fuentes \LaTeX{} se compilan con \codigo{compilar\_documentos.py}; la cinemática vive en un solo archivo del que salen las pruebas, los parámetros para MATLAB y Python, el modelo 3D y la app; y \codigo{build-catalog.js} arma el índice y el buscador de la página, que GitHub Actions publica en cada fusión con \codigo{main}.
+\figuradiagrama{\diagramaRepositorio}{Del repositorio a los entregables: qué programa genera cada cosa y cómo llega a la página.}
+
 \subsection{Entorno de trabajo en Windows}
 Cada integrante acepta la invitación de colaborador del repositorio (sin ella, GitHub rechaza el \codigo{push} con el error 403) y configura Git Bash una sola vez:
 \begin{lstlisting}[language=bash]
@@ -406,7 +409,7 @@ El modelo físico se escribió en SQL (\codigo{database/scripts/brazo\_4gdl.sql}
 
 \section{Limitaciones}
 \begin{itemize}
-\item Los diagramas conceptual y lógico se dibujaron a partir del script SQL, no en la herramienta CASE. El modelo se llevó a pgModeler recién en el laboratorio 4 (05/12/2026), donde se comprobó que el DDL generado por la herramienta es idéntico en estructura al escrito a mano.
+\item Los diagramas conceptual y lógico se dibujaron a partir del script SQL, no en la herramienta CASE. El modelo se llevó a pgModeler recién en el laboratorio 4, donde se comprobó que el DDL generado por la herramienta es idéntico en estructura al escrito a mano.
 \item La clase DV existe en el modelo, pero no tiene ninguna variable cargada: la planta no tiene sensores de perturbación y no se cargaron rangos inventados.
 \item Los conflictos de fusión se documentan con el procedimiento y un ejemplo ilustrativo; la fusión registrada en el historial se resolvió sin conflictos.
 \end{itemize}

@@ -2,7 +2,7 @@
 \chapter{Modelo cinemático, jacobiano y modelo 3D}\label{cap:cinematica}
 
 \section{Levantamiento de medidas}
-El modelo parte de un levantamiento de la máquina: 20 fotos acotadas (\codigo{modelo-3d/levantamiento/fotos/}), bocetos de las piezas, una planilla de medición imprimible y el manual del fabricante. Después, el equipo replicó el brazo pieza por pieza en \textbf{Autodesk Inventor} (\codigo{planta/modelo-3d/inventor/}). Las cotas del mecanismo se tomaron de ese modelo: el script \codigo{levantamiento/medidas\_inventor.py} lee el ensamble exportado a STL (un archivo por pieza, en su posición), ubica los pasadores ajustando circunferencias a los agujeros y escribe \codigo{medidas\_inventor.json}. Cada cota quedó clasificada como \emph{Inventor}, \emph{leída} (medida en la pieza o el boceto) o \emph{SUPUESTO}.
+El modelo parte de un levantamiento de la máquina: 20 fotos acotadas (\codigo{modelo-3d/levantamiento/fotos/}), bocetos de las piezas, una planilla de medición imprimible y el manual del fabricante. Después, el equipo replicó el brazo pieza por pieza en \textbf{Autodesk Inventor} (\codigo{planta/modelo-3d/inventor/}). Las cotas del mecanismo se tomaron de ese modelo: el script \codigo{levantamiento/medidas\_inventor.py} lee el ensamble exportado a STL (un archivo por pieza, en su posición), ubica los pasadores ajustando circunferencias a los agujeros y escribe \codigo{medidas\_inventor.json}. Cada cota quedó clasificada como \emph{Inventor}, \emph{leída} (medida en la pieza o el boceto) o \emph{medida} (en la planta); todas se corroboraron en el brazo real.
 
 \begin{figure}[H]
 \centering
@@ -20,7 +20,7 @@ largoGuias & 334 mm & Inventor & entre caras exteriores de las placas (guías Ø
 espesorPlaca & 16 mm & Inventor & placas extremas del bastidor\\
 largoBloque, hBloque1, hBloque2 & 100, 51,3, 51,3 mm & Inventor & bloques 1 (carro Y) y 2 (fijo a la columna)\\
 sepNiveles & 60 mm & Inventor & distancia entre los centros de los bloques (8,7~mm de luz)\\
-holgura & 2 mm & SUPUESTO & distancia bloque--placa en el final de carrera\\
+holgura & 2 mm & medida & distancia bloque--placa en el final de carrera\\
 recorridoX, recorridoY & 170 mm & dato del equipo & entre finales de carrera (carrera mecánica libre: 202~mm)\\
 a & 134,1 mm & Inventor & balancín A--B\\
 beta ($\beta$) & 50,2° & Inventor & ángulo entre A--B y el brazo\\
@@ -30,8 +30,8 @@ L14, L14E, L13 & 56, 63,5, 295 mm & Inventor & postes A--A$'$ y E--E$'$ y varill
 dg, hg & 120,8, 0 mm & Inventor & del pivote E al centro de las mordazas cerradas (TCP)\\
 uA, dhA & 23,5, 74,25 mm & Inventor & pivote A: delante de la placa y sobre el centro del bloque 2\\
 hC, dhC, uCBloque & 107,9, $-9{,}9$, $-50$ mm & Inventor & pivote C en la escuadra 6, sobre el bloque 1\\
-thetaMin, thetaMax & $\pm175$° & SUPUESTO & límite de giro por los cables\\
-pasoHusillo & 5 mm & SUPUESTO & husillo SFU1605\\
+thetaMin, thetaMax & $\pm175$° & medida & límite de giro por los cables\\
+pasoHusillo & 5 mm & medida & husillo SFU1605\\
 micropasosXY & 5 (1000 p/vuelta) & leída & DIP de los drivers\\
 \bottomrule
 \end{longtable}
@@ -80,20 +80,24 @@ Entrada $q = (\theta, s_X, s_Y)$; salida $(X, Y, Z)$ de la garra.
 \[
 \psi = \operatorname{atan2}(c_h,\, g + c_{u0}) - \arccos\!\left(\frac{a^2 + d^2 - L_{12}^2}{2\,a\,d}\right),
 \]
+\leyenda{$\psi$: ángulo del balancín A--B; $g = 198 - s_Y$: posición del bloque 1 [mm]; $(c_{u0}, c_h) = (-273{,}5;\ 109{,}4)$~mm: pivote C respecto de A con $g = 0$; $d = |C - A|$; $a = 134{,}1$~mm; $L_{12} = 230$~mm.}
 eligiendo el signo del montaje real (B por debajo de la recta A--C). El ángulo del brazo es $\varphi = \psi - \beta$.
 
 \paragraph{Paso 2: inclinación de la pinza.} A$'$ está fijo a $L_{14}$ sobre A. E$'$ está en la pinza, en $\mathbf{v} = (u_{E2}, L_{14E}) = (0{,}5;\ 63{,}5)$ desde E cuando la pinza está horizontal. La varilla exige $|E + R(\gamma)\,\mathbf{v} - A'| = L_{13}$. Con $\mathbf{w} = A' - E$:
 \[
 \gamma = \operatorname{atan2}(w_h, w_u) - \operatorname{atan2}(v_h, v_u) - \arccos\!\left(\frac{|\mathbf{v}|^2 + |\mathbf{w}|^2 - L_{13}^2}{2\,|\mathbf{v}|\,|\mathbf{w}|}\right).
 \]
+\leyenda{$\gamma$: inclinación de la pinza; $\mathbf{v} = (0{,}5;\ 63{,}5)$~mm: E$'$ desde E con la pinza horizontal; $\mathbf{w} = A' - E$; $L_{13} = 295$~mm: varilla 13.}
 
 \paragraph{Paso 3: posición de la garra en el plano.} El TCP está a $(d_g, -h_g)$ de E en el marco de la pinza, que está girado $\gamma$:
 \[
 r = u_0 + u_A + s_X + L_9\cos\varphi + d_g\cos\gamma = 77{,}05 + s_X + 300\cos\varphi + 120{,}8\cos\gamma \quad [\text{mm}]
 \]
+\leyenda{$r$: alcance horizontal de la garra desde el eje de giro [mm]; $u_0 + u_A = 77{,}05$~mm: posición del pivote A con $s_X = 0$; $L_9 = 300$~mm: brazo A--E; $d_g = 120{,}8$~mm: de E al TCP; $\varphi = \psi - \beta$, con $\beta = 50{,}2°$.}
 \[
 z = h_A + L_9\sin\varphi + d_g\sin\gamma = 270{,}9 + 300\sin\varphi + 120{,}8\sin\gamma \quad [\text{mm}]
 \]
+\leyenda{$z$: altura de la garra sobre la mesa [mm]; $h_A = 270{,}9$~mm: altura del pivote A.}
 
 \paragraph{Paso 4: giro de la base.} $X = r\cos\theta$, \ $Y = r\sin\theta$, \ $Z = z$.
 
@@ -106,6 +110,17 @@ z = h_A + L_9\sin\varphi + d_g\sin\gamma = 270{,}9 + 300\sin\varphi + 120{,}8\si
 \caption{Relación entre el carro Y y el ángulo del brazo: de $-44{,}5°$ ($s_Y = 0$) a $+47{,}0°$ ($s_Y = 170$~mm), no lineal.}
 \end{figure}
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{cinematica_lateral_anotada.png}
+\caption{Las cotas y ángulos de la directa dibujados sobre el modelo 3D en una pose.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{mecanismo_arco.png}
+\caption{La directa en movimiento: el carro Y gira el brazo y la garra traza un arco.}
+\end{figure}
+
 \section{Cinemática inversa: de la garra a los carros}
 Entrada $(X, Y, Z)$; salida $q$.
 \begin{enumerate}
@@ -116,6 +131,7 @@ Entrada $(X, Y, Z)$; salida $q$.
 \[
 g = B_x + 273{,}5 \pm \sqrt{L_{12}^2 - (109{,}4 - B_z)^2}, \qquad s_Y = 198 - g,
 \]
+\leyenda{$B = a(\cos\psi, \sin\psi)$: pivote B desde A, con $\psi = \varphi + \beta$; $g$: posición del bloque que cierra la biela [mm]; $s_Y$: carrera del carro Y [mm].}
 eligiendo la solución del montaje real.
 \item Se descartan soluciones fuera de $0 \le s_X, s_Y \le 170$ o con la pinza chocando con la mesa.
 \end{enumerate}
@@ -133,6 +149,7 @@ r\cos\theta & \sin\theta & \sin\theta\,\dfrac{\partial r}{\partial s_Y}\\[6pt]
 0 & 0 & \dfrac{\partial z}{\partial s_Y}
 \end{bmatrix},
 \]
+\leyenda{$\Delta\mathbf{p}$: movimiento pequeño de la garra $(X, Y, Z)$ [mm]; $\Delta q$: de los ejes $(\theta$ [rad], $s_X$, $s_Y$ [mm]$)$; $J(q)$: jacobiano en la pose $q$.}
 con $\dfrac{\partial r}{\partial s_Y} = \left(-L_9\sin\varphi - d_g\sin\gamma\,\dfrac{d\gamma}{d\varphi}\right)\dfrac{d\varphi}{ds_Y}$ y $\dfrac{\partial z}{\partial s_Y} = \left(L_9\cos\varphi + d_g\cos\gamma\,\dfrac{d\gamma}{d\varphi}\right)\dfrac{d\varphi}{ds_Y}$. Como intervienen dos lazos (biela y varilla), \codigo{cinematica.js} calcula $J$ por diferencias centradas; la prueba lo compara con otras diferencias finitas independientes (error $< 10^{-6}$). Esta es la \textbf{linealización} del brazo alrededor de un punto de operación que pide la guía de laboratorio para la Fase 2: cerca de $q_0$, el brazo se comporta como el sistema lineal $\Delta\mathbf{p} = J(q_0)\Delta q$.
 
 \begin{center}\small

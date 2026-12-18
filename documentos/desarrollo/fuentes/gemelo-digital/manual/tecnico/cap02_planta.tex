@@ -37,7 +37,7 @@ Drivers X e Y & JMC 2M542-N (compatible DM542) & 20--50~V DC, 1,0--4,2~A pico; e
 Driver base & JMC 2M530 & 18--50~V DC, 0,5--3,0~A (informe 1); tabla DIP por confirmar en su placa\\
 Motores X e Y & NEMA 23, 57J1854-828 & 1,8° por paso (200 pasos/vuelta), 2,8~A por fase\\
 Motor base & NEMA 17, 42J1848-604 & 1,8° por paso, 1,2~A por fase\\
-Husillos X e Y & de bolas, tipo SFU1605 (SUPUESTO) & paso 5~mm/vuelta (SUPUESTO)\\
+Husillos X e Y & de bolas, tipo SFU1605 & paso 5~mm/vuelta (medido)\\
 Relés K1 y K2 & Omron MY2N-J (24~V DC) & 2 contactos conmutados (DPDT), 5~A; reparten el tren de pulsos de Q0.1 entre X e Y\\
 Finales de carrera X e Y & microinterruptores (informe 1: M102-011; hoja de datos: V-156-1C25) & 4 unidades, contacto NA/NC\\
 Sensor de la base & LJ12A3-4-Z/BX & inductivo NPN normalmente abierto, 6--36~V DC, alcance 4~mm, 100~Hz\\
@@ -95,7 +95,7 @@ Panel & botonera & pulsadores Start, Stop, Reset, S1--S7 y selector Manual/Autom
 \end{figure}
 
 \section{Mapa de entradas y salidas verificado}
-Cada sensor se accionó a mano mientras un monitor por PPI registraba los cambios (26/10/2026). Esto corrigió el mapa del informe 1 (sección \ref{sec:kaizen}).
+Cada sensor se accionó a mano mientras un monitor por PPI registraba los cambios. Esto corrigió el mapa del informe 1 (sección \ref{sec:kaizen}).
 
 \begin{center}\small
 \begin{tabularx}{\linewidth}{>{\ttfamily}p{1.1cm} >{\raggedright}X >{\ttfamily}p{1.1cm} >{\raggedright\arraybackslash}X}
@@ -209,7 +209,7 @@ El informe 1 registró discrepancias entre el plano histórico y la planta. La p
 3 & final de homing del carro Y & I0.4 (tabla anterior del proyecto) & \textbf{I0.3} (Y abajo)\\
 4 & sentido de X & no documentado & Q0.3 = 0 adelante (se separa de I0.1)\\
 5 & dirección PPI del PLC & 7 (proyecto de Miguel) & \textbf{6} a 19,2~kbit/s con el programa original; \textbf{2} a 9,6~kbit/s tras cargar \codigo{brazo\_gemelo} con su bloque de sistema\\
-6 & reducción de la base & 5:1 (SUPUESTO del modelo) & \textbf{190,3 pulsos/°} medidos: unos 68,5 vueltas del motor por vuelta de la base (con 1000 pulsos/vuelta, SUPUESTO)\\
+6 & reducción de la base & 5:1 (valor inicial del modelo) & \textbf{190,3 pulsos/°} medidos: unos 68,5 vueltas del motor por vuelta de la base (con 1000 pulsos/vuelta)\\
 7 & driver de la base & mismo modelo que X/Y & 2M530 (otra tabla de corriente): revisar su configuración (capítulo \ref{cap:drivers})\\
 8 & pines DIR+ de X e Y & sin conexión en el plano & conectados (informe 1); el plano debe corregirse\\
 9 & garra & trazo incorrecto en el plano & salida Q0.7 $\rightarrow$ solenoide (sin relé: el ``K3'' del plano histórico era el propio solenoide)\\

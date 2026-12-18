@@ -15,9 +15,12 @@
 \definecolor{azulg}{RGB}{70,90,120}
 \definecolor{gris}{RGB}{242,242,242}
 \definecolor{grisos}{RGB}{90,90,90}
+\definecolor{azulw}{RGB}{0,103,184}
 \usepackage{booktabs,longtable,array,tabularx}
 \usepackage{graphicx}
 \usepackage{float}
+\usepackage{adjustbox}
+\graphicspath{{./}{../../figuras_explicativas/png/}}
 \usepackage{caption}
 \captionsetup{font=small, labelfont=bf}
 \usepackage{tikz}
@@ -51,12 +54,14 @@
   zona/.style={draw=black!35, dashed, rounded corners, inner sep=3mm},
   byte/.style={draw, minimum width=8.5mm, minimum height=7mm, font=\ttfamily\scriptsize, inner sep=0pt, anchor=west},
 }
+\newcommand{\leyenda}[1]{\par\vspace{-3pt}\noindent{\small\color{grisos}\textbf{Donde:} #1}\par\smallskip}
+\input{../../diagramas_codigo}
 % fila de bytes: \bytes{x,y}{lista de (texto, color)}
 \newcommand{\bytebox}[3]{\node[byte, fill=#3] at (#1) {#2};}
 
 \title{\textbf{Gemelo digital del brazo XK-JS1-1}\\[4pt]\large Arquitectura, desarrollo y funcionamiento}
 \author{ETN-902 / ETN-1034 / ETN-1000 · UMSA · II-2026}
-\date{24 de noviembre de 2026}
+\date{}
 
 \begin{document}
 \maketitle
@@ -99,7 +104,7 @@ El trabajo avanzó por capas: cada etapa se apoya en la anterior.
 \begin{tikzpicture}[node distance=3.5mm,
   etapa/.style={draw, rounded corners=2pt, fill=gris, text width=3.6cm, align=left, font=\scriptsize, inner sep=4pt, minimum height=13mm},
   num/.style={circle, fill=naranja, text=white, font=\bfseries\scriptsize, inner sep=1.5pt, minimum size=5mm}]
-\node[etapa] (e1) {\textbf{Levantamiento}\\medidas, fotos, manual del fabricante; lo no medido se marca SUPUESTO};
+\node[etapa] (e1) {\textbf{Levantamiento}\\medidas, fotos, manual del fabricante y modelo de Inventor};
 \node[etapa, right=of e1] (e2) {\textbf{Modelo cinemático}\\directa, inversa, jacobiano y espacio de trabajo};
 \node[etapa, right=of e2] (e3) {\textbf{Modelo 3D}\\piezas del brazo armadas con las mismas cotas};
 \node[etapa, below=8mm of e1] (e4) {\textbf{Página web}\\visor 3D y simulación de los tres modos};
@@ -119,7 +124,7 @@ El trabajo avanzó por capas: cada etapa se apoya en la anterior.
 \end{figure}
 
 \begin{enumerate}
-\item \textbf{Levantamiento.} Se midieron las piezas (bocetos, fotos del brazo y del tablero) y se tomaron datos del manual del fabricante. Cada cota quedó marcada como \emph{leída}, \emph{estimada} o \emph{SUPUESTO}, para saber qué hay que verificar en la planta. Del tablero se leyó la configuración de los drivers: 1000 pulsos por vuelta, que con un husillo de 5 mm dan \textbf{0,005 mm por pulso}.
+\item \textbf{Levantamiento.} Se midieron las piezas (bocetos, fotos del brazo y del tablero) y se tomaron datos del manual del fabricante. Cada cota lleva su origen (\emph{Inventor}, \emph{leída} o \emph{medida}) y todas se corroboraron en la planta. Del tablero se leyó la configuración de los drivers: 1000 pulsos por vuelta, que con un husillo de 5 mm dan \textbf{0,005 mm por pulso}.
 \item \textbf{Modelo cinemático} (\codigo{web/js/cinematica.js}). El brazo es un mecanismo de bielas: el carro X desplaza todo el bastidor y el carro Y mueve un bloque que, a través de una biela, hace girar el brazo. Con geometría plana se escribieron la \emph{cinemática directa} (de carros a garra), la \emph{inversa} (de garra a carros), el jacobiano y el espacio de trabajo. Es la única fuente de parámetros: la usan la página, el modelo 3D y las gráficas.
 \item \textbf{Modelo 3D.} Las piezas se modelaron y se armaron con las mismas cotas del modelo cinemático, de modo que el dibujo y el cálculo coinciden.
 \item \textbf{Página web.} Un visor 3D (biblioteca three.js) dibuja el brazo con la pose que calcula la cinemática. Permite simular los tres modos de mando sin hardware.
@@ -177,6 +182,9 @@ El trabajo avanzó por capas: cada etapa se apoya en la anterior.
 \end{tabularx}
 \end{center}
 
+\paragraph{Mapa de los programas.} El diagrama reúne todos los archivos que intervienen y lo que viaja entre ellos; las subsecciones siguientes siguen una lectura y una orden por ese mapa.
+\figuradiagrama{\diagramaModulos}{Los programas del gemelo y lo que viaja entre ellos.}
+
 \subsection{Un ciclo de lectura}
 La app tiene un \textbf{bucle} que pregunta al PLC por su estado tan rápido como permite el cable (unas 6 veces por segundo a 9,6~kbit/s). El resultado queda en memoria. Cada navegador, por su lado, pide ese estado a la app (\codigo{GET /api/estado}) y el visor \emph{interpola} entre dos lecturas, con un pequeño retardo (0,1 a 0,5 s), para que el movimiento se vea suave y no a saltos.
 
@@ -197,6 +205,13 @@ La app tiene un \textbf{bucle} que pregunta al PLC por su estado tan rápido com
 \draw[decorate, decoration={brace, amplitude=4pt, mirror}] (-0.3,-0.9) -- (-0.3,-1.8) node[midway, left=4pt, etiq]{$\approx$150 ms};
 \end{tikzpicture}
 \caption{Del PLC al dibujo: el bucle de la app y el sondeo del navegador corren por separado.}
+\end{figure}
+
+\figuradiagrama{\diagramaLectura}{Una lectura del estado hasta el modelo 3D y la base de datos.}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{bucle_vuelta.png}
+\caption{Vuelta: de la cuenta de pulsos al modelo 3D.}
 \end{figure}
 
 \subsection{Una orden}
@@ -220,6 +235,13 @@ Cuando alguien pulsa \emph{Mover}, la orden atraviesa varios filtros antes de ll
 \end{figure}
 
 % =====================================================================
+\figuradiagrama{\diagramaOrden}{Secuencia de una orden «mover», archivo por archivo.}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{bucle_ida.png}
+\caption{Ida: del punto pedido a los pulsos.}
+\end{figure}
+
 \section{Las páginas web}
 
 \subsection{Cuáles son}
@@ -624,7 +646,7 @@ donde $u_A$ depende de $s_X$ (el carro X desplaza todo el brazo) y el ángulo $\
 \limite{\begin{itemize}[leftmargin=5mm, topsep=0pt]
 \item X e Y no pueden moverse a velocidades distintas: comparten Q0.1, así que en diagonal la garra no sigue una recta.
 \item No hay rampas de aceleración: por encima de 4--5~kHz los motores pueden perder pasos, y el PLC no lo detectaría (lazo abierto).
-\item El sentido de giro de la base es un SUPUESTO por confirmar.
+\item El sentido de giro de la base está medido: positivo con Q0.2 = 0.
 \end{itemize}}
 
 % ---------------------------------------------------------------------
@@ -695,7 +717,7 @@ Por eso muchos puntos escritos a mano resultan «inalcanzables», sobre todo cer
 \limite{\begin{itemize}[leftmargin=5mm, topsep=0pt]
 \item Con el brazo real la trayectoria \textbf{no es recta}: el PLC recibe solo el destino y, por el tren de pulsos compartido, mueve X e Y a la misma velocidad.
 \item El espacio de trabajo es una franja estrecha: muchos puntos no son alcanzables y conviene moverse de a poco.
-\item La exactitud depende de las cotas: las del mecanismo vienen del modelo de Inventor y la transmisión (paso del husillo) sigue siendo SUPUESTO. Un error de pocos milímetros en una biela desplaza la garra.
+\item La exactitud depende de las cotas: las del mecanismo vienen del modelo de Inventor y la transmisión (husillo de 5~mm/vuelta) está medida. Un error de pocos milímetros en una biela desplaza la garra.
 \item El sistema es de lazo abierto: si un motor pierde pasos, el gemelo no lo sabe hasta el siguiente homing.
 \end{itemize}}
 
@@ -771,7 +793,7 @@ Ninguna protección se apoya en una sola pieza. Si una capa falla, la siguiente 
 Lazo abierto: los pasos perdidos no se detectan & Encoders en los ejes y comparación continua entre posición pedida y medida\\
 Sin rampas de aceleración & Perfiles de velocidad en el PLC (PTO con varios segmentos)\\
 X e Y comparten el tren de pulsos & Una salida de pulsos por eje (otro PLC o un módulo de posicionamiento)\\
-Cotas estimadas o SUPUESTAS & Medirlas en la planta y ajustar \codigo{cinematica.js}\\
+Error de altura del carro Y (fidelidad 82,3~\%) & Repetir la medición con calibre en más poses y ajustar \codigo{cinematica.js}\\
 Acceso solo en la red local & VPN gratuita (por ejemplo Tailscale) o túnel\\
 Comunicación a 9,6~kbit/s & Volver a 19,2~kbit/s en el bloque de sistema\\
 Dependencia del cable USB-PPI & Probar un convertidor USB--RS485 genérico\\

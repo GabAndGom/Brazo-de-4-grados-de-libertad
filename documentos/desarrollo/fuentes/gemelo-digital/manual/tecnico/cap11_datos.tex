@@ -76,6 +76,13 @@ PUNT\_I/O & \codigo{punto\_io} con dirección del PLC, tag ISA y eje\\
 \caption{Modelo lógico normalizado (PostgreSQL). PK: clave primaria; FK: clave foránea; UQ: único; 1--N: cardinalidad.}
 \end{figure}
 
+\figuradiagrama{\diagramaDatos}{Cómo llegan los datos a las tablas y cómo salen hacia la API y el dashboard.}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{trigger_rango.png}
+\caption{El trigger de rangos ante una muestra válida y una fuera de rango.}
+\end{figure}
+
 \section{Por qué está en tercera forma normal}
 \begin{itemize}
 \item \textbf{1FN} (valores atómicos, sin grupos repetidos): la posición $(X, Y, Z)$ no va en una celda; cada variable es una fila de \codigo{variable} y cada medición una fila de \codigo{muestra}. Los destinos de una orden van en \codigo{orden\_parametro}, una fila por eje.

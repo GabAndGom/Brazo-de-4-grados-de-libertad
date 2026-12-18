@@ -12,22 +12,22 @@
 entradas de la botonera & 21,6~V accionado / 23,1~V reposo & medición pasiva en bornes\\
 salida de la garra Q0.7 & 23,2~V / 0,2~V & ídem\\
 rieles del PLC & 5,1--23,7~V & ídem\\
-\multicolumn{3}{@{}l}{\textbf{Configuración} (26/10/2026)}\\
+\multicolumn{3}{@{}l}{\textbf{Configuración}}\\
 DIP de los tres drivers & OFF OFF ON OFF ON ON ON OFF & foto del tablero\\
 corriente de X e Y & 2,37~A pico / 1,69~A RMS & tabla DM542\\
 resolución & 1000 pulsos/vuelta & tabla DM542/JMC\\
 recorrido de los carros & 170~mm (34\,000 pulsos) & dato del equipo, coincide con la geometría\\
-\multicolumn{3}{@{}l}{\textbf{Mapeo de señales} (26/10/2026, monitor PPI y accionamiento manual)}\\
+\multicolumn{3}{@{}l}{\textbf{Mapeo de señales} (monitor PPI y accionamiento manual)}\\
 finales de carrera & I0.1--I0.4 & cada sensor accionado a mano\\
 inductivo de la base & I0.0 & ídem\\
 sentido de X & Q0.3 = 0 adelante & jog con I1.2\\
 \multicolumn{3}{@{}l}{\textbf{Comunicación}}\\
-programa original & PPI dirección 6, 19,2~kbit/s & búsqueda automática, 26/10/2026\\
-con \codigo{brazo\_gemelo} & PPI dirección 2, 9,6~kbit/s & 27/10/2026\\
+programa original & PPI dirección 6, 19,2~kbit/s & búsqueda automática,\\
+con \codigo{brazo\_gemelo} & PPI dirección 2, 9,6~kbit/s &\\
 lectura E/S + VB1000--1011 a 19,2~kbit/s & 145~ms & cliente PPI, solo lectura\\
 lectura de 40 bytes a 9,6~kbit/s & 568~ms $\rightarrow$ 155~ms & antes y después del silencio entre tramas\\
 \multicolumn{3}{@{}l}{\textbf{Calibración}}\\
-base & 190,3 pulsos/grado & giro medido con transportador, 26/10/2026 (\codigo{calibracion.json})\\
+base & 190,3 pulsos/grado & giro medido con transportador (\codigo{calibracion.json})\\
 \bottomrule
 \end{longtable}
 \end{center}
@@ -59,4 +59,4 @@ El hito de la Fase 2 pide gemelos validados en simulación. En el brazo:
 \item el PLC simulado reproduce el comportamiento de \codigo{brazo\_gemelo} (mismos pasos, errores y tiempos) y permite probar toda la app sin hardware;
 \item con el programa del gemelo cargado, la posición del modelo es la contada por el PLC (exacta al pulso mientras no se pierdan pasos).
 \end{itemize}
-\pendiente{Medir con regla o calibre el error de posición de la garra en varios puntos del espacio de trabajo y verificar el paso del husillo (SUPUESTO de 5~mm), las cotas estimadas del mecanismo y el sentido de la base.}
+\pendiente{Medir con regla o calibre el error de posición de la garra en varios puntos del espacio de trabajo y confirmar el paso del husillo (5~mm), las cotas del mecanismo y el sentido de la base.}
