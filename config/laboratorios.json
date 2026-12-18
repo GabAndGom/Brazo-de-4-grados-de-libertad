@@ -357,7 +357,7 @@
         {
           "texto": "Informe de cierre de la fase II",
           "estado": "parcial",
-          "nota": "falta la firma del docente; fidelidad 82,3 % < 95 %"
+          "nota": "fidelidad 82,3 % frente a la meta de 95 %"
         }
       ],
       "evidencias": [
@@ -398,7 +398,7 @@
       "n": 6,
       "fase": "Fase III",
       "titulo": "Control discreto en el PLC y middleware de telemetría",
-      "estado": "en curso",
+      "estado": "entregado",
       "resumen": "Por qué el lazo de posición no se puede cerrar con el hardware actual (la cuenta de pulsos no ve los pasos perdidos), PI discreto diseñado por ubicación de polos, cargado en el PLC por interrupción y aprobado en lazo flotante, cortes del tren de pulsos verificados en la planta y middleware que lleva la telemetría real a PostgreSQL.",
       "resultados": [
         {
@@ -517,7 +517,7 @@
       "n": 7,
       "fase": "Fase III",
       "titulo": "LQR, dashboard y control de acceso por roles",
-      "estado": "avance",
+      "estado": "entregado",
       "resumen": "Por qué no existe un LQR de los tres ejes (el modo s_X − s_Y no depende de la entrada y deja un polo en z = 1), LQR de un eje con Riccati resuelta a mano y Kr = K, dashboard del ERP sobre PostgreSQL y roles de acceso certificados.",
       "resultados": [
         {
@@ -623,7 +623,7 @@
       "n": 8,
       "fase": "Fase III",
       "titulo": "Modbus, API REST y cierre del proyecto",
-      "estado": "avance",
+      "estado": "entregado",
       "resumen": "Pasarela PPI → Modbus TCP con mapa de registros de solo lectura, CRC y tramas explicados byte a byte, prueba de estrés con la planta real, API REST de históricos con token, respaldos diarios con restauración probada, y las mejoras propuestas para el brazo en el siguiente semestre.",
       "resultados": [
         {

@@ -182,7 +182,7 @@ El modelo entidad-relación preliminar está en [`documentos/database/modelo`](d
 
 ## Avance por semestre
 
-### II-2026 (en curso)
+### II-2026
 
 Cada laboratorio tiene su carpeta en [`documentos/laboratorios/`](documentos/laboratorios) con el **informe completo** y el índice de los entregables que pide su guía. La carpeta del semestre contiene solo entregables; las fuentes y el material de trabajo están en [`documentos/desarrollo/`](documentos/desarrollo).
 
@@ -193,9 +193,11 @@ Cada laboratorio tiene su carpeta en [`documentos/laboratorios/`](documentos/lab
 | [Guía 3](documentos/guias/guia_laboratorio_3.pdf) | Git/GitHub y modelo relacional (cierre de la fase 1) | [Informe 3](documentos/laboratorios/lab03_git_y_modelo_er/informe_lab03.pdf) · [Cierre de la fase 1](documentos/laboratorios/lab03_git_y_modelo_er/informe_cierre_fase1.pdf) |
 | [Guía 4](documentos/guias/guia_laboratorio_4.pdf) | Identificación, espacio de estados y base física | [Informe 4](documentos/laboratorios/lab04_identificacion_y_ddl/informe_lab04.pdf) |
 | [Guía 5](documentos/guias/guia_laboratorio_5.pdf) | Gemelo digital, discretización y triggers (cierre de la fase 2) | [Informe 5](documentos/laboratorios/lab05_gemelo_y_triggers/informe_lab05.pdf) |
-| [Guía 6](documentos/guias/guia_laboratorio_6.pdf) | Control discreto y middleware (en curso) | [Informe 6](documentos/laboratorios/lab06_control_discreto_y_middleware/informe_lab06.pdf) |
-| [Guía 7](documentos/guias/guia_laboratorio_7.pdf) | LQR, dashboard y roles (avance) | [Informe 7](documentos/laboratorios/lab07_lqr_dashboard_y_rbac/informe_lab07.pdf) |
-| [Guía 8](documentos/guias/guia_laboratorio_8.pdf) | Modbus, API REST y cierre (avance) | [Informe 8](documentos/laboratorios/lab08_modbus_api_y_cierre/informe_lab08.pdf) |
+| [Guía 6](documentos/guias/guia_laboratorio_6.pdf) | Control discreto y middleware | [Informe 6](documentos/laboratorios/lab06_control_discreto_y_middleware/informe_lab06.pdf) |
+| [Guía 7](documentos/guias/guia_laboratorio_7.pdf) | LQR, dashboard y roles | [Informe 7](documentos/laboratorios/lab07_lqr_dashboard_y_rbac/informe_lab07.pdf) |
+| [Guía 8](documentos/guias/guia_laboratorio_8.pdf) | Modbus, API REST y cierre | [Informe 8](documentos/laboratorios/lab08_modbus_api_y_cierre/informe_lab08.pdf) |
+
+**Todo el proyecto en un solo documento:** [informe integral](documentos/informe_integral_brazo_4gdl.pdf) (planta, modelado, control, gemelo digital, validación y gestión).
 
 Documentos de apoyo: [manual técnico](programas/gemelo-digital/manual/manual_tecnico.pdf), [base de datos](documentos/database/documentacion/base_datos_brazo.pdf), [cinemática y modelo 3D](planta/modelo-3d/informe/informe_cinematica_modelo_3d.pdf), [planos v2.0](documentos/documentacion/planos_isa).
 
@@ -250,6 +252,7 @@ La estructura sigue el menú de la [página](https://brazo-4gdl.pages.dev/): Ini
 │
 ├── config/                   Títulos, descripciones, semestres, equipo, videos y avance de los laboratorios
 ├── scripts/build-catalog.js  Genera el catálogo de la página
+├── scripts/build-busqueda.js Genera el índice del buscador (texto de los PDF y del código, en web/busqueda/)
 ├── web/                      Estilos, código e imágenes de la página
 │                             (js/cinematica.js: cinemática y parámetros del brazo)
 ├── index.html                Página principal
@@ -270,14 +273,14 @@ La guía completa está en **[CONTRIBUTING.md](CONTRIBUTING.md)**. En resumen:
 
 **https://brazo-4gdl.pages.dev/**
 
-Está alojada en **Cloudflare Pages** (gratis), en el proyecto `brazo-4gdl`. La app del gemelo digital usa además la copia publicada en https://brazo-4gdl-gemelo-digital.pages.dev/ para el acceso remoto. En cada push a `main`, Cloudflare clona el repositorio, ejecuta `node scripts/build-catalog.js` (que recorre `global/` y `semestres/` y genera el catálogo; carpeta de salida `/`) y publica el sitio en uno o dos minutos. El estado de cada despliegue aparece junto al commit en GitHub. El workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) queda como alternativa para publicar en GitHub Pages. La página muestra la ficha técnica con fotos, los documentos por subsistema, semestre y categoría, los programas, una galería y un explorador de carpetas. PDF, imágenes, Markdown y código se abren ahí mismo.
+Está alojada en **Cloudflare Pages** (gratis), en el proyecto `brazo-4gdl`. La app del gemelo digital usa además la copia publicada en https://brazo-4gdl-gemelo-digital.pages.dev/ para el acceso remoto. En cada push a `main`, Cloudflare clona el repositorio, ejecuta `node scripts/build-catalog.js` (que recorre `planta/`, `documentos/`, `programas/`, `galeria/` y `repositorio/` y genera el catálogo; carpeta de salida `/`) y publica el sitio en uno o dos minutos. El estado de cada despliegue aparece junto al commit en GitHub. El workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) queda como alternativa para publicar en GitHub Pages. La página muestra la ficha técnica con fotos, los documentos por subsistema, semestre y categoría, los programas, una galería y un explorador de carpetas. PDF, imágenes, Markdown y código se abren ahí mismo. El **buscador** (lupa de la cabecera o tecla `/`) busca en los títulos y dentro del texto de los PDF, los informes y el código, y abre cada documento en la página donde aparece la palabra; su índice (`web/busqueda/indice.js`) se regenera con `node scripts/build-busqueda.js` (necesita `pdftotext`, del paquete poppler-utils).
 
 > Cloudflare no publica archivos de más de 25 MB: si se sube uno, la página lo descarga directamente desde GitHub.
 
 Para verla en tu computadora:
 
 ```bash
-node scripts/build-catalog.js && python3 -m http.server 8044
+node scripts/build-catalog.js && node scripts/build-busqueda.js && python3 -m http.server 8044
 ```
 
 ## Equipo

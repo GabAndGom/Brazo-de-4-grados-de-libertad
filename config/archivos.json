@@ -536,14 +536,14 @@
   },
   "documentos/laboratorios/lab06_control_discreto_y_middleware/informe_lab06.pdf": {
     "titulo": "Informe 6 - Control discreto y middleware",
-    "descripcion": "Control en el PLC, supervisión por eventos y middleware PPI con API JSON (en curso).",
+    "descripcion": "Control en el PLC, supervisión por eventos y middleware PPI con API JSON.",
     "subsistemas": [
       5,
       6
     ]
   },
   "documentos/laboratorios/lab07_lqr_dashboard_y_rbac/informe_lab07.pdf": {
-    "titulo": "Informe 7 - LQR, dashboard y RBAC (avance)",
+    "titulo": "Informe 7 - LQR, dashboard y RBAC",
     "descripcion": "Viabilidad del LQR, control de acceso por roles implementado y plan del dashboard.",
     "subsistemas": [
       5,
@@ -551,7 +551,7 @@
     ]
   },
   "documentos/laboratorios/lab08_modbus_api_y_cierre/informe_lab08.pdf": {
-    "titulo": "Informe 8 - Modbus, API REST y cierre (avance)",
+    "titulo": "Informe 8 - Modbus, API REST y cierre",
     "descripcion": "Plan de integración Modbus, API REST de históricos y estado del cierre del proyecto.",
     "subsistemas": [
       5,
@@ -654,5 +654,11 @@
       5,
       6
     ]
+  },
+  "documentos/informe_integral_brazo_4gdl.pdf": {
+    "titulo": "Informe integral del proyecto",
+    "descripcion": "Todo lo realizado en un solo documento: planta y planos, cinemática, identificación, PI y LQR, cómo se interconectan los programas, PLC, PPI, aplicaciones, base de datos, Modbus y API, validación en la planta real y gestión.",
+    "categoria": "informe",
+    "orden": 0
   }
 }

@@ -638,16 +638,22 @@
     if (foco) foco.focus();
   }
 
-  async function verArchivo(ruta) {
+  // #ver=ruta o #ver=ruta&p=N (página de un PDF, la usa el buscador)
+  function leerVer(hash) {
+    const [r, p] = hash.slice(5).split('&p=');
+    return [decodeURIComponent(r), parseInt(p, 10) || 0];
+  }
+
+  async function verArchivo(ruta, pagina) {
     const a = C.archivos.find(x => x.ruta === ruta);
     if (!a) return;
     const url = urlArchivo(a);
-    history.replaceState(null, '', '#ver=' + encodeURIComponent(ruta));
+    history.replaceState(null, '', '#ver=' + encodeURIComponent(ruta) + (pagina ? '&p=' + pagina : ''));
 
     const cargando = '<div class="centrado">Cargando…</div>';
     switch (a.vista) {
       case 'pdf':
-        abrirVisor(a.titulo, a.ruta, url, `<iframe src="${esc(url)}#view=FitH" title="${esc(a.titulo)}"></iframe>`);
+        abrirVisor(a.titulo, a.ruta, url, `<iframe src="${esc(url)}#${pagina ? 'page=' + pagina + '&' : ''}view=FitH" title="${esc(a.titulo)}"></iframe>`);
         return;
       case 'imagen':
         abrirVisor(a.titulo, a.ruta, url, `<div class="centrado"><img src="${esc(url)}" alt="${esc(a.titulo)}"></div>`);
@@ -731,7 +737,7 @@
 
   // Enlaces #ver=... pegados en la barra de direcciones, y menú con el visor abierto
   window.addEventListener('hashchange', () => {
-    if (location.hash.startsWith('#ver=')) verArchivo(decodeURIComponent(location.hash.slice(5)));
+    if (location.hash.startsWith('#ver=')) verArchivo(...leerVer(location.hash));
     else if (!visor.hidden) cerrarVisor();
   });
 
@@ -788,5 +794,5 @@
   renderEquipo();
   renderVersiones();
 
-  if (location.hash.startsWith('#ver=')) verArchivo(decodeURIComponent(location.hash.slice(5)));
+  if (location.hash.startsWith('#ver=')) verArchivo(...leerVer(location.hash));
 })();
