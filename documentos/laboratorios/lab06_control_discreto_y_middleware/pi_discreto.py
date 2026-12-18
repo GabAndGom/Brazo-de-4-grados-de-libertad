@@ -28,7 +28,7 @@ import numpy as np
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.abspath(os.path.join(AQUI, '..', '..', '..', 'programas', 'gemelo-digital', 'app'))
-B = 1 / 200            # mm/(Hz s): 200 pulsos/mm (husillo de 5 mm, SUPUESTO)
+B = 1 / 200            # mm/(Hz s): 200 pulsos/mm (husillo de 5 mm, medido)
 TS = 0.025             # s, SMB34 = 25
 U_MAX = 5000.0         # Hz, máximo probado sin pérdida de pasos
 POLO = 0.9             # polo doble de lazo cerrado (constante de tiempo Ts / -ln 0.9 = 0,24 s)

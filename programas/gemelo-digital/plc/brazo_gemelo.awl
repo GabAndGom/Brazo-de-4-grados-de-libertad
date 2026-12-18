@@ -16,8 +16,8 @@ TITLE=Brazo XK-JS1-1 - programa para el gemelo digital (v1)
 //  VW1116 ciclo X/Y [us]           VB1141 firma 16#47
 //  VW1118 ciclo base [us]          VD1144 / VD1148 / VD1152 tramo en curso base / X / Y
 //                                  VW1156 / VW1158 ciclo en curso X/Y / base [us]
-// Sentidos: X+ con Q0.3 = 0 (adelante), Y+ con Q0.4 = 0 (arriba), base+ con Q0.2 = 0 (SUPUESTO).
-// Recorridos: X e Y 0..34000 pulsos (170 mm a 0.005 mm/pulso); base +-50000 pulsos (SUPUESTO).
+// Sentidos: X+ con Q0.3 = 0 (adelante), Y+ con Q0.4 = 0 (arriba), base+ con Q0.2 = 0 (medidos en la planta).
+// Recorridos: X e Y 0..34000 pulsos (170 mm a 0.005 mm/pulso); base +-50000 pulsos (190,3 pulsos/grado: unos +-263 grados).
 BEGIN
 Network 1 // Primer ciclo: salidas y PTO apagados, memoria de mando y estado en cero
 LD     SM0.1

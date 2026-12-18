@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Sin fechas en los textos. Avance de cada laboratorio para la sección «Laboratorios» de la página. estado del laboratorio: entregado | en curso | avance. estado de cada entregable: cumplido | parcial | pendiente. Las rutas son desde la raíz del repositorio; si una no existe, build-catalog.js avisa y la omite. Cifras solo medidas o calculadas: lo supuesto o simulado se dice en la nota.",
+  "_ayuda": "Sin fechas en los textos. Avance de cada laboratorio para la sección «Laboratorios» de la página. estado del laboratorio: entregado | en curso | avance. estado de cada entregable: cumplido | parcial | pendiente. Las rutas son desde la raíz del repositorio; si una no existe, build-catalog.js avisa y la omite. Cifras solo medidas o calculadas: lo simulado se dice en la nota.",
   "laboratorios": [
     {
       "n": 1,
@@ -226,7 +226,7 @@
         {
           "valor": "0,93–0,98",
           "texto": "K/K_nom: velocidad medida frente a la nominal del eje X",
-          "nota": "K_nom = 0,005 mm/(s·Hz) sale del paso de husillo de 5 mm, SUPUESTO"
+          "nota": "K_nom = 0,005 mm/(s·Hz) sale del paso de husillo de 5 mm, medido"
         },
         {
           "valor": "190,3 pulsos/°",
@@ -436,7 +436,7 @@
         {
           "valor": "1,59 mm",
           "texto": "error que el lazo abierto no ve ante pérdida de pasos; con encoder el PI lo corrige a 0",
-          "nota": "simulación con pérdida de pasos SUPUESTA"
+          "nota": "simulación con pérdida de pasos simulada"
         }
       ],
       "figuras": [

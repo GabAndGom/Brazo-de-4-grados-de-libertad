@@ -6,8 +6,8 @@
 Complementa lqr_brazo.py (que demuestra que no hay LQR de tres ejes con el hardware actual) con lo que SÍ se puede
 plantear eje por eje:
   1. Kr: para un integrador x(k+1) = x(k) + Ts b u(k), en régimen x = x + Ts b (-K x + Kr r)  =>  Kr = K.
-  2. Base (θ en grados, constante medida 190,3 pulsos/°) y carro (mm, 200 pulsos/mm SUPUESTO): K, polo y tiempos.
-  3. Qué pasa con la misma pérdida de pasos SUPUESTA del laboratorio 6 (5 % entre 40 y 70 mm) si x(k) es la
+  2. Base (θ en grados, constante medida 190,3 pulsos/°) y carro (mm, 200 pulsos/mm medidos): K, polo y tiempos.
+  3. Qué pasa con la misma pérdida de pasos simulada del laboratorio 6 (5 % entre 40 y 70 mm) si x(k) es la
      cuenta de pulsos (lo que hay hoy) o un encoder (propuesta).
 Con x(k) = cuenta, el LQR no corrige nada, pero sigue siendo útil: genera un perfil de velocidad que frena de forma
 exponencial al llegar, en lugar de llegar a la frecuencia máxima y parar en seco.
@@ -58,7 +58,7 @@ def main():
         L.append(f'   {eje:6s} {rho:8.0f} {K:9.1f} Hz/{unid:2s} {1 - TS * b * K:7.4f} {ref:6.0f} {unid:2s} {t5(xs, ref):10.2f} '
                  f'{np.abs(us).max():11.0f}')
     K = k_escalar(bxy, 1000)
-    L += ['', f'2. Carro 0 -> 100 mm con pérdida de pasos SUPUESTA ({PERDIDA * 100:.0f} % entre {ZONA[0]:.0f} y {ZONA[1]:.0f} mm), K = {K:.1f} Hz/mm',
+    L += ['', f'2. Carro 0 -> 100 mm con pérdida de pasos simulada ({PERDIDA * 100:.0f} % entre {ZONA[0]:.0f} y {ZONA[1]:.0f} mm), K = {K:.1f} Hz/mm',
           f'   {"x(k) medido con":28s} {"posición real final [mm]":>25s} {"error [mm]":>10s}']
     casos = {}
     for nombre, med in [('cuenta de pulsos (hoy)', 'cuenta'), ('encoder 0,01 mm (propuesta)', 'encoder')]:
@@ -75,7 +75,7 @@ def main():
     for (nombre, (xs, us)), col in zip(casos.items(), ['tab:orange', 'tab:green']):
         ax[0].plot(t, xs, color=col, label=nombre)
         ax[1].plot(t, us, color=col, label=nombre)
-    ax[0].axhspan(*ZONA, color='0.9', label='tramo con pérdida (SUPUESTO)')
+    ax[0].axhspan(*ZONA, color='0.9', label='tramo con pérdida (simulado)')
     ax[0].set(xlabel='t [s]', ylabel='posición real [mm]', title='LQR de un carro: posición real (simulación)', xlim=(0, 8))
     ax[1].set(xlabel='t [s]', ylabel='u(k) [Hz]', title='Frecuencia del tren: frenado exponencial', xlim=(0, 8))
     for a in ax:

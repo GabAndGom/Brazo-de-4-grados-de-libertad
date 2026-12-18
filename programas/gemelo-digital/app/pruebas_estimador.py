@@ -158,7 +158,7 @@ def autocalibracion():
         os.remove(brazo.CALIBRACION)
     except OSError:
         pass
-    print(f'autocalibracion X: factor {factor:.3f} (supuesto {perfil.est.DUTY}); tras 3 s de jog error {err:.2f} mm')
+    print(f'autocalibracion X: factor {factor:.3f} (nominal {perfil.est.DUTY}); tras 3 s de jog error {err:.2f} mm')
     return err
 
 

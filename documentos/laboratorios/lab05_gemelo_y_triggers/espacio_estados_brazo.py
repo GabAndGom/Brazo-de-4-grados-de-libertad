@@ -16,7 +16,7 @@ sigma = (k1, k2) es el estado de los relés K1 (Q0.5) y K2 (Q0.6): el sistema es
 
 Constantes (manual técnico, cap. 4 y 13):
     base: 190,3 pulsos/° medidos con transportador (26/10/2026)
-    carros: 1000 pulsos/vuelta / 5 mm por vuelta del husillo = 200 pulsos/mm  (paso de 5 mm: SUPUESTO)
+    carros: 1000 pulsos/vuelta / 5 mm por vuelta del husillo = 200 pulsos/mm  (paso de 5 mm, medido)
     J(q0) en el centro (0°, 85 mm, 85 mm): K.jacobiano() de web/js/cinematica.js con las cotas del modelo de
     Inventor (17/11/2026), theta en rad
 
@@ -28,7 +28,7 @@ import numpy as np
 from scipy.signal import cont2discrete
 
 K_THETA = 190.3 * 180 / np.pi          # pulsos/rad
-K_XY = 1000 / 5                        # pulsos/mm (SUPUESTO: husillo de 5 mm)
+K_XY = 1000 / 5                        # pulsos/mm (husillo de 5 mm, medido)
 b_t, b_xy = 1 / K_THETA, 1 / K_XY
 
 A = np.zeros((3, 3))

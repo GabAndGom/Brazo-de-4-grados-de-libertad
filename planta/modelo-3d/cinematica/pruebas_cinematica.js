@@ -78,7 +78,7 @@ ok(Math.min(...dets) > 1, 'hay una singularidad dentro del recorrido');
 const dir = __dirname;
 fs.writeFileSync(path.join(dir, 'parametros.json'), JSON.stringify({
   nota: 'Generado por pruebas_cinematica.js desde web/js/cinematica.js. No editar a mano.',
-  parametros: p, derivados: K.derivados, transmision: K.transmision, supuestos: K.supuestos
+  parametros: p, derivados: K.derivados, transmision: K.transmision
 }, null, 2) + '\n');
 
 const filas = ['sX_mm,sY_mm,phi_deg,r_mm,z_mm,pulsos_X,pulsos_Y'];

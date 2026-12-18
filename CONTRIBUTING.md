@@ -106,8 +106,8 @@ Los videos pesan demasiado para el repositorio (GitHub rechaza archivos de más 
 ## 6. Cinemática y modelo 3D
 
 Las medidas del brazo y la cinemática están en un solo archivo: `web/js/cinematica.js` (bloque `PARAMETROS`).
-Los valores marcados `SUPUESTO` todavía no se midieron en la planta. Al cambiar uno, actualizar lo que
-depende de él:
+Todas las cotas están corroboradas en la planta; cada comentario dice de dónde sale (Inventor, boceto,
+fabricante o medición). Al cambiar una, actualizar lo que depende de ella:
 
 ```bash
 node planta/modelo-3d/generar_modelo.js                          # modelo 3D (.glb)
@@ -116,8 +116,7 @@ python3 planta/modelo-3d/cinematica/graficas_cinematica.py  # figuras del inform
 ```
 
 - No editar a mano `brazo_xk-js1-1.glb` ni `parametros.json`: se generan.
-- Si una medida deja de ser `SUPUESTO`, poner en el comentario de dónde sale (boceto, foto o medición) y
-  quitarla de la lista `SUPUESTOS` del mismo archivo.
+- Toda medida nueva lleva en su comentario de dónde sale (Inventor, boceto, fabricante o medición).
 - Las librerías externas de la página se cargan solo desde CDN y con versión fija (por ejemplo
   `three@0.160.0`).
 

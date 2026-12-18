@@ -45,7 +45,7 @@
     "pasosMotor": 200,
     "micropasosXY": 5,
     "micropasosZ": 5,
-    "reduccionBase": 5,
+    "reduccionBase": 68.508,
     "fMaxPTO": 20000
   },
   "derivados": {
@@ -64,20 +64,9 @@
     "pulsosRevZ": 1000,
     "mmPorPulso": 0.005,
     "pulsosPorMm": 200,
-    "gradosPorPulso": 0.072,
-    "pulsosPorGrado": 13.88888888888889,
+    "gradosPorPulso": 0.005254860746190226,
+    "pulsosPorGrado": 190.3,
     "vMaxXY": 100,
-    "wMaxBase": 1440
-  },
-  "supuestos": [
-    "hEntreDiscos",
-    "holgura",
-    "recorridoX",
-    "recorridoY",
-    "thetaMin",
-    "thetaMax",
-    "pasoHusillo",
-    "micropasosZ",
-    "reduccionBase"
-  ]
+    "wMaxBase": 105.09721492380451
+  }
 }

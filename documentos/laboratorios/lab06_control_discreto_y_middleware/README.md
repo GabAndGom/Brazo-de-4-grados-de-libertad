@@ -10,7 +10,7 @@ Guía: [`guia_laboratorio_6.pdf`](../../guias/guia_laboratorio_6.pdf) · entrega
 |---|---|---|
 | Código fuente del PLC (.mwp) con interrupción y ecuación de diferencias | [`plc`](../../../programas/gemelo-digital/plc/) | parcial: brazo_gemelo.mwp + pi_lazo_flotante.awl (sin cargar en el PLC) |
 | Flujo del middleware (Python) con JSON e inserción en PostgreSQL | [`telemetria.py`](../../../programas/gemelo-digital/app/telemetria.py) | cumplido: probado con la planta real, 27 074 muestras sin duplicados ([auditoría](salida_auditoria_insercion.txt)) |
-| Bitácora lazo abierto frente a lazo cerrado | [`lazo_abierto_vs_cerrado.png`](lazo_abierto_vs_cerrado.png) | parcial: simulada (pérdida de pasos SUPUESTA); medirla requiere un sensor de posición |
+| Bitácora lazo abierto frente a lazo cerrado | [`lazo_abierto_vs_cerrado.png`](lazo_abierto_vs_cerrado.png) | parcial: simulada (pérdida de pasos simulada); medirla requiere un sensor de posición |
 | Informe del laboratorio | [`informe_lab06.pdf`](informe_lab06.pdf) | cumplido |
 
 ## Programas y material de soporte

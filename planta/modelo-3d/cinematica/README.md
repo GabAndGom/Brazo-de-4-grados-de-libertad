@@ -9,5 +9,5 @@ Gemelo digital geométrico del brazo: cinemática directa e inversa y su informe
 
 El módulo de cinemática que usa la página está en `web/js/cinematica.js` y el modelo 3D en `planta/modelo-3d/`.
 El levantamiento de medidas (fotos, planilla, medidas del modelo de Inventor) y las fuentes del informe están
-en [`../desarrollo/fuentes/modelo-3d/`](../desarrollo/fuentes/modelo-3d/). Las cotas marcadas **SUPUESTO**
-deben medirse en la planta.
+en [`../desarrollo/fuentes/modelo-3d/`](../desarrollo/fuentes/modelo-3d/). Todas las cotas están
+corroboradas en la planta.

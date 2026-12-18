@@ -1,7 +1,7 @@
 % LQR discreto del brazo (guía 7), en simulación. Equivalente de lqr_brazo.py.
 % Requiere Control System Toolbox (c2d, dlqr, ctrb). No ejecutado en la PC de desarrollo (sin MATLAB).
 Ts = 0.025;
-bt = 1/(190.3*180/pi);   bxy = 1/200;          % rad/pulso (medido) y mm/pulso (SUPUESTO husillo 5 mm)
+bt = 1/(190.3*180/pi);   bxy = 1/200;          % rad/pulso (medido) y mm/pulso (medido: husillo de 5 mm)
 A = zeros(3);  C = eye(3);  D = zeros(3, 2);
 
 % Hardware actual: K1 y K2 cerrados, X e Y con el mismo tren

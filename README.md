@@ -108,9 +108,9 @@ En el plano del brazo la movilidad es 2 (Grübler: 7 eslabones, 8 pares). Con el
 | Directa | $r = u_{50} + s_X + u_A + L_9\cos\varphi + d_g\cos\gamma$, $z = h_A + L_9\sin\varphi + d_g\sin\gamma$, con $\varphi(s_Y)$ y $\gamma(\varphi)$ de los dos lazos; $(X, Y) = r(\cos\theta, \sin\theta)$ |
 | Inversa | $\varphi$ por bisección y el resto analítico. Una solución válida por cada $\theta$, con aviso si la posición es inalcanzable |
 | Espacio de trabajo | $r$ de 399 a 667 mm, $z$ de 61 a 518 mm, $\theta$ ±175°. Sin singularidades |
-| Resolución | 0.005 mm/pulso (X, Y; drivers JMC 2M542-N a 1000 pulsos/rev) y 0.072 °/pulso (base, SUPUESTO) |
+| Resolución | 0.005 mm/pulso (X, Y; drivers JMC 2M542-N a 1000 pulsos/rev) y 190,3 pulsos/° en la base (0,00526 °/pulso, medido con transportador) |
 
-Las cotas del mecanismo vienen del modelo de Inventor del equipo (la cinemática reproduce su ensamble con 0,4 mm de error). Siguen siendo **SUPUESTOS**, a medir en la planta: paso del husillo de 5 mm/rev, micropasos del driver de la base, reducción 5:1 de la base y la posición de los finales de carrera. Los carros X e Y recorren 170 mm cada uno.
+Las cotas del mecanismo vienen del modelo de Inventor del equipo (la cinemática reproduce su ensamble con 0,4 mm de error) y se corroboraron en la planta: husillo de 5 mm/rev (200 pulsos/mm), base con 190,3 pulsos/° (reducción efectiva 68,5:1) y finales de carrera a 170 mm de recorrido en cada carro.
 
 - Desarrollo completo: [informe de cinemática y modelo 3D](planta/modelo-3d/informe/informe_cinematica_modelo_3d.pdf).
 - Ecuaciones resumidas: [cinematica_y_modelo_3d.md](documentos/desarrollo/notas/cinematica_y_modelo_3d.md).

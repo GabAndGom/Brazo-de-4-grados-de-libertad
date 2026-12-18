@@ -22,7 +22,7 @@ end
 
 % ------------------------------------------------------------ parámetros
 K_theta = 190.3*180/pi;          % pulsos/rad (medido)
-K_xy    = 1000/5;                % pulsos/mm (SUPUESTO: husillo de 5 mm)
+K_xy    = 1000/5;                % pulsos/mm (husillo de 5 mm, medido)
 bt = 1/K_theta;  bxy = 1/K_xy;
 A = zeros(3);  B = diag([bt bxy bxy]);  C = eye(3);  D = zeros(3);
 Ts = 0.025;

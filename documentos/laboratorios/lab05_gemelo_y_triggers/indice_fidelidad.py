@@ -30,7 +30,7 @@ import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.abspath(os.path.join(AQUI, '..', '..', '..'))
 CINEMATICA = os.path.join(RAIZ, 'web', 'js', 'cinematica.js')
-K_XY = 200.0          # pulsos/mm (SUPUESTO: husillo de 5 mm)
+K_XY = 200.0          # pulsos/mm (husillo de 5 mm, medido)
 TS = 0.025
 
 

@@ -16,7 +16,7 @@ Qué mide de verdad y qué no (léase antes de usar los resultados):
     informa: el instante en que empieza a moverse (bandera de tren ocupado) y el instante en que termina.
   * t_d (tiempo muerto) = desde que la PC envía la orden hasta que el PLC informa movimiento: incluye la
     latencia PPI (~155 ms por lectura) y el ciclo del PLC.
-  * K = velocidad media / f [mm/s por Hz]; el valor nominal es 1/200 = 0,005 (husillo de 5 mm, SUPUESTO).
+  * K = velocidad media / f [mm/s por Hz]; el valor nominal es 1/200 = 0,005 (husillo de 5 mm, medido).
     Una K menor indica pérdida de pasos solo si se compara con la posición REAL (calibre o final de carrera);
     con la cuenta de pulsos sola, K sale siempre nominal.
   * tau no se puede medir sin un sensor continuo de posición (encoder o regla lineal).
@@ -34,7 +34,7 @@ import urllib.request
 AQUI = os.path.dirname(os.path.abspath(__file__))
 DATOS = os.path.join(AQUI, 'datos')
 CLAVE = {'X': 'sX', 'Y': 'sY'}
-PPM = 200            # pulsos por mm (1000 pulsos/vuelta, husillo de 5 mm: SUPUESTO)
+PPM = 200            # pulsos por mm (1000 pulsos/vuelta, husillo de 5 mm, medido)
 
 
 class App:
