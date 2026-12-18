@@ -20,7 +20,7 @@ Guía: [`guia_laboratorio_6.pdf`](../../guias/guia_laboratorio_6.pdf) · entrega
 | Diseño del PI y prueba de lazo flotante | [`pi_discreto.py`](pi_discreto.py) |
 | Bitácora lazo abierto frente a cerrado (simulación con pérdida de pasos) | [`lazo_abierto_vs_cerrado.py`](lazo_abierto_vs_cerrado.py) · [salida](salida_lazo_abierto_vs_cerrado.txt) · [figura](lazo_abierto_vs_cerrado.png) |
 | Lo mismo en MATLAB | [`pi_discreto.m`](pi_discreto.m) |
-| Registro de la prueba de lazo flotante (emulador) | [`lazo_flotante_EMULADO.csv`](lazo_flotante_EMULADO.csv) |
+| Registro de la prueba de lazo flotante en el PLC | [`lazo_flotante_PLC_20261215_132838.csv`](lazo_flotante_PLC_20261215_132838.csv) |
 | Auditoría de inserción con la planta real (tarea 39) | [`auditoria_insercion.sql`](auditoria_insercion.sql) · [`salida_auditoria_insercion.txt`](salida_auditoria_insercion.txt) |
 | Middleware completo | [`app`](../../../programas/gemelo-digital/app/) |
 
