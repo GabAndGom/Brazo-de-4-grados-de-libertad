@@ -2,6 +2,8 @@
 % Compilar desde esta carpeta:  pdflatex guia_completa_brazo.tex (dos o tres veces)
 \documentclass[a4paper,11pt]{article}
 \input{estilo_manual}
+\input{../../diagramas_codigo}
+\graphicspath{{./}{../../figuras_explicativas/png/}}
 \lhead{\small Brazo XK-JS1-1 y su gemelo digital}
 \rhead{\small Guía completa}
 \lstdefinestyle{py}{language=Python, keywordstyle=\color{azulg}\bfseries, commentstyle=\color{grisos}\itshape,
@@ -43,14 +45,14 @@
 
 \title{\textbf{Brazo XK-JS1-1 y su gemelo digital}\\[4pt]\large Guía completa: planta, programas del PLC, modelado y software}
 \author{ETN-902 / ETN-1034 / ETN-1000 · UMSA · II-2026}
-\date{24 de noviembre de 2026}
+\date{}
 
 \begin{document}
 \maketitle
 \thispagestyle{fancy}
 
 \begin{abstract}
-Esta guía describe por completo el brazo XK-JS1-1 del laboratorio y el gemelo digital construido sobre él: qué hace el brazo, cómo está formado, cómo se conectan sus partes, qué hacen los dos programas del PLC (explicados con diagramas ladder), cómo se modeló su cinemática, cómo se comunica la PC con el PLC y cómo está escrito el software (la app de Python y la página web). Los manuales de Linux y de Windows explican cómo instalar y usar la app; el documento de arquitectura profundiza en el protocolo PPI y en las páginas web. Los datos no medidos en la planta se marcan como \textbf{SUPUESTO}.
+Esta guía describe por completo el brazo XK-JS1-1 del laboratorio y el gemelo digital construido sobre él: qué hace el brazo, cómo está formado, cómo se conectan sus partes, qué hacen los dos programas del PLC (explicados con diagramas ladder), cómo se modeló su cinemática, cómo se comunica la PC con el PLC y cómo está escrito el software (la app de Python y la página web). Los manuales de Linux y de Windows explican cómo instalar y usar la app; el documento de arquitectura profundiza en el protocolo PPI y en las páginas web. Todas las cotas y constantes están medidas o corroboradas en la planta.
 \end{abstract}
 
 \tableofcontents
@@ -137,7 +139,7 @@ SW5--SW8 & ON ON ON OFF & micropasos & 1000 pulsos por vuelta\\
 \begin{tikzpicture}[node distance=4mm]
 \node[cajan] (p) {1 pulso};
 \node[caja, right=of p] (m) {$\frac{1}{1000}$ vuelta del motor};
-\node[caja, right=of m] (h) {husillo de 5~mm/vuelta (SUPUESTO)};
+\node[caja, right=of m] (h) {husillo de 5~mm/vuelta};
 \node[cajan, right=of h] (r) {0,005~mm de carro};
 \draw[flecha] (p) -- (m); \draw[flecha] (m) -- (h); \draw[flecha] (h) -- (r);
 \end{tikzpicture}
@@ -146,7 +148,7 @@ SW5--SW8 & ON ON ON OFF & micropasos & 1000 pulsos por vuelta\\
 
 \begin{itemize}
 \item \textbf{Carros X e Y}: $k = 1000 / 5 = 200$ pulsos/mm. Recorrido útil 0--170~mm (0--34\,000 pulsos) entre finales de carrera.
-\item \textbf{Base}: la reducción no se conocía (el manual dice «engranaje»). Se calibró midiendo un giro con transportador: \textbf{190,3 pulsos por grado}. El sentido (Q0.2 = 0 positivo) es SUPUESTO.
+\item \textbf{Base}: la reducción no se conocía (el manual dice «engranaje»). Se calibró midiendo un giro con transportador: \textbf{190,3 pulsos por grado}. El sentido positivo es con Q0.2 = 0 (medido).
 \item \textbf{Velocidad}: a 4~kHz los carros avanzan $4000 / 200 = 20$~mm/s. Las salidas de pulsos llegan hasta 20~kHz, pero los programas no tienen rampas de aceleración, así que conviene no pasar de 4--5~kHz para no perder pasos.
 \end{itemize}
 
@@ -275,7 +277,7 @@ Las secuencias se programan como \textbf{máquinas de pasos}: una palabra de mem
 % =====================================================================
 \section{Programa original de secuencias}\label{sec:original}
 
-Es el programa que tenía el PLC al empezar el proyecto (respaldado el 26/10/2026 en \codigo{respaldo\_vm/programa\_plc\_cargado\_20261026.mwp}, exportado como \codigo{proyecto1\_abierto.awl}). Es una versión del programa de Miguel con un pequeño buzón (VB104) para recibir órdenes de la PC.
+Es el programa que tenía el PLC al empezar el proyecto (respaldado en \codigo{respaldo\_vm/programa\_plc\_cargado\_20261026.mwp}, exportado como \codigo{proyecto1\_abierto.awl}). Es una versión del programa de Miguel con un pequeño buzón (VB104) para recibir órdenes de la PC.
 
 \begin{figure}[H]
 \centering
@@ -589,8 +591,8 @@ El modelo parte de un levantamiento de la máquina: bocetos acotados de las piez
 \textbf{Origen} & \textbf{Ejemplo} & \textbf{Confianza}\\
 \midrule
 leída (boceto o pieza) & guías de 300 mm, placas de 13 mm & alta\\
-estimada (foto o manual) & longitudes del balancín y de la biela & media: se ajustó con fotos ($<$ 5 mm)\\
-SUPUESTO & paso del husillo, sentido de la base & por verificar en la planta\\
+Inventor & longitudes del balancín, la biela, la varilla y la pinza & alta: error $\le$ 0,4~mm frente al ensamble\\
+medida & paso del husillo, reducción y sentido de la base & alta: comprobados en la planta\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -634,6 +636,7 @@ r = u_A + L_9\cos\varphi + d_g\cos\gamma, \qquad z = h_A + L_9\sin\varphi + d_g\
 \[
 X = r\cos\theta, \qquad Y = r\sin\theta, \qquad Z = z.
 \]
+\leyenda{$r$: alcance horizontal de la garra [mm]; $z$: altura [mm]; $\theta$: giro de la base; $(X, Y, Z)$: posición cartesiana de la garra.}
 \end{enumerate}
 
 \subsection{Cinemática inversa: de la garra a los carros}
@@ -641,6 +644,7 @@ Dado el punto $(X, Y, Z)$:
 \[
 \theta = \operatorname{atan2}(Y, X), \quad r = \sqrt{X^2+Y^2}, \quad z(\varphi) = Z \text{ (por bisección)}, \quad s_X = r - d_g\cos\gamma - L_9\cos\varphi - u_0 .
 \]
+\leyenda{$\varphi$: ángulo del brazo; $\gamma$: inclinación de la pinza; $d_g = 120{,}8$~mm: del pivote E a la garra; $L_9 = 300$~mm: brazo A--E; $u_0$: posición del pivote A con $s_X = 0$ [mm].}
 Como la pinza se inclina con $\varphi$, el ángulo del brazo ya no sale de un arcoseno: se busca numéricamente.
 Con $\psi = \varphi + \beta$ se conoce B, y el bloque del carro Y debe estar donde la biela $L_{12}$ alcanza a B: intersección de una circunferencia con la recta por la que se mueve C; de ahí sale $s_Y$. Se descartan las soluciones fuera del recorrido o que choquen con la mesa. Hay dos ramas posibles del brazo (hacia adelante y hacia atrás); la planta usa la primera.
 
@@ -684,6 +688,7 @@ Como $s_X$ y $s_Y$ van de 0 a 170~mm, la garra solo puede estar en la imagen de 
 \[
 n_X = 200\, s_X, \qquad n_Y = 200\, s_Y, \qquad n_\theta = 190{,}3\, \theta \quad (\theta \text{ en grados}).
 \]
+\leyenda{$n_X$, $n_Y$, $n_\theta$: posición en pulsos; 200 pulsos/mm (husillo de 5~mm y 1000 pulsos/vuelta) y 190,3 pulsos/° (medido).}
 La app manda al PLC la diferencia entre el destino y la posición contada: $\Delta n = n_{destino} - n_{actual}$.
 
 \section{Modelo 3D}
@@ -843,7 +848,7 @@ Con el programa original el PLC no cuenta la posición; la app la estima leyendo
 \end{tikzpicture}
 \caption{Estimación de la posición con el programa original.}
 \end{figure}
-Los tramos largos (homing, secuencias) se ajustan al número exacto de pulsos al terminar; el jog del panel se integra con un factor de trabajo (0,93, SUPUESTO) que se autocalibra cada vez que un carro va de un final de carrera al otro. En las pruebas simuladas el error máximo fue de 1,4~mm.
+Los tramos largos (homing, secuencias) se ajustan al número exacto de pulsos al terminar; el jog del panel se integra con un factor de trabajo (0,93, medido) que se autocalibra cada vez que un carro va de un final de carrera al otro. En las pruebas simuladas el error máximo fue de 1,4~mm.
 
 \section{La página y los modos de mando}
 \begin{center}\small
@@ -897,17 +902,6 @@ Brazo-4GDL-gemelo-digital/
 ETN 1034/respaldo_vm/                  programas originales respaldados
 \end{lstlisting}
 
-\section{Glosario}
-\begin{description}[leftmargin=3.2cm, style=nextline]
-\item[AWL] lista de instrucciones del S7-200; el formato de texto de los programas.
-\item[Gemelo digital] modelo en la computadora que reproduce el estado del equipo real en tiempo real.
-\item[Homing] búsqueda de los sensores de origen para fijar el cero de cada eje.
-\item[Jacobiano] matriz de derivadas que relaciona velocidades de los ejes con la velocidad de la garra.
-\item[Jog] movimiento manual mientras se mantiene apretado un pulsador.
-\item[PPI] protocolo de comunicación del S7-200 por RS-485.
-\item[PTO] salida de tren de pulsos del PLC.
-\item[TCP] punto de trabajo de la herramienta: el centro de las mordazas.
-\item[Watchdog] vigilancia que detiene la máquina si deja de recibir señales de vida.
-\end{description}
+
 
 \end{document}

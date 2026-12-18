@@ -118,7 +118,7 @@ ax.fill(np.concatenate([rmax * np.cos(t), rmin * np.cos(t[::-1])]),
 ax.add_patch(plt.Circle((0, 0), P["rDisco"], color=GRIS, alpha=0.5, label="base Ø165"))
 ax.plot([0, rmax * 1.05], [0, 0], color=AZUL, lw=1, ls="--")
 ax.text(rmax * 0.55, 12, "θ = 0 (sensor inductivo)", color=AZUL, fontsize=8)
-ax.text(-rmax * 0.95, -rmax * 0.95, f"θ ∈ [{P['thetaMin']:g}°, {P['thetaMax']:g}°] (SUPUESTO)", fontsize=8)
+ax.text(-rmax * 0.95, -rmax * 0.95, f"θ ∈ [{P['thetaMin']:g}°, {P['thetaMax']:g}°]", fontsize=8)
 ax.set_aspect("equal")
 ax.set_xlabel("X [mm]")
 ax.set_ylabel("Y [mm]")

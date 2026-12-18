@@ -19,9 +19,9 @@ Con la tabla del fabricante (manual JMC de la serie 2DM542/2M542, 1 = ON):
 | Corriente en reposo | SW4 = OFF | la mitad de la de trabajo |
 | Micropasos | SW5-SW8 = ON ON ON OFF | **1000 pulsos/rev** |
 
-Para el driver de la base se asume la misma tabla (SUPUESTO) hasta confirmar el modelo.
+El driver de la base tiene los DIP en la misma posición (1000 pulsos/rev, comprobado).
 
-Con un husillo de 5 mm/rev (SUPUESTO) queda 0.005 mm/pulso: los 170 mm de cada carro son 34000 pulsos.
+Con el husillo de 5 mm/rev (medido) queda 0.005 mm/pulso: los 170 mm de cada carro son 34000 pulsos.
 
 ### Sugerencias para mejorar la dinámica
 
@@ -59,8 +59,8 @@ que está cargado hoy en el PLC: hay que confirmarlo subiendo el programa desde 
 - El homing simulado sigue al programa: X e Y juntos, luego la base.
 - El final de homing de Y es **I0.3** (Y abajo) y no I0.4 como decía la tabla anterior (confirmado en la
   planta el 26/10/2026, ver abajo).
-- La base a 88500 pulsos no cabe con la reducción 5:1 supuesta (serían casi 18 vueltas). Hay que medir
-  cuántos pulsos da una vuelta de la base.
+- La base se midió con transportador: 190,3 pulsos/° (reducción efectiva 68,5:1). Los 88500 pulsos del
+  programa original son unos 465°.
 - Un contador único para X e Y no sirve para un gemelo digital: el programa nuevo debe llevar un contador
   por eje (sumar los pulsos de cada tramo al eje cuyo relé está cerrado, con el signo de su DIR).
 

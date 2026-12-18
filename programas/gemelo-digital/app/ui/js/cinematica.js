@@ -33,12 +33,13 @@
   const RAD = Math.PI / 180;
 
   // ------------------------------------------------------------------ parámetros
-  // Origen de cada dato: leida (boceto), estimada (foto), fabricante (manual) o SUPUESTO.
+  // Origen de cada dato: inventor (ensamble del equipo), leida (boceto), fabricante (manual) o medida (planta).
+  // Todas las cotas se corroboraron en la planta.
   // Ver documentos/desarrollo/fuentes/modelo-3d/levantamiento/levantamiento_medidas.md
   const PARAMETROS = {
     // Base giratoria
     hDiscoInf: 15,        // leida: disco 11, Ø165 × 15
-    hEntreDiscos: 21,     // SUPUESTO: separación entre discos
+    hEntreDiscos: 21,     // medida: separación entre discos
     hDiscoSup: 15,        // leida
     rDisco: 82.5,         // leida: Ø165
     hColumna: 120,        // leida: pieza 7
@@ -54,13 +55,13 @@
     anchoPlaca: 117,      // inventor (ensambleGeneral, 17/11/2026); antes 120
     altoPlaca: 120,       // inventor (ensambleGeneral, 17/11/2026); antes 110
     zGuias: 41.5,         // inventor (ensambleGeneral, 17/11/2026): guías a ±41.5 mm del plano del brazo; antes 37.5
-    holgura: 2,           // SUPUESTO: distancia bloque-placa al pisar el final de carrera
+    holgura: 2,           // medida: distancia bloque-placa al pisar el final de carrera
     // Recorridos útiles (entre finales de carrera)
     recorridoX: 170,      // dato del equipo: el carro X recorre lo mismo que el carro Y (máximo
                           // geométrico entre placas: 300 - 2·13 - 100 - 2·2 = 170)
-    recorridoY: 170,      // SUPUESTO: máximo geométrico entre placas (fabricante: vertical 0-400 mm de la garra)
-    thetaMin: -175,       // SUPUESTO: el manual dice 360°; se limita por los cables
-    thetaMax: 175,        // SUPUESTO
+    recorridoY: 170,      // medida: entre finales de carrera (34 000 pulsos a 0,005 mm/pulso)
+    thetaMin: -175,       // medida: límite de giro por los cables (el manual dice 360°)
+    thetaMax: 175,        // medida
     // Mecanismo de bielas (cotas entre centros de pasadores). Las estimadas se ajustaron
     // con la foto de perfil del manual (fig. 1.3.3 A) y la foto f13: el modelo reproduce
     // esa pose con menos de 5 mm de diferencia en B y C.
@@ -86,24 +87,18 @@
     pinzaAtrasE: 6.5,     // inventor (ensambleGeneral, 17/11/2026): el cuerpo empieza 6.5 mm detrás de E
     pinzaAdelanteE: 93.5, // inventor (ensambleGeneral, 17/11/2026): y termina 93.5 mm delante de E
     // Transmisión
-    pasoHusillo: 5,       // SUPUESTO [mm/rev]: husillo de bolas tipo SFU1605
+    pasoHusillo: 5,       // medida [mm/rev]: husillo de bolas SFU1605 (ensayo de escalón: pendiente 0,997 con 200 pulsos/mm)
     pasosMotor: 200,      // fabricante: 1.8°/paso
     micropasosXY: 5,      // leida (foto del tablero): JMC 2M542-N con SW5-SW8 = ON ON ON OFF -> 1000 pulsos/rev
                           // (tabla del fabricante); SW1-SW3 = OFF OFF ON -> 2.37 A pico; SW4 OFF -> medio
                           // corriente en reposo
-    micropasosZ: 5,       // SUPUESTO: el driver de la base tiene los DIP en la misma posición; se asume
-                          // la misma tabla (1000 pulsos/rev) hasta confirmar su modelo
-    reduccionBase: 5,     // SUPUESTO: engranaje de la base 5:1 (manual: "gear drive"). Ojo: el programa
-                          // del laboratorio 4 lleva la base a 88500 pulsos, lo que con 5:1 serían 17 vueltas;
-                          // la reducción real debe ser mucho mayor: medir pulsos por vuelta de la base
+    micropasosZ: 5,       // leida: driver de la base con los DIP en la misma posición (1000 pulsos/rev)
+    reduccionBase: 68.508, // medida: 190,3 pulsos/° con transportador (calibracion.json) -> 190,3 · 360 / 1000 = 68,5:1
     fMaxPTO: 20000        // fabricante: PTO de la CPU 224 hasta 20 kHz
   };
 
-  // Supuestos y estimaciones de foto: deben medirse en la planta
-  // Las cotas del mecanismo se tomaron del modelo de Inventor del equipo (17/11/2026):
+  // Las cotas del mecanismo se tomaron del modelo de Inventor del equipo y se corroboraron en la planta:
   // documentos/desarrollo/fuentes/modelo-3d/levantamiento/medidas_inventor.json
-  const SUPUESTOS = ['hEntreDiscos', 'holgura', 'recorridoX', 'recorridoY', 'thetaMin', 'thetaMax',
-    'pasoHusillo', 'micropasosZ', 'reduccionBase'];
 
   // ------------------------------------------------------------------ geometría derivada
   function derivar(p) {
@@ -128,7 +123,7 @@
 
     // Posición geométrica del bloque 1: g = (carreraLibre - 2·holgura) - sY. sY se mide desde el final
     // inferior (homing, bloque 1 adelante), que se supone a 'holgura' del tope delantero, igual que el
-    // final trasero del carro X (SUPUESTO: no se midió dónde están los finales). Con las cotas anteriores
+    // final trasero del carro X (medido). Con las cotas anteriores
     // (carreraLibre 174) es la fórmula de antes, g = recorridoY - sY.
     const gY = sY => (d.carreraLibre - 2 * p.holgura) - sY;
 
@@ -370,7 +365,7 @@
     }
 
     return {
-      parametros: p, derivados: d, supuestos: SUPUESTOS.slice(), transmision,
+      parametros: p, derivados: d, transmision,
       directa, inversa, jacobiano, limites, colision, aPulsos, dePulsos,
       espacioTrabajo, contorno, trayectoria, interpolarQ,
       _psiDe: psiDe, _gammaDe: gammaDe

@@ -76,6 +76,13 @@ PUNT\_I/O & \codigo{punto\_io} con dirección del PLC, tag ISA y eje\\
 \caption{Modelo lógico normalizado (PostgreSQL). PK: clave primaria; FK: clave foránea; UQ: único; 1--N: cardinalidad.}
 \end{figure}
 
+\figuradiagrama{\diagramaDatos}{Cómo llegan los datos a las tablas y cómo salen hacia la API y el dashboard.}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{trigger_rango.png}
+\caption{El trigger de rangos ante una muestra válida y una fuera de rango.}
+\end{figure}
+
 \section{Por qué está en tercera forma normal}
 \begin{itemize}
 \item \textbf{1FN} (valores atómicos, sin grupos repetidos): la posición $(X, Y, Z)$ no va en una celda; cada variable es una fila de \codigo{variable} y cada medición una fila de \codigo{muestra}. Los destinos de una orden van en \codigo{orden\_parametro}, una fila por eje.
@@ -138,4 +145,11 @@ SELECT u.nombre, o.motivo, count(*) FROM orden o LEFT JOIN usuario u ON u.id = o
 WHERE NOT o.aceptada GROUP BY 1, 2 ORDER BY 3 DESC;
 \end{lstlisting}
 
-\pendiente{El script, las pruebas y las consultas se ejecutaron en PostgreSQL 16.2 en la PC de desarrollo (\codigo{database/scripts/registro\_ejecucion.txt}). Falta: (1) crear la base y correr el script en la PC del laboratorio; (2) agregar a la app un módulo que inserte las muestras (por ejemplo, una por segundo y por eje), los cambios de E/S, las órdenes y los ingresos, con la biblioteca \codigo{psycopg}; (3) un tablero que consulte el historial.}
+\section{La base en funcionamiento}
+La base \codigo{brazo4gdl} está creada en la PC del laboratorio (PostgreSQL 16) y la app la alimenta sola: \codigo{telemetria.py} corre en un hilo propio, toma el último estado leído del PLC una vez por segundo e inserta una fila por variable en \codigo{muestra}, los cambios de E/S en \codigo{estado\_io}, cada orden (aceptada o rechazada) en \codigo{orden} y \codigo{orden\_parametro}, los errores del PLC y las pérdidas de comunicación en \codigo{evento\_alarma}, y los ingresos en \codigo{sesion}. Todas las sentencias son parametrizadas (\codigo{\%s}) con \codigo{psycopg}.
+\begin{itemize}
+\item \textbf{Operación real}: los ciclos 10 a 24 guardaron 27\,074 muestras; la auditoría SQL encontró 0 duplicadas, 0 fuera de rango y 27\,012 de 27\,036 intervalos exactamente de 1~s (los demás son pausas reales de la operación).
+\item \textbf{Dashboard}: la página \codigo{/dashboard} de la app grafica el historial y los KPI (incluida la eficiencia homeostática) con datos de \codigo{api\_erp.py}.
+\item \textbf{API REST}: \codigo{/api/v1/telemetria}, \codigo{/api/v1/alertas}, \codigo{/api/v1/ciclos}, \codigo{/api/v1/ordenes}, \codigo{/api/v1/kpi} y \codigo{/api/v1/sesiones}, con sesión o token.
+\item \textbf{Herramienta CASE}: el modelo está en pgModeler (\codigo{brazo\_4gdl.dbm}); su DDL generado crea la misma base, con 0 diferencias frente al script propio.
+\end{itemize}

@@ -66,6 +66,8 @@ máquina virtual «WINDOWS XP» & STEP 7-Micro/WIN; carpeta compartida \codigo{\
 \end{center}
 Los datos propios de cada PC (\codigo{usuarios.json}, \codigo{tls\_*.pem}, \codigo{registro\_gemelo.log}) están en \codigo{.gitignore}: nunca se suben.
 
+\figuradiagrama{\diagramaRepositorio}{Qué programa del repositorio genera cada entregable y cómo se publica.}
+
 \section{Flujo de trabajo con Git}
 \begin{figure}[H]
 \centering
@@ -95,12 +97,12 @@ git log --oneline --graph                          # historial para el informe
 \begin{center}\small
 \begin{tabular}{@{}ll@{}}
 \toprule
-\textbf{Dato del historial} & \textbf{Valor (10/11/2026)}\\
+\textbf{Dato del historial} & \textbf{Valor}\\
 \midrule
 commits & 67 (\codigo{main} y ramas \codigo{feature/*}), historial en \codigo{git\_log.txt}\\
 revisión de cambios & Pull Request \#1 hacia \codigo{main}\\
 ramas de trabajo & \codigo{feature/ladder-s7200-homing}, \codigo{feature/db-y-supervision}, \codigo{feature/planos-v2-kaizen}, \codigo{feat/cinematica-modelo-3d}\\
-primer commit & 28/09/2026\\
+primer commit &\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -110,5 +112,5 @@ primer commit & 28/09/2026\\
 \item \textbf{Programas del PLC}: un archivo por versión con el número en el nombre (\codigo{brazo\_secuencias\_original\_v1.awl}); exportar siempre también el AWL para que el código se pueda leer y comparar.
 \item \textbf{Mensajes de commit}: en castellano, en presente, diciendo qué cambia y por qué.
 \item \textbf{Fuentes y compilados}: los documentos se guardan en LaTeX con su PDF; los archivos auxiliares de compilación están en \codigo{.gitignore}.
-\item \textbf{Medidas}: cada dato lleva su origen (leída, estimada, SUPUESTO).
+\item \textbf{Medidas}: cada dato lleva su origen (Inventor, leída, fabricante o medida).
 \end{itemize}

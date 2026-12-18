@@ -23,52 +23,6 @@ Este informe explica con detalle, y con las fórmulas deducidas paso a paso, por
 \end{itemize}
 
 % =====================================================================================================
-\section{Cómo leer este informe: términos y símbolos}
-\subsection{Términos}
-\begin{glosario}
-Estado & Conjunto mínimo de variables que resume todo lo que el sistema «recuerda». En el brazo: el ángulo de la base y la posición de los dos carros.\\
-Realimentación de estados & Ley de control que calcula la acción a partir de \emph{todo} el estado medido, no solo de un error.\\
-LQR & Regulador cuadrático lineal: método que calcula la ganancia de realimentación que minimiza un costo que pesa el error y el esfuerzo.\\
-Controlable & Un sistema es controlable si con la entrada se lo puede llevar desde cualquier estado a cualquier otro.\\
-Estabilizable & Más débil que controlable: lo que la entrada no puede mover tiene que apagarse solo.\\
-Observable & Se puede deducir el estado completo a partir de las mediciones disponibles.\\
-Autovalor (polo) & Número que describe un modo del sistema; en tiempo discreto, si su módulo es menor que 1 el modo se apaga.\\
-Rango de una matriz & Cantidad de columnas (o filas) linealmente independientes: cuántas direcciones distintas genera.\\
-Ecuación de Riccati & Ecuación matricial cuya solución $P$ da la ganancia óptima del LQR.\\
-Precompensación & Ganancia $K_r$ que multiplica la referencia para que el sistema la siga sin error.\\
-Tren de pulsos compartido & La salida Q0.1 del PLC alimenta a los dos carros; los relés K1 y K2 solo la conectan o la cortan.\\
-RBAC & Control de acceso basado en roles: los permisos se asignan a roles y cada usuario tiene un rol.\\
-Hash & Resumen de una contraseña que no se puede invertir: se guarda el hash, nunca la contraseña.\\
-Sal & Valor aleatorio que se mezcla con la contraseña antes del hash, para que dos contraseñas iguales den hashes distintos.\\
-PBKDF2 & Función que aplica el hash muchas veces (aquí 200\,000) para que probar contraseñas por fuerza bruta sea lento.\\
-Token & Valor aleatorio largo que el servidor entrega al ingresar; las peticiones siguientes lo presentan en lugar de la contraseña.\\
-Cookie HttpOnly / SameSite & Opciones de la cookie de sesión: HttpOnly impide que un script de la página la lea; SameSite=Strict impide que otra página la use.\\
-Bearer & Forma de enviar el token en la cabecera HTTP \codigo{Authorization: Bearer <token>}.\\
-401, 403, 200 & Códigos HTTP: 401 sin sesión válida; 403 sesión válida pero sin permiso; 200 petición correcta.\\
-Dashboard & Panel web con indicadores, gráficos y tablas de la operación.\\
-KPI & Indicador clave de desempeño.\\
-\end{glosario}
-
-\subsection{Símbolos}
-\begin{simbolos}
-$\mathbf{x}(k)$ & vector de estado $(\theta, s_X, s_Y)$ en la muestra $k$ & rad o °, mm\\
-$\mathbf{u}(k)$ & vector de entradas $(f_0, f_1)$: frecuencia del tren de la base y del tren compartido & Hz\\
-$G$, $H$ & matrices del modelo discreto $\mathbf{x}(k+1) = G\mathbf{x}(k) + H\mathbf{u}(k)$ & --\\
-$\kappa_1, \kappa_2$ & estado de los relés K1 y K2 (1 cerrado, 0 abierto) & --\\
-$b_\theta$, $b_{XY}$ & avance por pulso de la base y de los carros & rad/pulso, mm/pulso\\
-$T_s$ & periodo de muestreo (25~ms) & s\\
-$h$ & $h = bT_s$, avance por Hz en un periodo (modelo de un eje) & mm/Hz o °/Hz\\
-$Q$, $R$ & matrices de ponderación del error de estado y del esfuerzo & --\\
-$J$ & costo que minimiza el LQR & --\\
-$P$ & solución de la ecuación de Riccati & --\\
-$K$ & ganancia de realimentación & Hz/mm, Hz/° o Hz/rad\\
-$K_r$ & ganancia de precompensación de la referencia & igual que $K$\\
-$\rho$ & parámetro de sintonía de un eje: $R = 1/\rho^2$ & Hz/mm\\
-$r$ & referencia (posición deseada) & mm o °\\
-$\lambda$ & autovalor & --\\
-$\eta_H$ & eficiencia homeostática (KPI) & --\\
-\end{simbolos}
-
 % =====================================================================================================
 \section{Punto de partida}
 Los laboratorios 4 y 5 dejaron el modelo de estado del brazo y su análisis estructural:
@@ -85,7 +39,7 @@ El laboratorio 6 agregó que la cuenta de pulsos no es una medición del estado:
 \item del lado de cómputo: dashboard sobre la base real, roles con los nombres de la guía y certificado de seguridad automatizado.
 \end{enumerate}
 
-\paragraph{Alcance y limitaciones.} Todos los resultados del LQR son de \textbf{simulación} con el modelo identificado: el brazo no tiene sensor de posición para medir $\mathbf{x}(k)$. La constante de los carros, 200 pulsos/mm, sale de un paso de husillo de 5~mm \textbf{supuesto}; la de la base, 190,3 pulsos/°, está medida con transportador. Las pruebas de seguridad se hicieron con la app en modo PLC simulado, para que ninguna orden de prueba pudiera mover el brazo.
+\paragraph{Alcance y limitaciones.} Todos los resultados del LQR son de \textbf{simulación} con el modelo identificado: el brazo no tiene sensor de posición para medir $\mathbf{x}(k)$. La constante de los carros, 200 pulsos/mm, sale del paso de husillo de 5~mm, medido; la de la base, 190,3 pulsos/°, está medida con transportador. Las pruebas de seguridad se hicieron con la app en modo PLC simulado, para que ninguna orden de prueba pudiera mover el brazo.
 
 % =====================================================================================================
 \section{Marco teórico}
@@ -100,6 +54,7 @@ Cada eje cumple, en tiempo discreto con retención de orden cero (laboratorio 6)
 \underbrace{T_s\begin{pmatrix} b_\theta & 0\\ 0 & \kappa_1 b_{XY}\\ 0 & \kappa_2 b_{XY}\end{pmatrix}}_{H(\kappa_1,\kappa_2)}
 \begin{pmatrix} f_0\\ f_1\end{pmatrix}_{k}
 \]
+\leyenda{$\mathbf{x}(k) = (\theta, s_X, s_Y)$: estado, posición de la base [rad] y de los carros [mm]; $G$: matriz de estado discreta (identidad: cada eje es un integrador); $H$: matriz de entrada; $f_0$, $f_1$: frecuencias de los trenes PTO0 (base) y PTO1 (carros) [Hz]; $T_s = 0{,}025$~s.}
 con $b_\theta = 1/(190{,}3\cdot180/\pi) = 9{,}17\cdot10^{-5}$~rad/pulso y $b_{XY} = 0{,}005$~mm/pulso.
 \significa{$G = I$ porque sin pulsos nada se mueve: cada posición se queda igual de una muestra a la siguiente. Toda la dinámica está en $H$. La primera columna de $H$ dice que $f_0$ solo mueve la base. La segunda dice que $f_1$ mueve al carro X si $\kappa_1 = 1$ y al carro Y si $\kappa_2 = 1$, \textbf{con el mismo valor}: hay tres estados y solo dos entradas.}
 
@@ -108,12 +63,14 @@ La ley de realimentación de estados es $\mathbf{u}(k) = -K\,\mathbf{x}(k)$: cad
 \[
 J = \sum_{k=0}^{\infty}\Big(\mathbf{x}^T(k)\,Q\,\mathbf{x}(k) + \mathbf{u}^T(k)\,R\,\mathbf{u}(k)\Big).
 \]
+\leyenda{$J$: costo total; $Q$: peso del error de estado (matriz simétrica, semidefinida positiva); $R$: peso del esfuerzo de control (definida positiva); $\mathbf{u}(k)$: frecuencias pedidas [Hz].}
 \significa{$\mathbf{x}^TQ\mathbf{x}$ es una medida del error de estado acumulado y $\mathbf{u}^TR\mathbf{u}$ del esfuerzo del actuador. $Q$ y $R$ son las «tarifas»: si el error es caro ($Q$ grande) el LQR da un lazo rápido que gasta mucho; si el esfuerzo es caro ($R$ grande) da un lazo suave. El LQR encuentra el mejor compromiso entre ambos.}
 
 \paragraph{De dónde sale la fórmula de $K$.} Se supone que el costo óptimo desde un estado $\mathbf{x}$ es una forma cuadrática, $J^*(\mathbf{x}) = \mathbf{x}^TP\mathbf{x}$. En una muestra se paga el costo de esa muestra más el costo óptimo desde el estado siguiente:
 \[
 J^*(\mathbf{x}) = \min_{\mathbf{u}}\Big[\mathbf{x}^TQ\mathbf{x} + \mathbf{u}^TR\mathbf{u} + (G\mathbf{x} + H\mathbf{u})^TP\,(G\mathbf{x} + H\mathbf{u})\Big].
 \]
+\leyenda{$J^*(\mathbf{x}) = \mathbf{x}^TP\mathbf{x}$: costo mínimo desde el estado $\mathbf{x}$; $P$: matriz de costo (solución de Riccati).}
 Derivando respecto de $\mathbf{u}$ e igualando a cero:
 \[
 2R\mathbf{u} + 2H^TP\,(G\mathbf{x} + H\mathbf{u}) = 0
@@ -122,10 +79,12 @@ Derivando respecto de $\mathbf{u}$ e igualando a cero:
 \;\Longrightarrow\;
 \mathbf{u} = -\underbrace{(R + H^TPH)^{-1}H^TPG}_{K}\,\mathbf{x}.
 \]
+\leyenda{$K$: matriz de ganancias del LQR; la ley de control es $\mathbf{u} = -K\mathbf{x}$.}
 Sustituyendo esa $\mathbf{u}$ y exigiendo que el resultado sea $\mathbf{x}^TP\mathbf{x}$ para todo $\mathbf{x}$ se obtiene la \textbf{ecuación algebraica de Riccati discreta}:
 \[
 P = G^TPG - G^TPH\,(R + H^TPH)^{-1}H^TPG + Q.
 \]
+\leyenda{ecuación algebraica discreta de Riccati: la incógnita es $P$; $G$, $H$, $Q$ y $R$ son datos.}
 \paragraph{Cuándo existe una solución útil.} La ecuación de Riccati tiene una solución que estabiliza el lazo si el par $(G, H)$ es \textbf{estabilizable}: todo modo que la entrada no pueda mover debe ser estable por sí solo ($|\lambda| < 1$). Además, la ley necesita $\mathbf{x}(k)$ \textbf{medido} o estimado con un observador, lo que exige que el sistema sea observable con los sensores disponibles.
 
 \subsection{Controlabilidad y rango}
@@ -140,6 +99,7 @@ x_{ss} = x_{ss} + h\,(-Kx_{ss} + K_r r)
 \;\Longrightarrow\;
 x_{ss} = \frac{K_r}{K}\,r .
 \]
+\leyenda{$x_{ss}$: posición en régimen permanente [mm]; $r$: referencia [mm]; $K_r$: ganancia de prealimentación de la referencia.}
 Para que $x_{ss} = r$ hace falta $\boxed{K_r = K}$.
 \significa{Como la planta ya tiene un integrador, no hace falta agregar otro al controlador: basta multiplicar la referencia por la misma ganancia del estado. La ley queda $u = K\,(r - x)$, un proporcional sobre el error, pero con $K$ calculada de forma óptima.}
 
@@ -173,10 +133,12 @@ Si se quiere que X avance a 2~kHz y Y a 4~kHz al mismo tiempo, no hay forma: los
 \[
 \mathbf{h}_1 = T_s\,(b_\theta,\ 0,\ 0)^T, \qquad \mathbf{h}_2 = T_s\,(0,\ b_{XY},\ b_{XY})^T .
 \]
+\leyenda{$\mathbf{h}_1$, $\mathbf{h}_2$: columnas de $H$ (efecto de cada tren de pulsos sobre los tres ejes); $b_\theta$ [rad/pulso] y $b_{XY}$ [mm/pulso]: constantes medidas.}
 Como $G = I$, $GH = G^2H = H$, y la matriz de controlabilidad es $[H\ H\ H]$: tiene solo dos columnas distintas, así que su \textbf{rango es 2 de 3}. Hay una dirección a la que la entrada no llega. Para encontrarla se mira la diferencia entre los carros, $w = s_X - s_Y$:
 \[
 w(k+1) = s_X(k+1) - s_Y(k+1) = \big[s_X(k) + T_sb_{XY}f_1(k)\big] - \big[s_Y(k) + T_sb_{XY}f_1(k)\big] = w(k).
 \]
+\leyenda{$w$: diferencia entre las posiciones de los carros X e Y [mm]; $f_1$: frecuencia del único tren de pulsos que comparten [Hz].}
 \significa{La frecuencia $f_1$ se cancela: haga lo que haga el controlador, la diferencia entre los dos carros se queda exactamente igual. Es un modo del sistema que la entrada no puede tocar, y su autovalor es $\lambda = 1$ (ni crece ni decae). Como no es estable por sí solo ($|\lambda| = 1$, no menor que 1), el par $(G, H)$ \textbf{no es estabilizable} y no existe un LQR que estabilice los tres ejes.}
 Con un solo relé cerrado el problema es el mismo con otro modo: el carro cuyo relé está abierto no recibe pulsos y su posición tampoco se puede mover.
 
@@ -184,10 +146,22 @@ Con un solo relé cerrado el problema es el mismo con otro modo: el carro cuyo r
 \[
 Q = \operatorname{diag}\!\Big(\frac{1}{(1^\circ)^2},\ \frac{1}{\text{mm}^2},\ \frac{1}{\text{mm}^2}\Big), \qquad R = \operatorname{diag}\!\Big(\frac{1}{(2500~\text{Hz})^2},\ \frac{1}{(2500~\text{Hz})^2}\Big).
 \]
+\leyenda{pesos de Bryson: $1/(\text{error aceptable})^2$ en $Q$ y $1/(\text{acción aceptable})^2$ en $R$.}
 \significa{Esta $Q$ dice que un error de 1° en la base «cuesta» lo mismo que 1~mm en un carro; esta $R$ dice que una frecuencia de 2500~Hz es un esfuerzo «aceptable» de referencia. Son ponderaciones de diseño, no medidas.}
 El algoritmo devuelve una $K$, pero los autovalores del lazo cerrado $G - HK$ son $0{,}72$, $0{,}65$ y $\mathbf{1{,}00}$. El autovalor en 1 es exactamente el modo $s_X - s_Y$: ninguna $K$ lo mueve.
 
 \paragraph{Razón 4: aunque existiera, no habría $\mathbf{x}(k)$.} La ley $u = -K\mathbf{x}$ necesita medir el estado. Como se demostró en el laboratorio 6, la cuenta de pulsos es la integral de la propia entrada: un LQR realimentado con ella no ve los pasos perdidos y se comporta como un lazo abierto con otro perfil de velocidad (sección~\ref{sec:cuenta}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{dos_carros_problema.png}
+\caption{Un solo tren de pulsos para los dos carros: la diferencia $w = s_X - s_Y$ no cambia, haga lo que haga el controlador.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{dos_carros_un_tren.png}
+\caption{Con un tren de pulsos por eje (hardware propuesto) cada carro va a su destino y $w$ sí cambia.}
+\end{figure}
 
 \subsection{Lo que sí existe: el LQR de un eje}
 Para un solo eje (la base, o un carro con su relé cerrado y el otro abierto) el modelo es escalar, $x(k+1) = x(k) + h\,u(k)$ con $h = bT_s$. Con $G = 1$, $H = h$, $Q = 1$ y $R = 1/\rho^2$, la ecuación de Riccati se resuelve a mano.
@@ -200,14 +174,17 @@ P = P - \frac{P^2h^2}{R + h^2P} + 1
 \;\Longrightarrow\;
 h^2P^2 - h^2P - R = 0 .
 \]
+\leyenda{caso escalar de un carro: $G = 1$, $H = h = T_sb_{XY} = 1{,}25\cdot10^{-4}$~mm/Hz, $Q = 1$ y $R = 1/\rho^2$, donde $\rho$ es la frecuencia [Hz] que «cuesta» lo mismo que 1~mm de error.}
 \paragraph{Paso 2: resolver la cuadrática.} Se toma la raíz positiva ($P$ es un costo, no puede ser negativo):
 \[
 P = \frac{h^2 + \sqrt{h^4 + 4h^2R}}{2h^2}.
 \]
+\leyenda{con $\rho = 1000$~Hz/mm: $R = 10^{-6}$ y $P = 8{,}516$.}
 \paragraph{Paso 3: la ganancia y el polo.}
 \[
 K = \frac{hP}{R + h^2P}, \qquad x(k+1) = x(k) + h\,(-Kx(k) + Kr) = (1 - hK)\,x(k) + hK\,r .
 \]
+\leyenda{$K$: ganancia [Hz/mm]; con $\rho = 1000$, $K = 939{,}5$~Hz/mm y el polo $1 - hK = 0{,}883$; $r$: referencia [mm].}
 El polo de lazo cerrado es $z = 1 - hK$.
 \significa{El lazo cerrado es de \textbf{primer orden}: el error se multiplica por $(1 - hK)$ en cada muestra. Si ese número está entre 0 y 1, el error se achica siempre en la misma proporción, sin cambiar de signo: no puede haber sobreimpulso, con ninguna ponderación.}
 \ejemplo{Carro, $\rho = 1000$~Hz/mm: $R = 10^{-6}$, $h = 1{,}25\cdot10^{-4}$, $h^2 = 1{,}5625\cdot10^{-8}$.\\
@@ -236,8 +213,25 @@ carro & 2000 & 1765,6~Hz/mm & 0,779 & 10~mm & 0,48~s & 5000~Hz\\
 \end{figure}
 \significa{Ninguna curva tiene sobreimpulso, a diferencia del PI del laboratorio 6, cuyo cero producía 15~\% en escalones de 1~mm. Es justo lo que evalúa el docente en la tarea 53 (supresión de sobreimpulsos). Un $\rho$ mayor acelera la respuesta hasta que manda la saturación de 5~kHz: a partir de ahí, subir $\rho$ casi no cambia nada.}
 
+\paragraph{Dónde entra $\rho$.} $\rho$ es la perilla del diseño: dice cuántos Hz de frecuencia «cuestan» lo mismo que 1~mm de error. Al subir $\rho$, pedir frecuencia se vuelve barato, la ganancia $K$ crece, el polo $1 - hK$ se aleja de 1 y el carro llega antes, hasta que la acción satura en 5~kHz. Con $\rho = 1000$: $K = 939{,}5$~Hz/mm, polo 0,883 y 5~\% en unos 0,6~s.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{rho_barrido.png}
+\caption{Efecto de $\rho$: la ganancia $K$ en función de $\rho$ (izquierda), la respuesta a un escalón de 10~mm con $\rho = 1000$ (centro) y el costo que minimiza el LQR.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{carreras_rho.png}
+\caption{Tres valores de $\rho$ en el mismo escalón: más rápido pide más frecuencia.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{decaimiento_polo.png}
+\caption{Con el polo en 0,883 el error se multiplica por 0,883 en cada muestra: llega al 5~\% en 24 muestras (0,6~s), sin sobreimpulso.}
+\end{figure}
+
 \subsection{Qué hace ese LQR con la cuenta y con un encoder}\label{sec:cuenta}
-\codigo{lqr\_un\_eje.py} simula el LQR del carro ($\rho = 1000$, $K = K_r = 939{,}5$~Hz/mm) de 0 a 100~mm con la misma pérdida de pasos supuesta del laboratorio 6 (5~\% de los pulsos entre 40 y 70~mm):
+\codigo{lqr\_un\_eje.py} simula el LQR del carro ($\rho = 1000$, $K = K_r = 939{,}5$~Hz/mm) de 0 a 100~mm con la misma pérdida de pasos simulada del laboratorio 6 (5~\% de los pulsos entre 40 y 70~mm):
 \begin{center}\small
 \begin{tabular}{l c c}
 \toprule
@@ -260,6 +254,7 @@ Con un tren de pulsos por eje, $H = T_s\operatorname{diag}(b_\theta, b_{XY}, b_{
 \[
 K = \operatorname{diag}(121\,636~\text{Hz/rad},\ 2140~\text{Hz/mm},\ 2140~\text{Hz/mm}), \qquad \text{polos: } 0{,}72;\ 0{,}73;\ 0{,}73.
 \]
+\leyenda{ganancias del LQR de tres ejes con los pesos de Bryson; los polos son $1 - h_iK_i$ de cada eje.}
 \significa{Como los ejes quedan desacoplados en el modelo, $K$ es diagonal: cada eje tiene su propio LQR escalar. 121\,636~Hz/rad son 2123~Hz/°: la base, por su ponderación en grados, recibe una ganancia parecida a la de los carros en milímetros. El acoplamiento entre ejes aparece en la cinemática (la posición de la garra depende de los tres), no en la dinámica de los motores.}
 
 \subsection{Sintonía en vivo desde la HMI (tarea 48)}
@@ -301,6 +296,7 @@ observador & sí & sí & sí & sí & no & no & no\\
 \[
 \text{hash} = \text{PBKDF2-HMAC-SHA256}(\text{contraseña},\ \text{sal},\ 200\,000\ \text{iteraciones}).
 \]
+\leyenda{sal: 16 bytes aleatorios propios de cada usuario; 200\,000 iteraciones hacen lento cada intento de adivinar la contraseña.}
 \significa{Si alguien copiara el archivo de usuarios, no encontraría las contraseñas: solo hashes. Para adivinar una tendría que probar candidatas, y cada prueba cuesta 200\,000 aplicaciones de SHA-256. La sal hace que la misma contraseña en dos usuarios dé hashes distintos, así no se puede atacar a todos a la vez.}
 Al ingresar, el servidor calcula el hash de lo que se escribió con la sal guardada y lo compara con \codigo{hmac.compare\_digest}, que tarda lo mismo sea cual sea la diferencia (así el tiempo de respuesta no da pistas). Si el usuario no existe, calcula igual un hash de relleno, para que el tiempo no delate qué usuarios existen. Tras 5 intentos fallidos desde una misma dirección, esa dirección espera 60~s.
 
@@ -372,6 +368,7 @@ Los gráficos se dibujan con el elemento \codigo{canvas} de HTML y JavaScript pr
 \[
 \eta_H = 1 - \frac{\text{tiempo con al menos una alarma de severidad} \ge 2 \text{ activa}}{\text{tiempo en operación}}.
 \]
+\leyenda{$\eta_H$: eficiencia homeostática; severidad 2 = falla, 3 = crítica (tabla \codigo{alarma}).}
 \significa{$\eta_H$ es la fracción del tiempo en operación en que la planta estuvo «sana», sin ninguna alarma importante activa. $\eta_H = 1$ es operación perfecta; $\eta_H = 0$, alarma todo el tiempo.}
 \paragraph{Cómo se mide el tiempo con alarma.} Una alarma está activa desde su evento \codigo{activa = true} hasta el siguiente evento de esa misma alarma o hasta el fin del ciclo. Varias alarmas pueden solaparse, y ese tiempo no debe contarse dos veces: se suma la \textbf{unión} de los intervalos.
 \ejemplo{En 100~min de operación hay alarma de watchdog de 10 a 25~min, de comunicación de 20 a 32, de paro de 55 a 62 y de fuera de recorrido de 80 a 86. Las dos primeras se solapan: juntas cubren de 10 a 32, o sea 22~min (no $15 + 12 = 27$). El total es $22 + 7 + 6 = 35$~min y $\eta_H = 1 - 35/100 = 0{,}65$.}

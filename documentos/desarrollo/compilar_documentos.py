@@ -24,6 +24,7 @@ LABS = ['lab01_auditoria', 'lab02_planos_e_interfaces', 'lab03_git_y_modelo_er',
 DOCUMENTOS = {f'laboratorios/{l}/informe_{l[:5]}.tex': f'documentos/laboratorios/{l}/informe_{l[:5]}.pdf' for l in LABS}
 DOCUMENTOS.update({
     'laboratorios/lab03_git_y_modelo_er/informe_cierre_fase1.tex': 'documentos/laboratorios/lab03_git_y_modelo_er/informe_cierre_fase1.pdf',
+    'laboratorios/lab05_gemelo_y_triggers/informe_cierre_fase2.tex': 'documentos/laboratorios/lab05_gemelo_y_triggers/informe_cierre_fase2.pdf',
     'gemelo-digital/manual/tecnico/manual_tecnico.tex': 'programas/gemelo-digital/manual/manual_tecnico.pdf',
     'gemelo-digital/manual/guia_completa_brazo.tex': 'programas/gemelo-digital/manual/guia_completa_brazo.pdf',
     'gemelo-digital/manual/arquitectura_gemelo_digital.tex': 'programas/gemelo-digital/manual/arquitectura_gemelo_digital.pdf',
@@ -34,6 +35,7 @@ DOCUMENTOS.update({
     'modelo-3d/informe/informe_cinematica_modelo_3d.tex': 'planta/modelo-3d/informe/informe_cinematica_modelo_3d.pdf',
     'documentacion/planos_isa/guia/guia_lectura_planos.tex': 'documentos/documentacion/planos_isa/guia_lectura_planos.pdf',
     'modelo-3d/levantamiento/planilla_mediciones.tex': None,
+    'informe_integral/informe_integral.tex': 'documentos/informe_integral_brazo_4gdl.pdf',
 })
 # copias que pide la guía 3 en otra carpeta (destino -> copia)
 COPIAS = {'documentos/laboratorios/lab01_auditoria/informe_lab01.pdf': 'documentos/documentacion/manuales_inversa/informe_1_auditoria_y_requerimientos.pdf'}

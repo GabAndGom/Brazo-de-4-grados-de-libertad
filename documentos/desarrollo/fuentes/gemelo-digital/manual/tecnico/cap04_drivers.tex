@@ -24,7 +24,7 @@ Un motor paso a paso híbrido de 1,8° tiene 200 posiciones estables por vuelta.
 \end{figure}
 
 \section{Configuración de los drivers}
-Los drivers JMC 2M542-N son compatibles con el Leadshine DM542, cuya tabla está en \codigo{planta/datasheets/driver\_leadshine\_dm542.pdf}. Los tres drivers del tablero tienen los interruptores en la misma posición (foto del 26/10/2026):
+Los drivers JMC 2M542-N son compatibles con el Leadshine DM542, cuya tabla está en \codigo{planta/datasheets/driver\_leadshine\_dm542.pdf}. Los tres drivers del tablero tienen los interruptores en la misma posición (foto):
 
 \begin{center}
 \begin{tikzpicture}[x=1cm,y=1cm]
@@ -108,7 +108,7 @@ Base & NEMA 17, 1,2~A/fase & desconocida & el 2M530 tiene otra tabla (0,5--3,0~A
 \begin{tikzpicture}[node distance=4mm]
 \node[cajan] (p) {1 pulso};
 \node[caja, right=of p] (m) {$\frac{1}{1000}$ de vuelta del motor};
-\node[caja, right=of m] (h) {husillo 5~mm/vuelta (SUPUESTO)};
+\node[caja, right=of m] (h) {husillo 5~mm/vuelta};
 \node[cajan, right=of h] (r) {0,005~mm del carro};
 \draw[flecha] (p) -- (m); \draw[flecha] (m) -- (h); \draw[flecha] (h) -- (r);
 \end{tikzpicture}
@@ -117,7 +117,7 @@ Base & NEMA 17, 1,2~A/fase & desconocida & el 2M530 tiene otra tabla (0,5--3,0~A
 
 \begin{itemize}
 \item \textbf{Carros}: $k_{XY} = \dfrac{1000~\text{pulsos/vuelta}}{5~\text{mm/vuelta}} = 200~\text{pulsos/mm}$; resolución 5~µm; recorrido de 170~mm = 34\,000 pulsos.
-\item \textbf{Base}: calibrada en la planta midiendo un giro con transportador: $k_\theta = 190{,}3$ pulsos/grado, o sea 68\,508 pulsos por vuelta de la base. Si el driver de la base también da 1000 pulsos por vuelta (SUPUESTO), la reducción mecánica es de unas \textbf{68,5 vueltas del motor por vuelta de la base}. Resolución: 0,0053° por pulso.
+\item \textbf{Base}: calibrada en la planta midiendo un giro con transportador: $k_\theta = 190{,}3$ pulsos/grado, o sea 68\,508 pulsos por vuelta de la base. Como el driver de la base también da 1000 pulsos por vuelta, la reducción mecánica es de unas \textbf{68,5 vueltas del motor por vuelta de la base}. Resolución: 0,0053° por pulso.
 \end{itemize}
 
 \section{Frecuencias, velocidades y tiempos}
@@ -125,6 +125,7 @@ La velocidad de cada eje sale directamente de la frecuencia del tren de pulsos $
 \[
 v_{carro} = \frac{f}{k_{XY}}~[\text{mm/s}], \qquad \omega_{base} = \frac{f}{k_\theta}~[\text{°/s}], \qquad n_{motor} = \frac{60\,f}{1000}~[\text{rpm}] .
 \]
+\leyenda{$f$: frecuencia del tren de pulsos [Hz]; $k_{XY} = 200$~pulsos/mm; $k_\theta = 190{,}3$~pulsos/°; 1000: pulsos por vuelta del motor.}
 
 \begin{center}\small
 \begin{longtable}{>{\raggedright}p{4.6cm} >{\ttfamily}p{1.6cm} r r r}

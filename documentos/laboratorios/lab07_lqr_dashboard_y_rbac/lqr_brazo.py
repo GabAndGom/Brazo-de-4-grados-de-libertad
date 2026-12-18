@@ -19,7 +19,7 @@ from scipy.linalg import solve_discrete_are
 AQUI = os.path.dirname(os.path.abspath(__file__))
 TS = 0.025
 K_THETA = 190.3 * 180 / np.pi          # pulsos/rad (medido)
-K_XY = 200.0                           # pulsos/mm (SUPUESTO)
+K_XY = 200.0                           # pulsos/mm (medido)
 bt, bxy = 1 / K_THETA, 1 / K_XY
 U_MAX = 5000.0
 

@@ -1,0 +1,54 @@
+% =====================================================================
+\chapter{Interoperabilidad: Modbus TCP y API REST}\label{cap:interop}
+
+\section{El problema del puerto único}
+La CPU 224 tiene un solo puerto RS-485. Si se configura como esclavo Modbus RTU (instrucciones \codigo{MBUS\_INIT} y \codigo{MBUS\_SLAVE}), ese puerto deja de hablar PPI mientras el esclavo está activo: la app pierde la comunicación y con ella el watchdog. Por eso se siguieron dos caminos:
+\begin{enumerate}
+\item \textbf{Pasarela Modbus TCP (en uso)}: la app sigue leyendo el PLC por PPI y publica ese mismo estado como un esclavo Modbus TCP en el puerto 5020 (\codigo{modbus.py}, opción \codigo{--modbus}). Es de solo lectura: cualquier escritura responde con la excepción 01, para que nadie mueva el brazo desde la red industrial sin pasar por el mando y el watchdog de la app.
+\item \textbf{Esclavo Modbus RTU directo en el PLC}: \codigo{modbus\_esclavo\_rtu.awl} con el mismo mapa, habilitado por la marca M10.0, para cuando el brazo deba hablar Modbus sin la PC.
+\end{enumerate}
+
+\section{Cómo es una trama Modbus}
+Una petición RTU para «leer 1 registro de retención del esclavo 1 a partir de 40001» es \codigo{01 03 00 00 00 01 84 0A}: dirección del esclavo, función 03, registro inicial, cantidad y CRC-16. El CRC se calcula así:
+\[
+c_0 = \text{FFFF}_{16}, \qquad c \leftarrow c \oplus \text{byte}, \qquad
+c \leftarrow \begin{cases} (c \gg 1) \oplus \text{A001}_{16} & \text{si el bit 0 de } c \text{ es 1}\\ c \gg 1 & \text{si es 0}\end{cases}\ \ (8\ \text{veces por byte})
+\]
+\leyenda{$c$: registro del CRC de 16 bits; $\oplus$: o exclusivo bit a bit; $\gg 1$: desplazamiento de un bit a la derecha; $\text{A001}_{16}$: polinomio generador de Modbus escrito al revés. Al final se envía el byte bajo primero: \codigo{0A84} viaja como \codigo{84 0A}.}
+En Modbus TCP la misma PDU (función y datos) viaja con una cabecera MBAP de 7 bytes (transacción, protocolo 0, largo y unidad) y sin CRC, porque TCP ya garantiza la integridad.
+
+\section{Mapa de registros}
+\begin{center}\small
+\begin{tabular}{@{}l l l@{}}
+\toprule
+\textbf{Registro} & \textbf{Tag} & \textbf{Contenido}\\
+\midrule
+40001--40002 & ZI-101 & posición de la base [pulsos, int32, palabra alta primero]\\
+40003--40004 & ZI-102 & posición del carro X [pulsos, int32]\\
+40005--40006 & ZI-103 & posición del carro Y [pulsos, int32]\\
+40007 / 40008 & SY-100 / SY-101 & frecuencia del tren X/Y y de la base [Hz]\\
+40009 / 40010 & -- & entradas I0.0--I1.5 y salidas Q0.0--Q0.7 como bits\\
+40011--40013 & ZI-101..103 & base [0,1°], carro X y carro Y [0,1~mm]\\
+40014 & -- & estado: conectado, referenciado, en movimiento, garra, automático, error\\
+40015 & -- & contador de lecturas: cambia si la pasarela está viva\\
+\bottomrule
+\end{tabular}
+\end{center}
+\ejemplo{El carro X en 34\,000 pulsos es \codigo{0x000084D0}: 40003 = \codigo{0x0000} y 40004 = \codigo{0x84D0}; el maestro reconstruye $0\cdot65\,536 + 34\,000$. La misma posición escalada en 40012 es 1700 (170,0~mm), que cabe en 16 bits.}
+
+\section{Calidad de las tramas y prueba de estrés}
+Con el PLC simulado, 1000 lecturas de los 15 registros por Modbus TCP dieron 1000 respuestas correctas (mediana 0,03~ms); una lectura fuera del mapa devuelve la excepción 02 y una escritura la 01. Con la planta real, \codigo{prueba\_estres.py} mandó 20 movimientos aleatorios (base de $-58{,}6°$ a $+56{,}1°$, carros de 16,9 a 159,7~mm, de 1000 a 4000~Hz) mientras un hilo leía los registros cada 0,2~s:
+\resultado{20 de 20 movimientos aceptados, 0 errores del PLC, 0 lecturas sin conexión; 777 de 777 lecturas Modbus correctas (mediana 1,1~ms). La marca de cinta en la punta de la garra no se corrió: menos de unos 200 pulsos de deriva por carro en total.}
+\fig{estres_modbus_planta.png}{Prueba de estrés en la planta real: duración de cada movimiento y lecturas Modbus en paralelo.}
+
+\section{API REST de históricos}
+\codigo{api\_erp.py} publica la base para otros sistemas (el dashboard, un ERP) con rutas \codigo{/api/v1/...} que solo leen: telemetría con promedio por intervalo y descarga CSV, alertas activas e historial, ciclos, órdenes, KPI con la eficiencia homeostática y sesiones. El acceso es con la sesión de la app o con un token (\codigo{Authorization: Bearer}); sin token responde 401, con un rol sin permiso 403 y con parámetros mal formados 400.
+\[
+\eta_H = 1 - \frac{t_{alarma}}{t_{operación}}
+\]
+\leyenda{$\eta_H$: eficiencia homeostática (fracción del tiempo en operación sin alarmas); $t_{alarma}$: tiempo con al menos una alarma de severidad 2 (falla) o 3 (crítica) activa; $t_{operación}$: tiempo en operación.}
+\paragraph{Auditoría.} 10 clientes simultáneos con 50 peticiones cada uno por HTTPS y token: 500 de 500 respuestas JSON válidas, 228 peticiones por segundo; mediana de unos 25~ms y \codigo{/kpi} la más lenta (110~ms), porque une los intervalos de alarma de siete días.
+\fig[0.85]{dashboard_erp.png}{Dashboard de la app sobre la API de históricos.}
+
+\section{Respaldos}
+\codigo{respaldo.sh} (y \codigo{respaldo.bat}) hace \codigo{pg\_dump -Fc}, comprueba el archivo con \codigo{pg\_restore -l} y conserva los últimos 30; está programado en la PC del laboratorio todos los días a las 23:00. Un respaldo se restauró en una base nueva con las mismas cantidades de filas que la original.

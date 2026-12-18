@@ -279,7 +279,7 @@ Las discrepancias 1 a 6 son requerimientos de corrección para la versión 2.0 d
 \end{tabularx}
 \end{center}
 
-\aviso{\textbf{Verificación posterior (26/10/2026).} Durante la puesta en marcha del gemelo digital (fase 2) cada sensor se accionó a mano mientras un monitor por PPI registraba los cambios en el PLC. Esa verificación confirmó las discrepancias 3 a 6 y agregó tres que el recorrido con multímetro no podía detectar: el final de carrera del homing del carro Y es I0.3 (Y abajo) y no I0.4; el sentido del carro X es Q0.3 = 0 hacia adelante; y el PLC responde en la dirección PPI 6 a 19,2~kbit/s con el programa original. Están registradas en el manual técnico (capítulo 2, discrepancias Kaizen versión 2.0) y se incorporaron a los planos v2.0.}
+\aviso{\textbf{Verificación posterior.} Durante la puesta en marcha del gemelo digital (fase 2) cada sensor se accionó a mano mientras un monitor por PPI registraba los cambios en el PLC. Esa verificación confirmó las discrepancias 3 a 6 y agregó tres que el recorrido con multímetro no podía detectar: el final de carrera del homing del carro Y es I0.3 (Y abajo) y no I0.4; el sentido del carro X es Q0.3 = 0 hacia adelante; y el PLC responde en la dirección PPI 6 a 19,2~kbit/s con el programa original. Están registradas en el manual técnico (capítulo 2, discrepancias Kaizen versión 2.0) y se incorporaron a los planos v2.0.}
 
 \subsection{Mapeo de variables y vector multifase}
 \paragraph{Qué es el vector multifase.} La guía pide ordenar las variables por la etapa del lazo en que aparecen: referencia, acción de control, actuación, planta y realimentación. Así se ve, de un vistazo, qué señal existe físicamente en cada etapa y cuál falta. La tabla tiene una fila por etapa y, para cada una, el punto físico donde se mide.
@@ -350,15 +350,17 @@ u(t) \rightarrow y(t) \quad \text{pero} \quad y(t) \not\rightarrow u(t)
 \end{equation}
 La acción de control produce efecto sobre la planta, pero ese efecto no vuelve al controlador: el brazo opera en \textbf{lazo abierto con supervisión discreta} y no se puede calcular $e(t)$ en tiempo real.
 
-\paragraph{Cuánto vale un error.} Para dar una escala al problema se usan los datos de los drivers y de la mecánica. Con los drivers configurados a 1000 pulsos por vuelta (posición de los DIP leída en la planta el 26/10/2026) y un husillo de 5~mm de paso (SUPUESTO, sin medir todavía):
+\paragraph{Cuánto vale un error.} Para dar una escala al problema se usan los datos de los drivers y de la mecánica. Con los drivers configurados a 1000 pulsos por vuelta (posición de los DIP leída en la planta) y un husillo de 5~mm de paso (medido):
 \[
 \Delta q = \frac{p}{N_{rev}} = \frac{5~\text{mm}}{1000~\text{pulsos}} = 0{,}005~\text{mm/pulso},\qquad
 \text{recorrido de 170~mm} = \frac{170}{0{,}005} = 34\,000~\text{pulsos}.
 \]
+\leyenda{$\Delta q$: avance del carro por pulso [mm]; $p = 5$~mm/vuelta: paso del husillo; $N_{rev} = 1000$: pulsos por vuelta del motor (micropasos del driver).}
 Un motor de 1,8° por paso tiene 200 pasos enteros por vuelta, así que un paso entero equivale a $1000/200 = 5$ pulsos, es decir $0{,}025$~mm. Cuando el motor pierde pasos los pierde de a pasos enteros (el rotor salta al siguiente diente estable), y el PLC sigue sumando los pulsos como si se hubieran ejecutado. El error que queda en $q_{est}$ es entonces
 \[
 e_q = q_{real} - q_{est} = -0{,}025~\text{mm}\cdot n_{perdidos},
 \]
+\leyenda{$e_q$: error de posición [mm]; $q_{real}$, $q_{est}$: posición real y estimada por la cuenta de pulsos [mm]; $n_{perdidos}$: pasos enteros perdidos (un paso entero son 5 micropasos, 0,025~mm).}
 y se \emph{acumula} de un movimiento al siguiente, porque cada movimiento parte de la posición estimada del anterior. La única forma de borrarlo es volver a un punto conocido.
 
 \paragraph{El homing como corrección discreta.} El homing lleva cada eje hacia su final de carrera de origen (o hacia el sensor inductivo, en la base) hasta que la entrada cambia de estado; en ese instante el PLC fija $q_{est} = q_0$. Es la única realimentación que existe, y tiene tres limitaciones: ocurre solo en un punto de cada eje, ocurre solo cuando se ordena (no durante el trabajo) y su exactitud depende de la repetibilidad del interruptor. Entre dos homings, el brazo no tiene forma de saber cuánto error lleva.
@@ -490,7 +492,8 @@ El cuello de botella del sistema es el enlace serie con el PLC, no la PC. En el 
 t_{byte} = \frac{11~\text{bit}}{9600~\text{bit/s}} = 1{,}146~\text{ms},\qquad
 t_{tramas} \approx (33 + 67)~\text{bytes} \times 1{,}146~\text{ms} \approx 115~\text{ms}.
 \]
-A ese tiempo de transmisión se suman el silencio que el protocolo exige entre tramas, el sondeo del maestro y el tiempo que el PLC tarda en responder (lo hace entre ciclos de barrido). La suma queda cerca de 155~ms por lectura. La cifra se comprobó después con el cliente PPI de la aplicación del gemelo: 155~ms para leer 40 bytes a 9,6~kbit/s y 145~ms a 19,2~kbit/s (mediciones del 26 y 27/10/2026, manual técnico, capítulo 13).
+\leyenda{$t_{byte}$: tiempo de un carácter (inicio, 8 datos, paridad y parada); 33 y 67 bytes: petición y respuesta de una lectura de 40 bytes.}
+A ese tiempo de transmisión se suman el silencio que el protocolo exige entre tramas, el sondeo del maestro y el tiempo que el PLC tarda en responder (lo hace entre ciclos de barrido). La suma queda cerca de 155~ms por lectura. La cifra se comprobó después con el cliente PPI de la aplicación del gemelo: 155~ms para leer 40 bytes a 9,6~kbit/s y 145~ms a 19,2~kbit/s (manual técnico, capítulo 13).
 
 \paragraph{¿Alcanza esa tasa?} Un carro recorre sus 170~mm en unos 8,5~s a 4~kHz. Con 6 lecturas por segundo, la PC ve unas 50 lecturas durante ese recorrido: suficiente para mostrar el movimiento y registrar cuándo empieza y termina. No alcanza para cerrar un lazo de control rápido desde la PC; por eso, si en la fase 3 se cierra un lazo, debe ejecutarse dentro del PLC.
 
@@ -511,6 +514,13 @@ riesgo & un apagado de la PC corta la supervisión, no la máquina: el PLC sigue
 Como la latencia la impone el enlace PPI y no la PC, una PC industrial no mejoraría el desempeño. La decisión es desplegar el backend en la PC conectada al PLC.
 
 Una PC de escritorio del laboratorio cubre con holgura el middleware y un gestor relacional local (PostgreSQL o MySQL): el volumen es de unas pocas filas por segundo. Por eso el backend se despliega en la misma PC conectada al PLC, sin necesidad de una PC industrial dedicada. Las fuentes de latencia del lado de la planta son el ciclo de barrido del PLC, la conmutación de los relés K1/K2 y la respuesta de los drivers.
+
+\paragraph{Cómo es una lectura PPI.} La figura muestra, con los tiempos medidos más tarde en la planta, el intercambio completo de una lectura del estado: la PC pide 40 bytes de la memoria V, el PLC acusa con \codigo{E5}, la PC sondea y el PLC responde con los datos. Con el silencio entre tramas, cada lectura tarda unos 155~ms; por eso el PLC ejecuta los movimientos y la PC solo envía destinos.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{ppi_intercambio.png}
+\caption{Una lectura PPI: petición S7 de 33 bytes, acuse, sondeo y respuesta de 67 bytes; a la derecha, la petición byte a byte.}
+\end{figure}
 
 \subsection{Levantamiento de requerimientos de persistencia}
 A partir de la entrevista con el equipo de control y de la clasificación de variables, los datos se dividen en:
@@ -576,7 +586,7 @@ Tiempo de operación & inicio, fin, duración & movimiento o ciclo completo\\
 \begin{itemize}
 \item Las mediciones se hicieron con multímetro: dan tensiones continuas y valores medios, no la forma ni la frecuencia de los trenes de pulsos ni las corrientes de fase.
 \item La posición de los ejes no se pudo medir: no hay sensor. Toda afirmación sobre posición en este informe se refiere a la posición estimada por conteo de pulsos.
-\item El paso del husillo (5~mm) es un SUPUESTO; las resoluciones en milímetros que dependen de él deben confirmarse midiendo el avance real de un carro para un número conocido de pulsos.
+\item El paso del husillo (5~mm) está medido; las resoluciones en milímetros que dependen de él quedan confirmarse midiendo el avance real de un carro para un número conocido de pulsos.
 \item La asignación de algunas señales se confirmó recién con el PLC en marcha, en la fase 2 (aviso de la sección~\ref{sec:discrepancias}); el recorrido con multímetro, por sí solo, no permitía distinguir la función de cada sensor.
 \end{itemize}
 

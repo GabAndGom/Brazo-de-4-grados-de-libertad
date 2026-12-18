@@ -1,0 +1,103 @@
+% Informe integral del proyecto del brazo XK-JS1-1 y su gemelo digital (II-2026): todo lo realizado en un solo documento.
+% Compilar desde esta carpeta (o con desarrollo/compilar_documentos.py integral):  pdflatex informe_integral.tex  (tres veces)
+% Reúne capítulos propios (esta carpeta) y los capítulos del manual técnico (../gemelo-digital/manual/tecnico/).
+\documentclass[a4paper,11pt,openany]{report}
+\input{../gemelo-digital/manual/estilo_manual}
+\input{../gemelo-digital/manual/tecnico/macros}
+\input{../diagramas_codigo}
+% rutas de las imágenes vistas desde esta carpeta (los capítulos del manual se incluyen desde aquí)
+\graphicspath{{../gemelo-digital/manual/img/}{../figuras_explicativas/png/}{../../../../galeria/}{../modelo-3d/informe/figuras/}
+  {../modelo-3d/levantamiento/}{../../../database/modelo/}{../../../database/modelo/pgmodeler/}{../../../database/interfaz/}
+  {../../../documentacion/manuales_inversa/}{../../../documentacion/planos_isa/electrico/}{../../../documentacion/planos_isa/pid/}
+  {../../../laboratorios/lab03_git_y_modelo_er/}{../../../laboratorios/lab04_identificacion_y_ddl/datos/}
+  {../../../laboratorios/lab05_gemelo_y_triggers/matlab/}{../../../laboratorios/lab06_control_discreto_y_middleware/}
+  {../../../laboratorios/lab07_lqr_dashboard_y_rbac/}{../../../laboratorios/lab07_lqr_dashboard_y_rbac/fotos/}
+  {../../../laboratorios/lab08_modbus_api_y_cierre/}{../../../laboratorios/img_toma_datos/}}
+\lhead{\small Brazo XK-JS1-1 · Informe integral}
+\rhead{\small \leftmark}
+\usepackage{titlesec}
+\titleformat{\chapter}[display]{\normalfont\bfseries\color{naranja!80!black}}{\large Capítulo \thechapter}{4pt}{\huge\color{black}}
+\titlespacing*{\chapter}{0pt}{-10pt}{18pt}
+\titleformat{\part}[display]{\centering\normalfont\bfseries\color{naranja!80!black}}{\Large Parte \thepart}{8pt}{\Huge\color{black}}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\fancypagestyle{plain}{\fancyhf{}\cfoot{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+% recuadros explicativos (los mismos de los informes de laboratorio)
+\newcommand{\significa}[1]{\par\smallskip\noindent\colorbox{azulw!7}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{\color{azulw}Qué significa.} #1}}\par\smallskip}
+\newcommand{\ejemplo}[1]{\par\smallskip\noindent\colorbox{verde!6}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{\color{verde}Ejemplo con números.} #1}}\par\smallskip}
+\newcommand{\resultado}[1]{\par\smallskip\noindent\colorbox{naranja!10}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{\color{naranja!80!black}Resultado.} #1}}\par\smallskip}
+\newcommand{\fig}[3][0.95]{\begin{figure}[H]\centering\includegraphics[width=#1\linewidth]{#2}\caption{#3}\end{figure}}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{1.2cm}
+{\large Universidad Mayor de San Andrés · Facultad de Ingeniería · Ingeniería Electrónica\par}
+\vspace{1cm}
+{\color{naranja!80!black}\rule{\linewidth}{1.5pt}\par}
+\vspace{0.5cm}
+{\Huge\bfseries Brazo robótico XK-JS1-1\par}
+\vspace{0.3cm}
+{\LARGE Informe integral: planta, modelado, control y gemelo digital\par}
+\vspace{0.4cm}
+{\color{naranja!80!black}\rule{\linewidth}{1.5pt}\par}
+\vspace{0.7cm}
+\includegraphics[width=0.74\linewidth]{brazo_vista_general.jpg}\par
+\vspace{0.7cm}
+{\large Auditoría y planos · cinemática y modelo 3D · identificación y espacio de estados\\
+control discreto PI y LQR · protocolo PPI y programa del PLC · aplicaciones y base de datos\\
+interoperabilidad Modbus y API · validación en la planta real · gestión del proyecto\par}
+\vfill
+{\large ETN-902 Sistemas de Control II · ETN-1034 Aplicación de Técnicas de Control · ETN-1000 Bases de Datos\par}
+\vspace{0.3cm}
+\begin{tabular}{ll}
+Control (ETN-902 / ETN-1034): & Gabriel Andres Gomez Calla · Jose Lenin Mamani Choque\\
+& Miguel Alejandro Lima Huarachi · Román Abner Machicado Arequipa\\
+Cómputo (ETN-1000): & Miguel Alejandro Lima Huarachi · Marco Eduardo Chura Rondo\\
+\end{tabular}\par
+\vspace{0.3cm}
+{\large Docente: Ing. Jorge Antonio Nava Amador · Gestión II/2026 · La Paz\par}
+\end{titlepage}
+
+\tableofcontents
+\listoffigures
+
+\input{cap_introduccion}
+
+\part{La planta}
+\input{../gemelo-digital/manual/tecnico/cap02_planta}
+\input{cap_planos}
+\input{../gemelo-digital/manual/tecnico/cap03_electrico}
+\input{../gemelo-digital/manual/tecnico/cap04_drivers}
+\input{../gemelo-digital/manual/tecnico/cap05_s7200}
+\input{../gemelo-digital/manual/tecnico/cap06_original}
+
+\part{Modelado}
+\input{../gemelo-digital/manual/tecnico/cap08_cinematica}
+\input{cap_identificacion}
+
+\part{Control}
+\input{cap_control}
+
+\part{El gemelo digital}
+\input{cap_interconexion}
+\input{../gemelo-digital/manual/tecnico/cap07_gemelo}
+\input{../gemelo-digital/manual/tecnico/cap09_ppi}
+\input{../gemelo-digital/manual/tecnico/cap10_aplicaciones}
+\input{../gemelo-digital/manual/tecnico/cap11_datos}
+\input{cap_interoperabilidad}
+
+\part{Validación y gestión}
+\input{cap_validacion}
+\input{../gemelo-digital/manual/tecnico/cap12_proyecto}
+\input{cap_conclusiones}
+
+\appendix
+\chapter{Programa original de secuencias (AWL completo)}\label{ap:original}
+\lstinputlisting[style=awl]{../../../../programas/plc/ingenieria-inversa/brazo_secuencias_original_v1.awl}
+\chapter{Programa \texttt{brazo\_gemelo} (AWL completo)}\label{ap:gemelo}
+\lstinputlisting[style=awl]{../../../../programas/gemelo-digital/plc/brazo_gemelo.awl}
+\chapter{Script de la base de datos}\label{ap:sql}
+\lstinputlisting[style=sql]{../../../database/scripts/brazo_4gdl.sql}
+
+\end{document}

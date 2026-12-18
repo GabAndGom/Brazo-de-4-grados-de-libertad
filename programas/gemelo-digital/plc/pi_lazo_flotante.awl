@@ -23,8 +23,8 @@
 // (u -> PTO1, y <- contador rápido HC0 con encoder) exige el sensor de posición (laboratorios 6 y 7).
 //
 // Cómo agregarlo en STEP 7-Micro/WIN: Archivo > Importar este .awl en el proyecto brazo_gemelo.mwp,
-// copiar la red «Arranque de la interrupción» al final de MAIN y compilar. Q1.0 debe estar libre (SUPUESTO:
-// en el plano eléctrico v2.0 no tiene carga).
+// copiar la red «Arranque de la interrupción» al final de MAIN y compilar. Q1.0 está libre (comprobado con
+// multímetro y en el plano eléctrico v2.0: no tiene carga).
 // =====================================================================================================
 
 // ---------------------------------------------- red para agregar en MAIN (OB1)

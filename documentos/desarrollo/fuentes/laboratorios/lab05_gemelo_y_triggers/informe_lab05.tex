@@ -52,7 +52,7 @@ La guía usa el gemelo como filtro de seguridad: ningún algoritmo se carga en e
 \end{itemize}
 Cada ciclo la app lee los 40 bytes de estado en una sola petición (unos 155~ms con el cable) y, si tiene el mando, escribe el latido cada 0,5~s. Si el latido deja de cambiar durante un movimiento, el PLC se detiene solo (\emph{watchdog}): una PC colgada no puede dejar al brazo moviéndose. Al mandar «mover», la app limita el destino al recorrido, lo pasa a pulsos con la cinemática y envía la \emph{diferencia} con la posición actual.
 
-\paragraph{Estimador (perfil \emph{cargado}).} Con el programa original el PLC no cuenta la posición, así que la app la estima desde lo que sí puede leer: los registros de cada generador PTO (si está ocupado, su periodo y la cantidad de pulsos del tramo), los relés K1/K2 y las salidas de dirección. Para cada tramo integra la frecuencia ($1/\text{periodo}$) por el tiempo transcurrido, con el signo de la dirección, y al terminar el tramo usa la cantidad exacta de pulsos. En el jog manual el PLC envía paquetes de 100 pulsos con una pausa de un ciclo entre paquetes, así que el eje avanza a una fracción de la frecuencia (factor de 0,93 supuesto). Ese factor se \emph{autocalibra}: al ir en jog de un final de carrera al opuesto se conoce el recorrido real y se corrige. Cada vez que se activa un final de carrera o el inductivo, la posición se fija a su valor conocido.
+\paragraph{Estimador (perfil \emph{cargado}).} Con el programa original el PLC no cuenta la posición, así que la app la estima desde lo que sí puede leer: los registros de cada generador PTO (si está ocupado, su periodo y la cantidad de pulsos del tramo), los relés K1/K2 y las salidas de dirección. Para cada tramo integra la frecuencia ($1/\text{periodo}$) por el tiempo transcurrido, con el signo de la dirección, y al terminar el tramo usa la cantidad exacta de pulsos. En el jog manual el PLC envía paquetes de 100 pulsos con una pausa de un ciclo entre paquetes, así que el eje avanza a una fracción de la frecuencia (factor de 0,93, medido). Ese factor se \emph{autocalibra}: al ir en jog de un final de carrera al opuesto se conoce el recorrido real y se corrige. Cada vez que se activa un final de carrera o el inductivo, la posición se fija a su valor conocido.
 
 \paragraph{PLC simulado.} Ejecuta la misma lógica que \codigo{brazo\_gemelo} cada 10~ms sobre una copia de la memoria V: homing (Y, X y luego la base hasta el inductivo), movimientos con la cantidad exacta de pulsos, códigos de error iguales (ocupado, fuera de recorrido, sin homing, watchdog a los 2~s sin latido, paro) y la misma firma. Arranca con una posición real \emph{aleatoria}, para que la app no pueda suponerla y tenga que hacer homing, como en la planta. Con él se probaron la app, la telemetría, la API y los scripts de ensayo antes de tocar el brazo.
 
@@ -82,6 +82,15 @@ El modelo de estado del Laboratorio 4 se integra en los pulsos ($\mathbf{x}(k+1)
 
 Con esto el lazo del gemelo queda así: pulsos leídos o simulados $\rightarrow$ estado $\mathbf{x}$ $\rightarrow$ \codigo{directa} $\rightarrow$ garra en 3D; y en sentido inverso, objetivo de la garra $\rightarrow$ \codigo{inversa} $\rightarrow$ \codigo{aPulsos} $\rightarrow$ orden al PLC. Las pruebas automáticas (\codigo{modelo-3d/cinematica/pruebas\_cinematica.js}) dan, sobre 2205 puntos de la grilla, un error de ida y vuelta directa $\rightarrow$ inversa $\rightarrow$ directa de $3\cdot10^{-13}$, un jacobiano que coincide con diferencias finitas independientes con error de $9\cdot10^{-7}$, $|\det J| \ge 707$~mm$^2$/rad (sin singularidades) y ningún punto con choque con la mesa.
 
+\paragraph{Cómo viaja la cinemática dentro del gemelo.} Un solo archivo, \codigo{cinematica.js}, alimenta la página, la app, el generador del modelo 3D y los scripts de MATLAB y Python. En cada cuadro, el visor toma la posición que informa el PLC, calcula con la directa el ángulo de cada pieza pasiva y la coloca; cuando el usuario pide un punto, la inversa da los ejes y la app los convierte a pulsos.
+\figuradiagrama{\diagramaCinematica}{El archivo de la cinemática y todo lo que depende de él.}
+\figuradiagrama{\diagramaLectura}{Una lectura del estado: del contador de pulsos del PLC al modelo 3D y a la base de datos.}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{mecanismo_arco.png}
+\caption{El mecanismo calculado con la cinemática real: el carro Y lleva la garra en arco (izquierda) y el panel muestra los valores de la directa.}
+\end{figure}
+
 \subsection{Validación frente a la planta}
 Cada prueba valida una parte distinta del gemelo:
 \begin{center}\small
@@ -91,7 +100,7 @@ Cada prueba valida una parte distinta del gemelo:
 \midrule
 Geometría & se puso el modelo 3D en la pose de las fotos del manual y de la planta y se compararon los pivotes; después se reemplazaron las cotas por las del ensamble de Inventor y se comparó la pose & menos de 5~mm en los pivotes; 0,4~mm frente a Inventor\\
 Cinemática & directa $\rightarrow$ inversa $\rightarrow$ directa en 2205 puntos (sección 3.2) & error $3\cdot10^{-13}$\\
-Estimador (perfil \emph{cargado}) & \codigo{pruebas\_estimador.py}: un PLC simulado pulsa como el programa original (jog en paquetes de 100 pulsos con pausas aleatorias de un ciclo, tramos largos exactos) y la app lo lee cada $\approx$100~ms; se compara la posición real con la estimada en 6 jogs y 3 tramos & error máximo de 1,16 a 1,71~mm en X e Y (7 corridas, 05/12/2026)\\
+Estimador (perfil \emph{cargado}) & \codigo{pruebas\_estimador.py}: un PLC simulado pulsa como el programa original (jog en paquetes de 100 pulsos con pausas aleatorias de un ciclo, tramos largos exactos) y la app lo lee cada $\approx$100~ms; se compara la posición real con la estimada en 6 jogs y 3 tramos & error máximo de 1,16 a 1,71~mm en X e Y (7 corridas)\\
 Perfil \emph{gemelo} & el PLC cuenta los pulsos y la app los lee & exacto al pulso mientras el motor no pierda pasos\\
 \bottomrule
 \end{tabularx}
@@ -99,7 +108,7 @@ Perfil \emph{gemelo} & el PLC cuenta los pulsos y la app los lee & exacto al pul
 El error del estimador cambia de una corrida a otra porque las pausas del jog son aleatorias, como en el PLC real. En el peor caso medido (1,71~mm en 170~mm de recorrido) el ajuste en posición es $1 - 1{,}71/170 = 99{,}0\%$, por encima del 95\% que pide la guía. \textbf{Advertencia}: estos índices comparan el gemelo con la cuenta de pulsos del PLC, no con una medición independiente de la garra. La medición independiente con flexómetro en 11 poses (sección 3.4) dio 82,3~\%: la fidelidad física todavía no alcanza el umbral.
 
 \subsection{Modelo de Simulink e índice de fidelidad}
-\paragraph{Simulink.} \codigo{crear\_gemelo\_simulink.m} construye por comandos el modelo \codigo{gemelo\_brazo.slx}: un bloque \emph{From Workspace} con las frecuencias del ensayo escalón (laboratorio 4), el bloque \emph{State-Space} continuo y el \emph{Discrete State-Space} con $G = I$, $H = T_sB$ y $T_s = 25$~ms, y los compara con la posición que informa el PLC. El modelo se genera al ejecutar el script en MATLAB; se ejecutó en MATLAB Online el 04/12/2026 (párrafo siguiente).
+\paragraph{Simulink.} \codigo{crear\_gemelo\_simulink.m} construye por comandos el modelo \codigo{gemelo\_brazo.slx}: un bloque \emph{From Workspace} con las frecuencias del ensayo escalón (laboratorio 4), el bloque \emph{State-Space} continuo y el \emph{Discrete State-Space} con $G = I$, $H = T_sB$ y $T_s = 25$~ms, y los compara con la posición que informa el PLC. El modelo se genera al ejecutar el script en MATLAB; se ejecutó en MATLAB Online (párrafo siguiente).
 
 \paragraph{Construcción del modelo, bloque por bloque.} El modelo no se dibujó a mano: \codigo{crear\_gemelo\_simulink.m} (anexo~\ref{anx:codigo5}) lo arma con \codigo{new\_system}, \codigo{add\_block}, \codigo{add\_line} y \codigo{set\_param}, para que cualquiera lo regenere igual. Los parámetros salen del Laboratorio 4:
 \[
@@ -123,7 +132,7 @@ Scope «Posiciones» & 2 entradas & comparación visual continua--discreta\\
 \end{center}
 La entrada se arma desde el CSV del ensayo: $f = f_{ordenada}\cdot\text{bandera de movimiento}$ (el tren solo existe mientras el PLC informa movimiento), en la columna del eje ensayado y con el signo del recorrido; el estado inicial es la posición del primer registro, $x_0 = N_0/200$. El solver es \codigo{ode45} con paso máximo de 10~ms y el tiempo final es el del último registro. Después de simular, el script calcula el índice de ajuste de cada salida contra la posición del PLC y dibuja la comparación.
 
-\paragraph{Procedimiento en MATLAB Online (04/12/2026).} El script se había escrito sin tener MATLAB a mano; se ejecutó en MATLAB Online R2026b (Simulink y Control System Toolbox) con la cuenta del equipo:
+\paragraph{Procedimiento en MATLAB Online.} El script se había escrito sin tener MATLAB a mano; se ejecutó en MATLAB Online R2026b (Simulink y Control System Toolbox) con la cuenta del equipo:
 \begin{enumerate}
 \item Se creó la carpeta \codigo{brazo\_fase2} en MATLAB Drive y se bajaron del repositorio, con \codigo{websave} desde GitHub, el script y los cuatro CSV del ensayo.
 \item Se ejecutó \codigo{crear\_gemelo\_simulink} para cada CSV con \codigo{diary} activo, se exportaron el diagrama y la figura de 4000~Hz y se descargaron los resultados.
@@ -200,7 +209,7 @@ $f$ [Hz] & duración medida [s] & modelo $N/f$ [s] & diferencia\\
 \end{center}
 La diferencia es casi constante: la velocidad del modelo es correcta y falta un sobretiempo fijo de unos 0,64~s por movimiento (informe 4). Agregando ese término al gemelo, el error de duración queda por debajo de 0,03~s.
 
-\paragraph{Medición independiente de la garra (la que pide la firma).} El 05/12/2026 se llevó el brazo real a las 11 poses de \codigo{medicion\_calibre.csv} con la app y, con el brazo detenido, el equipo midió con flexómetro y escuadra la distancia horizontal $r$ desde el eje de giro hasta el centro de las mordazas y la altura $z$ sobre la mesa. Entre las poses 10 y 11 se presionó la seta de emergencia: se repitió el homing y la medida de la pose 11. Después se \textbf{repitieron} las siete poses con más diferencia (1, 2, 3, 7, 8, 9 y 11), sin dar al equipo los valores esperados; la tabla tiene la segunda medida y \codigo{medicion\_calibre.csv} guarda la primera en la observación. \codigo{indice\_fidelidad.py -{}-calibre} compara con la cinemática del gemelo (\codigo{salida\_calibre.txt}):
+\paragraph{Medición independiente de la garra (la que pide la firma).} Luego se llevó el brazo real a las 11 poses de \codigo{medicion\_calibre.csv} con la app y, con el brazo detenido, el equipo midió con flexómetro y escuadra la distancia horizontal $r$ desde el eje de giro hasta el centro de las mordazas y la altura $z$ sobre la mesa. Entre las poses 10 y 11 se presionó la seta de emergencia: se repitió el homing y la medida de la pose 11. Después se \textbf{repitieron} las siete poses con más diferencia (1, 2, 3, 7, 8, 9 y 11), sin dar al equipo los valores esperados; la tabla tiene la segunda medida y \codigo{medicion\_calibre.csv} guarda la primera en la observación. \codigo{indice\_fidelidad.py -{}-calibre} compara con la cinemática del gemelo (\codigo{salida\_calibre.txt}):
 \begin{center}\small
 \begin{tabular}{rrr|rr|rr|r}
 \toprule
@@ -225,7 +234,7 @@ $-$45 & 85 & 85 & 578,8 & 328,7 & 600 & 294 & 40,7\\
 \paragraph{Dónde está el error.}
 \begin{itemize}
 \item \textbf{La repetición confirma que el error es real.} Las poses 1, 2, 3 y 7 dieron lo mismo la segunda vez (2 a 5~mm de diferencia). Solo la pose 8 estaba mal medida ($r$: 463 $\rightarrow$ 510~mm). Arriba ($s_Y = 170$) $z$ varió hasta 23~mm entre medidas: la incertidumbre del flexómetro con escuadra a esa altura es de unos $\pm20$~mm.
-\item \textbf{El carro X está bien.} Por cada 85~mm de carro X, $r$ crece 83, 85, 90, 80, 82 y 85~mm: la traslación y el paso de husillo de 5~mm (SUPUESTO hasta ahora) se confirman.
+\item \textbf{El carro X está bien.} Por cada 85~mm de carro X, $r$ crece 83, 85, 90, 80, 82 y 85~mm: la traslación y el paso de husillo de 5~mm se confirman.
 \item \textbf{La altura no coincide.} Al llevar el carro Y de 0 a 170~mm la garra sube 372~mm en la planta y 457~mm en el modelo, y en $s_Y = 0$ queda 23~mm más alta que en el modelo. El error crece con $s_Y$ y apenas depende de $s_X$ o de $\theta$: el problema está en el mecanismo del carro Y (cotas de las bielas, cero del carro o su transmisión), no en el modelo de estado.
 \item \textbf{El PLC a veces no mueve el carro Y.} Durante la repetición, dos órdenes que movían los dos carros terminaron en reposo, sin error, con el carro Y sin mover; al reenviarlas se completaron. Hay que revisar en \codigo{brazo\_gemelo} el tramo que se ejecuta después del tramo común.
 \item El giro de la base se comprobó a ojo en $\pm45°$, de acuerdo con la calibración de 190,3~pulsos/°.
@@ -243,6 +252,7 @@ Del Laboratorio 4, cada eje es un integrador: $G(s) = b/s$, con $b = 9{,}1715\cd
 \[
 G(z) = \frac{z-1}{z}\cdot\frac{b\,T_s\,z}{(z-1)^2} = \frac{b\,T_s}{z-1} .
 \]
+\leyenda{$(z-1)/z$: efecto de la retención de orden cero; $b\,T_s\,z/(z-1)^2$: transformada $Z$ de la rampa $b\,t$ muestreada; $b$: mm (o rad) por pulso; $T_s$: periodo [s].}
 \end{enumerate}
 Con $T_s = 25$~ms: $G(z) = 2{,}293\cdot10^{-6}/(z-1)$ para la base y $1{,}25\cdot10^{-4}/(z-1)$ para un carro, que es lo que da \codigo{c2d(G\_carro, 0.025, 'zoh')} en MATLAB (\codigo{0.000125/(z - 1)}). El polo queda en $z = 1$, la imagen exacta del polo continuo en $s = 0$ ($z = e^{sT_s}$).
 
@@ -251,12 +261,14 @@ Con $T_s = 25$~ms: $G(z) = 2{,}293\cdot10^{-6}/(z-1)$ para la base y $1{,}25\cdo
 e^{AT_s} = I + AT_s + \frac{(AT_s)^2}{2!} + \cdots = I,\qquad
 \int_0^{T_s} e^{A\tau}\,d\tau = \int_0^{T_s} I\,d\tau = T_s I,
 \]
+\leyenda{$e^{AT_s}$: matriz de transición del estado en un periodo; con $A = 0$ es la identidad $I$.}
 y queda
 \[
 \mathbf{x}(k+1) = \mathbf{x}(k) + T_s\,B(\kappa)\,\mathbf{u}(k),\qquad
 H(1,1) = T_s\begin{bmatrix} b_\theta & 0\\ 0 & b_{XY}\\ 0 & b_{XY}\end{bmatrix}
 = \begin{bmatrix} 2{,}293\cdot10^{-6} & 0\\ 0 & 1{,}25\cdot10^{-4}\\ 0 & 1{,}25\cdot10^{-4}\end{bmatrix}\ (T_s = 25~\text{ms}).
 \]
+\leyenda{$\kappa = (\kappa_1, \kappa_2)$: estado de los relés K1 y K2 (1 = cerrado); $H = T_sB$: matriz de entrada discreta; $\mathbf{u}(k)$: frecuencias de los dos trenes [Hz].}
 Con $T_s = 155$~ms los términos son $1{,}42\cdot10^{-5}$ y $7{,}75\cdot10^{-4}$. Python (\codigo{cont2discrete}) y MATLAB (\codigo{c2d}) dan estas mismas matrices (registros en el informe 4, sección 5). Es exactamente la ecuación de diferencias que ejecuta el estimador del gemelo: la posición nueva es la anterior más los pulsos del periodo divididos entre los pulsos por unidad. Como $A = 0$, la discretización es exacta para entradas constantes en cada periodo, que es el caso del PLC (frecuencia fija por paquete).
 
 \subsection{Selección del periodo de muestreo}
@@ -304,10 +316,12 @@ M_C(\text{K1}) = \begin{bmatrix} b_\theta & 0 & 0 & 0 & 0 & 0\\ 0 & b_{XY} & 0 &
 M_C(\text{K1 y K2}) = \begin{bmatrix} b_\theta & 0 & 0 & \cdots\\ 0 & b_{XY} & 0 & \cdots\\ 0 & b_{XY} & 0 & \cdots\end{bmatrix}
 \Rightarrow \operatorname{rango} = 2 .
 \]
+\leyenda{$M_C = [H\ \ GH\ \ G^2H]$: matriz de controlabilidad; el estado es controlable si su rango es 3.}
 Con K1 la tercera fila es nula (el carro Y no recibe pulsos); con K2, la segunda. Con los dos relés cerrados las filas 2 y 3 son iguales: el subespacio alcanzable es el plano $s_X = s_Y + \text{cte}$, y el modo $s_X - s_Y$ no se puede cambiar. Sin relés solo queda la base (rango 1). Conmutando, los estados alcanzables son el espacio generado por las columnas de $B(1,0)$ y $B(0,1)$ juntas:
 \[
 \operatorname{rango}\,[B(1,0)\ \ B(0,1)] = \operatorname{rango}\begin{bmatrix} b_\theta & 0 & b_\theta & 0\\ 0 & b_{XY} & 0 & 0\\ 0 & 0 & 0 & b_{XY}\end{bmatrix} = 3 .
 \]
+\leyenda{$B(1,0)$, $B(0,1)$: matriz de entrada con solo K1 o solo K2 cerrado; juntas alcanzan los tres estados.}
 Para la observabilidad, $M_O = [C;\ CA;\ CA^2] = [C;\ 0;\ 0]$ y su rango es el de $C$. Con $C = J(q_0)$, $\det C = -1597~\text{mm}^2/\text{rad} \ne 0$ (informe 4), así que $\operatorname{rango} M_O = 3$: el estado se podría reconstruir si se midiera la posición de la garra. Con los sensores reales (finales de carrera e inductivo) la salida es binaria y no hay $C$ lineal. Los rangos se calcularon también con \codigo{numpy.linalg.matrix\_rank} y con \codigo{rank(ctrb(A,B))} y \codigo{rank(obsv(A,C))} en MATLAB; los registros completos están en el informe 4 (sección 5) y en \codigo{matlab/salida\_espacio\_estados\_MATLAB.txt}.
 
 \paragraph{Interpretación.} Con $A = 0$, $M_C$ se reduce a $[B\;0\;0]$ y su rango es el de $B$. Como X e Y comparten la salida Q0.1, en ningún modo fijo se pueden mover los tres ejes de forma independiente: el sistema \emph{no es apto para realimentación de estados} con la estructura actual. Se vuelve completamente alcanzable conmutando los relés (así trabaja el programa \codigo{brazo\_gemelo}: un tramo común y luego el resto del eje más largo). Para el control avanzado de la fase 3 hace falta: (1) un segundo tren de pulsos o un driver por salida, para que $B$ tenga rango 3, y (2) un sensor continuo de posición, para que la planta sea observable.
@@ -372,7 +386,7 @@ CREATE TRIGGER muestra_en_rango BEFORE INSERT OR UPDATE ON muestra
 \begin{itemize}
 \item \textbf{Carros X e Y: 0 a 170~mm}, el recorrido útil entre finales de carrera. Un valor fuera solo puede venir de un error del estimador, de una pérdida de referencia o de un dato corrupto: es la «colisión» que menciona la guía.
 \item \textbf{Trenes de pulsos: 0 a 20\,000~Hz}, la frecuencia máxima del PTO de la CPU 224.
-\item \textbf{Base: $-263°$ a $263°$.} Este umbral \emph{no tiene una justificación documentada} en el repositorio y es más amplio que el rango que usa el gemelo ($\pm175°$, SUPUESTO por el largo de los cables). Mientras no se mida el giro máximo real de la base, debe considerarse SUPUESTO; lo coherente es igualarlo al límite que se confirme en la planta.
+\item \textbf{Base: $-263°$ a $263°$.} Es el recorrido que permite el programa del PLC: $\pm50\,000$ pulsos a 190,3 pulsos/° dan $\pm262{,}7°$. El gemelo usa un rango menor, $\pm175°$, medido como el límite que permite el largo de los cables; el trigger protege la base con el límite del PLC y la app con el de los cables.
 \end{itemize}
 
 \subsection{Pruebas de inyección}
@@ -417,7 +431,7 @@ Cada prueba ataca una regla distinta, así que juntas cubren todas las defensas 
 \end{tabular}
 \end{center}
 
-\paragraph{Resultado de la ejecución} (PostgreSQL 16.2, 12/11/2026, PC de desarrollo; registro completo en \codigo{database/scripts/registro\_ejecucion.txt}):
+\paragraph{Resultado de la ejecución} (PostgreSQL 16.2, PC del laboratorio; registro completo en \codigo{database/scripts/registro\_ejecucion.txt}):
 \begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
  prueba 1 correcta: muestra en rango aceptada
 WARNING:  muestra descartada: ZI-102 = 250 mm fuera de [0, 170]
@@ -430,7 +444,7 @@ NOTICE:  prueba 7 correcta: update or delete on table "variable" violates foreig
 NOTICE:  prueba 8 correcta: historico_telemetria no guardó el dato; registro_alertas:
          2026-12-05 10:50:20.881145 UTC · ZI-101 = 400 deg fuera de [-263, 263]
 \end{lstlisting}
-La prueba 8 se agregó el 05/12/2026 y se corrió con las otras siete en una base creada desde cero y borrada al terminar (\codigo{database/scripts/registro\_ejecucion\_guia5.txt}).
+La prueba 8 se agregó y se corrió con las otras siete en una base creada desde cero y borrada al terminar (\codigo{database/scripts/registro\_ejecucion\_guia5.txt}).
 Con 18\,000 muestras sintéticas ya cargadas se repitió la inyección de un valor extremo (base a 400°): el \codigo{INSERT} devolvió \codigo{INSERT 0 0} (dato desviado), quedó la alerta «ZI-101 = 400 deg fuera de [-263, 263]» y \codigo{sistema.en\_operacion} pasó a falso. La primera corrida detectó un error en el propio script de pruebas (la prueba 5 fallaba por el ciclo y no por la variable, porque una inserción rechazada consume la secuencia); se corrigió y se repitió.
 
 \section{Control de versiones (30~\% de la defensa)}
@@ -448,25 +462,29 @@ La guía evalúa que los scripts del servidor y los archivos de simulación est�
 feature/planos-v2-kaizen & planos v2.0 (Laboratorio 2) & merge a main\\
 feature/ladder-s7200-homing & programa del PLC y homing & merge a main\\
 feature/db-y-supervision & base de datos, triggers y supervisión (Fase II) & merge a main\\
-feature/telemetria-erp-control & telemetría, API, dashboard, Modbus (Labs 6--8) & PR \#1, 24/11/2026\\
-feature/cinematica-fase2 & cinemática como salida, pgModeler, Nyquist, vistas de la guía 5 & PR \#2, 05/12/2026\\
+feature/telemetria-erp-control & telemetría, API, dashboard, Modbus (Labs 6--8) & PR \#1,\\
+feature/cinematica-fase2 & cinemática como salida, pgModeler, Nyquist, vistas de la guía 5 & PR \#2,\\
 \bottomrule
 \end{tabularx}
 \end{center}
 Los archivos de este laboratorio quedan así en el repositorio: el script del servidor en \codigo{database/scripts/} (\codigo{brazo\_4gdl.sql}, \codigo{prueba\_reglas.sql} y sus registros), los de simulación en \codigo{laboratorios/lab05\_gemelo\_y\_triggers/} (\codigo{gemelo\_brazo.slx}, \codigo{crear\_gemelo\_simulink.m}, \codigo{espacio\_estados\_brazo.m/.py}, \codigo{indice\_fidelidad.py}) y los registros de MATLAB en \codigo{matlab/}.
 
+\section{Evaluación frente a la guía 5}
+Cada objetivo y cada tarea de la guía, por asignatura, comparados con lo hecho. El porcentaje de los objetivos estima qué parte de lo pedido está hecha y verificada; lo que falta se dice en la misma fila.
+\input{evaluacion_lab05}
+
 \section{Entregables (Definition of Done)}
 \begin{dod}
-Archivos de simulación (.slx / .m) con el gemelo y el rango de matrices & \cumple & gemelo en la app, \codigo{espacio\_estados\_brazo.m}/\codigo{.py}, \codigo{crear\_gemelo\_simulink.m} y \codigo{gemelo\_brazo.slx} (ejecutados en MATLAB R2026b el 04/12/2026, ajuste de 99,4 a 99,9~\%) e \codigo{indice\_fidelidad.py}\\
-Índice de fidelidad frente a la planta (más de 95~\%) & \falta & medido el 05/12/2026 en 11 poses: \textbf{82,3~\%} (con las poses dudosas repetidas), por debajo del umbral. El carro X y la base coinciden; la altura (carro Y) no. Hay que corregir la cinemática del carro Y y volver a medir\\
+Archivos de simulación (.slx / .m) con el gemelo y el rango de matrices & \cumple & gemelo en la app, \codigo{espacio\_estados\_brazo.m}/\codigo{.py}, \codigo{crear\_gemelo\_simulink.m} y \codigo{gemelo\_brazo.slx} (ejecutados en MATLAB R2026b, ajuste de 99,4 a 99,9~\%) e \codigo{indice\_fidelidad.py}\\
+Índice de fidelidad frente a la planta (más de 95~\%) & \falta & medido en 11 poses: \textbf{82,3~\%} (con las poses dudosas repetidas), por debajo del umbral. El carro X y la base coinciden; la altura (carro Y) no. Hay que corregir la cinemática del carro Y y volver a medir\\
 Script SQL de lógica de servidor (PL/pgSQL) & \cumple & \codigo{database/scripts/brazo\_4gdl.sql} (función, trigger y vistas \codigo{historico\_telemetria} y \codigo{registro\_alertas}) y \codigo{prueba\_reglas.sql}: 8 de 8 pruebas (\codigo{registro\_ejecucion.txt}, \codigo{registro\_ejecucion\_guia5.txt}); en la operación real del 28/11 el trigger descartó 20 muestras fuera de rango\\
-Informe de cierre de fase 2 & \cumple & este informe, con el del laboratorio 4\\
-Firma del escudo de seguridad del docente & \falta & pendiente de la revisión del docente\\
+Informe de cierre de fase 2 & \parcial & \codigo{informe\_cierre\_fase2.pdf}: certifica el modelo y el backend; la fidelidad física sigue pendiente\\
+Aprobación del gemelo por el docente (firma, tarea 27) & \falta & pendiente de la revisión del docente\\
 \end{dod}
 
 \section{Conclusiones}
 \begin{enumerate}
-\item El estimador sigue al PLC con 1,2 a 1,7~mm de error y la velocidad del modelo coincide con la planta real (con un sobretiempo fijo de 0,64~s por movimiento), pero la medición independiente de la garra da 82,3~\% de fidelidad, por debajo del 95~\% que exige la guía. El error está en la altura que produce el carro Y; mientras no se corrija, el gemelo no habilita el escudo de seguridad para la fase 3.
+\item El estimador sigue al PLC con 1,2 a 1,7~mm de error y la velocidad del modelo coincide con la planta real (con un sobretiempo fijo de 0,64~s por movimiento), pero la medición independiente de la garra da 82,3~\% de fidelidad, por debajo del 95~\% que exige la guía. El error está en la altura que produce el carro Y; mientras no se corrija, el docente no puede aprobar el gemelo ni habilitar la fase 3.
 \item La cinemática directa e inversa del Laboratorio 4 es el puente entre el estado del modelo (pulsos y carreras) y lo que ve y ordena el operador (posición de la garra); está en un solo archivo compartido por la página, la aplicación y los scripts, y sus pruebas automáticas no muestran error de ida y vuelta ni singularidades.
 \item La discretización con ZOH de un integrador da $\mathbf{x}(k+1) = \mathbf{x}(k) + T_sB\mathbf{u}(k)$, la misma ecuación que ya ejecuta el estimador.
 \item El análisis estructural muestra el límite de la planta: con un solo tren de pulsos para X e Y y sin sensores continuos, el sistema no es controlable en ningún modo fijo ni observable. El control por realimentación de estados de la fase 3 requiere cambios de hardware.
@@ -480,7 +498,7 @@ Código sin cambios del repositorio del equipo (rutas relativas a \codigo{docume
 \subsection{Gemelo en Simulink: \codigo{crear\_gemelo\_simulink.m}}
 \lstinputlisting[style=mat]{../../../../laboratorios/lab05_gemelo_y_triggers/crear_gemelo_simulink.m}
 
-\subsection{Registro de MATLAB Online R2026b (04/12/2026): \codigo{matlab/salida\_simulink\_MATLAB.txt}}
+\subsection{Registro de MATLAB Online R2026b: \codigo{matlab/salida\_simulink\_MATLAB.txt}}
 \lstinputlisting[style=salida]{../../../../laboratorios/lab05_gemelo_y_triggers/matlab/salida_simulink_MATLAB.txt}
 
 \subsection{Rangos y discretización (MATLAB): \codigo{espacio\_estados\_brazo.m}}

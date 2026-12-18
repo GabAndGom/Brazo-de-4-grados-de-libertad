@@ -29,6 +29,10 @@ jobs:
           node-version: 20
       - name: Generar catálogo
         run: node scripts/build-catalog.js
+      - name: Índice del buscador (texto de los PDF)
+        run: |
+          command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
+          node scripts/build-busqueda.js
       - name: Preparar sitio
         run: |
           mkdir -p _site

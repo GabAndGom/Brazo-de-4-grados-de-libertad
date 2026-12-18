@@ -1,0 +1,227 @@
+{
+ "4": {
+  "objetivos": [
+   [
+    "ETN-902 / ETN-1034",
+    "Identificación experimental por caja negra (prueba escalón, función de transferencia continua)",
+    "Ensayo escalón automatizado en la planta real (4 frecuencias, eje X): K e^(−t_d s)/s con f_ef = f (±0,3 %), t_d ≈ 0,46 s y 0,64 s fijos por movimiento",
+    "parcial",
+    "τ no es medible sin sensor continuo; solo un eje ensayado",
+    "85"
+   ],
+   [
+    "ETN-902 / ETN-1034",
+    "Modelado analítico multivariable: ecuaciones y variables del espacio de estados",
+    "Leyes del motor paso a paso, torque e inercia, A = 0, B(κ) conmutada, C = J(q₀) de la cinemática completa (directa, inversa, jacobiano)",
+    "cumplido",
+    "parámetros numéricos de inercia y fricción (no medidos)",
+    "90"
+   ],
+   [
+    "ETN-1000",
+    "Estructuración física de la base con herramienta CASE (DDL)",
+    "brazo_4gdl.sql (15 tablas) y modelo en pgModeler con DDL regenerado idéntico",
+    "cumplido",
+    "—",
+    "100"
+   ],
+   [
+    "ETN-1000",
+    "Diccionarios y restricciones (tipos, PK, FK, NOT NULL)",
+    "tipos justificados, 18 FK con reglas, CHECK y UNIQUE; diccionario generado",
+    "cumplido",
+    "—",
+    "100"
+   ]
+  ],
+  "tareas": [
+   [
+    "1",
+    "ETN-902",
+    "Prueba estímulo-respuesta (escalón)",
+    "prueba_escalon.py en la planta real",
+    "cumplido"
+   ],
+   [
+    "2",
+    "ETN-902",
+    "Captura de datos de planta en CSV",
+    "4 CSV «planta real» + 26 movimientos reales",
+    "cumplido"
+   ],
+   [
+    "3",
+    "ETN-902",
+    "Identificación clásica (Smith / Sundaresan)",
+    "integrador: no hay curva que se estabilice; K y t_d identificados",
+    "no realizable"
+   ],
+   [
+    "4",
+    "ETN-1034",
+    "Ecuaciones de estado analíticas",
+    "motor paso a paso, torque e inercia",
+    "cumplido"
+   ],
+   [
+    "5",
+    "ETN-1034",
+    "Matrices ẋ = Ax + Bu y significado de x",
+    "A, B(κ), C = J(q₀), D",
+    "cumplido"
+   ],
+   [
+    "6",
+    "ETN-1000",
+    "Script DDL de la estructura",
+    "brazo_4gdl.sql + pgModeler (CASE)",
+    "cumplido"
+   ],
+   [
+    "7",
+    "ETN-1000",
+    "Integridad referencial (FK, RESTRICT, CASCADE)",
+    "18 FK verificadas en el catálogo",
+    "cumplido"
+   ],
+   [
+    "8",
+    "ETN-1000",
+    "Ejecución en la PC del laboratorio",
+    "ejecutado sin errores en la PC del laboratorio (PostgreSQL 16.2), donde corre la base real brazo4gdl",
+    "cumplido"
+   ],
+   [
+    "9–10",
+    "Auxiliar",
+    "Aprobación de la señal y soporte SQL",
+    "escalón dentro de 500–5000 Hz",
+    "cumplido"
+   ],
+   [
+    "11–12",
+    "Docente",
+    "Auditoría de modelos y del backend",
+    "pendiente de la revisión",
+    "pendiente"
+   ]
+  ],
+  "promedio": 94
+ },
+ "5": {
+  "objetivos": [
+   [
+    "ETN-902 / ETN-1034",
+    "Gemelo digital dinámico (Simulink) y su respuesta",
+    "gemelo_brazo.slx (99,4–99,9 % vs. simulador), app del gemelo; frente a la planta: velocidad correcta, garra 82,3 %",
+    "parcial",
+    "fidelidad física < 95 %: corregir la cinemática del carro Y y volver a medir",
+    "70"
+   ],
+   [
+    "ETN-902 / ETN-1034",
+    "Discretización (plano Z) y elección de T_s con Nyquist y compromiso dinámico",
+    "ZOH: G(z) = bT_s/(z-1), G = I, H = T_sB; T_s = 25 / 155 ms con Nyquist y la regla aplicada al lazo cerrado",
+    "parcial",
+    "τ de la mecánica no medible",
+    "80"
+   ],
+   [
+    "ETN-1000",
+    "Programación del servidor (funciones y triggers PL/pgSQL)",
+    "verificar_limites_variables(), trigger y vistas con los nombres de la guía",
+    "cumplido",
+    "procedimientos de uso, si se piden",
+    "95"
+   ],
+   [
+    "ETN-1000",
+    "Seguridad funcional por software (detectar y alertar)",
+    "alerta UTC, planta en falso, dato desviado; 8/8 pruebas y 20 descartes reales",
+    "cumplido",
+    "—",
+    "100"
+   ]
+  ],
+  "tareas": [
+   [
+    "16",
+    "ETN-902",
+    "Gemelo en Simulink con el CSV y contraste con la planta",
+    "slx generado; planta real: 82,3 % en la garra",
+    "parcial"
+   ],
+   [
+    "17",
+    "ETN-902",
+    "Discretización analítica con ZOH",
+    "desarrollada a mano, Python y MATLAB",
+    "cumplido"
+   ],
+   [
+    "18",
+    "ETN-902",
+    "Selección de T_s (τ/10 ≤ T_s ≤ τ/4)",
+    "límites reales + Nyquist; regla sobre τ de lazo cerrado",
+    "parcial"
+   ],
+   [
+    "19",
+    "ETN-1034",
+    "Simulación en espacio de estados (Simulink)",
+    "State-Space y Discrete State-Space",
+    "cumplido"
+   ],
+   [
+    "20",
+    "ETN-1034",
+    "Rangos de M_C y M_O",
+    "ctrb/obsv: no apto para realimentación de estados",
+    "cumplido"
+   ],
+   [
+    "21",
+    "ETN-1000",
+    "Trigger verificar_limites_variables()",
+    "BEFORE INSERT OR UPDATE + vista historico_telemetria",
+    "cumplido"
+   ],
+   [
+    "22",
+    "ETN-1000",
+    "Lógica del filtro (alerta UTC, planta en falso)",
+    "clock_timestamp(), RETURN NULL",
+    "cumplido"
+   ],
+   [
+    "23",
+    "ETN-1000",
+    "Pruebas de inyección",
+    "8/8 + 18 000 muestras + 20 descartes reales",
+    "cumplido"
+   ],
+   [
+    "24–25",
+    "Auxiliar",
+    "Auditoría de fidelidad (>95 %) y triggers",
+    "garra 82,3 %: no cumple todavía; triggers ok",
+    "parcial"
+   ],
+   [
+    "26–27",
+    "Docente",
+    "Revisión de T_s y aprobación del gemelo (firma)",
+    "pendiente; la firma requiere > 95 %",
+    "pendiente"
+   ],
+   [
+    "28–30",
+    "Entregables",
+    ".slx/.m, script PL/pgSQL, informe de cierre",
+    ".slx y .sql cumplidos; informe con fidelidad 82,3 %",
+    "parcial"
+   ]
+  ],
+  "promedio": 86
+ }
+}

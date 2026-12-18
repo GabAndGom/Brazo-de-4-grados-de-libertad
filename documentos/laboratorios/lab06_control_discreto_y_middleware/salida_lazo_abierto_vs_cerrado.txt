@@ -1,4 +1,4 @@
-# SIMULACIÓN. Carro X 0 -> 100 mm, Ts = 25 ms, pérdida SUPUESTA del 5 % de los pulsos entre 40 y 70 mm; encoder de 0.01 mm
+# SIMULACIÓN. Carro X 0 -> 100 mm, Ts = 25 ms, pérdida simulada del 5 % de los pulsos entre 40 y 70 mm; encoder de 0.01 mm
 caso                                cuenta final [mm]  posición real [mm]  error real [mm]  llega ±0,05 mm [s]
 A  lazo abierto (actual)                       100.00               98.41             1.59                 nan
 B  PI sobre la cuenta de pulsos                100.00               98.41             1.59                 nan

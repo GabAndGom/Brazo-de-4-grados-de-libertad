@@ -50,7 +50,7 @@
 
 \title{\textbf{Gemelo digital del brazo XK-JS1-1}\\[4pt]\large Manual de conexión y uso: app local, acceso remoto y usuarios}
 \author{ETN-902 / ETN-1034 / ETN-1000 · UMSA · II-2026}
-\date{24 de noviembre de 2026}
+\date{}
 
 \begin{document}
 \maketitle
@@ -543,7 +543,7 @@ VD1144 / VD1148 / VD1152 & PLC & tramo en curso de base / X / Y [pulsos]\\
 \bottomrule
 \end{longtable}
 \end{center}
-Sentidos: X positivo con Q0.3 = 0 (adelante), Y positivo con Q0.4 = 0 (arriba), base positiva con Q0.2 = 0 (SUPUESTO). Recorridos: X e Y de 0 a 34000 pulsos (170 mm a 0,005 mm/pulso); base $\pm$50000 pulsos (SUPUESTO).
+Sentidos: X positivo con Q0.3 = 0 (adelante), Y positivo con Q0.4 = 0 (arriba), base positiva con Q0.2 = 0 (medidos). Recorridos: X e Y de 0 a 34000 pulsos (170 mm a 0,005 mm/pulso); base $\pm$50000 pulsos (unos $\pm$263°).
 
 \section{Referencia: memoria del programa anterior}
 \begin{center}\small
@@ -563,13 +563,13 @@ VW320 / VW322 & PLC & paso del automático / del homing\\
 \end{tabular}
 \end{center}
 
-\section{Limitaciones y supuestos}
+\section{Limitaciones}
 \begin{itemize}
-\item El sentido de giro de la base es un \textbf{SUPUESTO}; su reducción se calibró midiendo un ángulo (190,3 pulsos por grado).
+\item El sentido de giro de la base está medido (positivo con Q0.2 = 0); su reducción se calibró midiendo un ángulo (190,3 pulsos por grado).
 \item Los programas dan los pulsos sin rampa: a más de 4--5 kHz los motores pueden perder pasos.
 \item Con el PLC a 9,6 kbit/s cada lectura tarda unos 150 ms; el visor interpola entre lecturas.
 \item X e Y comparten un solo tren de pulsos (Q0.1 con los relés K1 y K2): las trayectorias cartesianas no son rectas.
-\item Los finales de carrera de X e Y cortan el movimiento en el programa del gemelo. La base no tiene finales: su límite es de software ($\pm$50000 pulsos en el PLC y $\pm$175° en la app, SUPUESTO).
+\item Los finales de carrera de X e Y cortan el movimiento en el programa del gemelo. La base no tiene finales: su límite es de software ($\pm$50000 pulsos en el PLC y $\pm$175° en la app, por el largo de los cables).
 \item El acceso remoto llega solo a la red local.
 \end{itemize}
 

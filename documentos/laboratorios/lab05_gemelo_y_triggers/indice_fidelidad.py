@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Índice de fidelidad del gemelo digital (guía 5: más del 95 % para firmar el escudo de seguridad).
+"""Índice de fidelidad del gemelo digital (guía 5: más del 95 % para que el docente apruebe el gemelo).
 
 Dos comparaciones, de menos a más exigente:
 
@@ -30,7 +30,7 @@ import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.abspath(os.path.join(AQUI, '..', '..', '..'))
 CINEMATICA = os.path.join(RAIZ, 'web', 'js', 'cinematica.js')
-K_XY = 200.0          # pulsos/mm (SUPUESTO: husillo de 5 mm)
+K_XY = 200.0          # pulsos/mm (husillo de 5 mm, medido)
 TS = 0.025
 
 

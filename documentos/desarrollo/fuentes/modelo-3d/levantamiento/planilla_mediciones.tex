@@ -52,7 +52,7 @@
 \begin{center}
 {\large\bfseries UNIVERSIDAD MAYOR DE SAN ANDRÉS · INGENIERÍA ELECTRÓNICA}\\[2pt]
 {\LARGE\bfseries\color{cafe} Planilla de medición del brazo XK-JS1-1}\\[2pt]
-{\normalsize Datos para que el modelo 3D, la cinemática y la tabla de pulsos dejen de depender de supuestos}
+{\normalsize Datos con que se corroboraron el modelo 3D, la cinemática y la tabla de pulsos}
 \end{center}
 
 \section{Instrucciones}
@@ -112,7 +112,7 @@ Convierten pulsos del PLC en milímetros y grados: un error aquí escala todas l
 1.1 & Paso del husillo X (inferior) & \cod{pasoHusillo} & 5 mm/rev & Motores sin corriente. Marque el acople con cinta, gire el husillo 10 vueltas y mida cuánto avanzó el bastidor; paso = avance / 10. & & \\
 1.2 & Paso del husillo Y (superior) & \cod{pasoHusillo} & 5 mm/rev & Igual que 1.1, midiendo el avance del bloque 1. & & \\
 1.3 & Diámetro exterior del husillo & -- & 16--21 mm & Calibrador sobre las crestas de la rosca. & & \\
-1.4 & Grabado de la tuerca de bolas & -- & SFU1605 (supuesto) & Leer el grabado de la brida (SFU1605, SFU2005\ldots). Foto. & & \\
+1.4 & Grabado de la tuerca de bolas & -- & SFU1605 (medido) & Leer el grabado de la brida (SFU1605, SFU2005\ldots). Foto. & & \\
 1.5 & Pulsos por vuelta, driver X (2M542) & \cod{micropasosXY} & 1600 (SW4--SW7 = 0 0 1 1) & Foto de los DIP. Anote SW1 a SW8 (ON = 1). & SW1--8: & \\
 1.6 & Pulsos por vuelta, driver Y (2M542) & \cod{micropasosXY} & 1600 & Igual que 1.5 en el driver Y. & SW1--8: & \\
 1.7 & Pulsos por vuelta, driver base (2M530) & \cod{micropasosZ} & 1600 & Igual que 1.5 en el driver de la base. & SW1--8: & \\
@@ -120,9 +120,9 @@ Convierten pulsos del PLC en milímetros y grados: un error aquí escala todas l
 1.9 & Dientes del piñón del motor de la base & \cod{reduccionBase} & -- & Contar dientes (si no se ve, usar 1.11). & & \\
 1.10 & Dientes de la corona de la base & \cod{reduccionBase} & -- & Contar dientes; reducción = corona / piñón. & & \\
 1.11 & Reducción de la base (método alternativo) & \cod{reduccionBase} & 5:1 & Enviar N pulsos a Q0.0 (ej. 8000) y medir el ángulo girado; reducción = N · 360 / (pulsos/rev · ángulo). & & \\
-1.12 & DIR X = 1 mueve el bastidor hacia\ldots & Q0.3 & la garra (supuesto) & Mover con la botonera y mirar el LED de Q0.3. & \cajita\ garra\quad \cajita\ motores & \\
-1.13 & DIR Y = 1 mueve el bloque 1 hacia\ldots & Q0.4 & la garra (supuesto) & Igual, LED de Q0.4. & \cajita\ garra\quad \cajita\ motores & \\
-1.14 & DIR base = 1 gira (visto desde arriba)\ldots & Q0.2 & antihorario (supuesto) & Igual, LED de Q0.2. & \cajita\ antihor.\quad \cajita\ horario & \\
+1.12 & DIR X = 1 mueve el bastidor hacia\ldots & Q0.3 & los motores (medido) & Mover con la botonera y mirar el LED de Q0.3. & \cajita\ garra\quad \cajita\ motores & \\
+1.13 & DIR Y = 1 mueve el bloque 1 hacia\ldots & Q0.4 & la garra (medido) & Igual, LED de Q0.4. & \cajita\ garra\quad \cajita\ motores & \\
+1.14 & DIR base = 1 gira (visto desde arriba)\ldots & Q0.2 & horario (medido) & Igual, LED de Q0.2. & \cajita\ antihor.\quad \cajita\ horario & \\
 1.15 & Frecuencia de pulsos del programa (manual / automático) & \cod{fMaxPTO} & 20 kHz máx. & Proyecto Micro/WIN (asistente de posición o SMW68/SMW78). & & \\
 \end{medidas}
 

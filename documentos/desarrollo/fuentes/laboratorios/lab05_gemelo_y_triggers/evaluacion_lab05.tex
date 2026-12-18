@@ -1,0 +1,34 @@
+% Generado por desarrollo/seguimiento/evaluacion_fase2.py; no editar a mano
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{2.2cm} >{\raggedright}p{3.6cm} >{\raggedright}X c c}
+\toprule
+\textbf{Asignatura} & \textbf{Objetivo de la guía} & \textbf{Logrado} & \textbf{Estado} & \textbf{\%}\\
+\midrule
+ETN-902 / ETN-1034 & Gemelo digital dinámico (Simulink) y su respuesta & \codigo{gemelo\_brazo.slx} (99,4--99,9~\% vs.\ simulador), app del gemelo; frente a la planta: velocidad correcta, garra 82,3~\%. \emph{Falta: fidelidad física $< 95$~\%: corregir la cinemática del carro Y y volver a medir.} & \parcial & 70\\
+ETN-902 / ETN-1034 & Discretización (plano Z) y elección de $T_s$ con Nyquist y compromiso dinámico & ZOH: $G(z) = bT_s/(z-1)$, $G = I$, $H = T_sB$; $T_s$ = 25 / 155~ms con Nyquist y la regla aplicada al lazo cerrado. \emph{Falta: $\tau$ de la mecánica no medible.} & \parcial & 80\\
+ETN-1000 & Programación del servidor (funciones y triggers PL/pgSQL) & \codigo{verificar\_limites\_variables()}, trigger y vistas con los nombres de la guía. \emph{Falta: procedimientos de uso, si se piden.} & \cumple & 95\\
+ETN-1000 & Seguridad funcional por software (detectar y alertar) & alerta UTC, planta en falso, dato desviado; 8/8 pruebas y 20 descartes reales. & \cumple & 100\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{c >{\raggedright}p{1.7cm} >{\raggedright}p{4.6cm} >{\raggedright}X c}
+\toprule
+\textbf{Nº} & \textbf{Quién} & \textbf{Tarea de la guía} & \textbf{Qué se hizo} & \textbf{Estado}\\
+\midrule
+16 & ETN-902 & Gemelo en Simulink con el CSV y contraste con la planta & slx generado; planta real: 82,3~\% en la garra & \parcial\\
+17 & ETN-902 & Discretización analítica con ZOH & desarrollada a mano, Python y MATLAB & \cumple\\
+18 & ETN-902 & Selección de $T_s$ ($\tau/10 \le T_s \le \tau/4$) & límites reales + Nyquist; regla sobre $\tau$ de lazo cerrado & \parcial\\
+19 & ETN-1034 & Simulación en espacio de estados (Simulink) & State-Space y Discrete State-Space & \cumple\\
+20 & ETN-1034 & Rangos de $M_C$ y $M_O$ & ctrb/obsv: no apto para realimentación de estados & \cumple\\
+21 & ETN-1000 & Trigger \codigo{verificar\_limites\_variables()} & BEFORE INSERT OR UPDATE + vista historico\_telemetria & \cumple\\
+22 & ETN-1000 & Lógica del filtro (alerta UTC, planta en falso) & clock\_timestamp(), RETURN NULL & \cumple\\
+23 & ETN-1000 & Pruebas de inyección & 8/8 + 18\,000 muestras + 20 descartes reales & \cumple\\
+24--25 & Auxiliar & Auditoría de fidelidad ($>95$~\%) y triggers & garra 82,3~\%: no cumple todavía; triggers ok & \parcial\\
+26--27 & Docente & Revisión de $T_s$ y aprobación del gemelo (firma) & pendiente; la firma requiere $> 95$~\% & \falta\\
+28--30 & Entregables & .slx/.m, script PL/pgSQL, informe de cierre & .slx y .sql cumplidos; informe con fidelidad 82,3~\% & \parcial\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\noindent Avance promedio de los objetivos: \textbf{86~\%}. N/R: no realizable con la planta actual (justificado en el informe).

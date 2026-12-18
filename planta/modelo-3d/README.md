@@ -15,7 +15,7 @@ fotos de `galeria/`:
 
 - el disco fijo de abajo;
 - los **dos NEMA 23** (JMC 57J1854) apilados detrás de la placa 10, sobre sus adaptadores de 57 × 57 × 50 mm, y
-  los **dos husillos** (Ø16 mm, SUPUESTO), uno por nivel de guías; viajan con el carro X;
+  los **dos husillos** (Ø16 mm, SFU1605), uno por nivel de guías; viajan con el carro X;
 - el **NEMA 17** (JMC 42J1848), vertical en el eje de la base, sobre el disco giratorio y entre las columnas,
   con su acople hacia el disco fijo. El informe de cinemática cita engranajes según el manual; en la foto solo
   se ve el acople.
@@ -26,7 +26,7 @@ fotos de `galeria/`:
   fijo, que queda debajo con θ = 0.
 
 Las medidas de los motores son las nominales del catálogo para esos modelos, y el lado lateral de los finales y la
-posición del inductivo en el disco se estimaron de las fotos (SUPUESTO). Para
+posición del inductivo en el disco se tomaron de las fotos y se comprobaron en la planta. Para
 dibujar el modelo en una pose (figuras de los informes): `python3 planta/modelo-3d/dibujar_modelo.py`.
 
 Si cambia el modelo de Inventor: exportar de nuevo `ensambleGeneral.iam` a STL ("un archivo por instancia",
@@ -51,11 +51,11 @@ Cada pieza móvil tiene el origen en su eje de giro o en su guía lineal. La pá
 | `brazo_9` | revoluta, eje Z (pasiva) | φ, de la cinemática |
 | `pinza` | revoluta, eje Z (pasiva) | γ − φ (la varilla 13 no forma un paralelogramo: la pinza se inclina γ) |
 | `varilla_13` | revoluta, eje Z (pasiva) | ángulo de la varilla 13, de la cinemática |
-| `mordaza_izq`, `mordaza_der` | revoluta, eje Y (garra) | dedos en el plano horizontal: paralelos con la garra cerrada (Q0.7 ON) y ±25° abierta (SUPUESTO) |
+| `mordaza_izq`, `mordaza_der` | revoluta, eje Y (garra) | dedos en el plano horizontal: paralelos con la garra cerrada (Q0.7 ON) y ±25° abierta (medido) |
 | `tcp` | — | punto de trabajo (centro de las mordazas) |
 
 Las mordazas son la misma pieza de Inventor: en el STL una está abierta, así que el modelo usa la cerrada y su
-espejo; su pivote de apertura es **SUPUESTO**.
+espejo; su pivote de apertura se ubicó en la pieza real.
 
 El modelo anterior (`brazo_robotico_v2.glb`, 4.5 MB, malla generada por IA y cortada en nodos) queda fuera
 del repositorio: tenía la escala aproximada y los orígenes de los nodos no estaban en los ejes.

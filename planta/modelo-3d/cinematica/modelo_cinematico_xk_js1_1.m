@@ -48,9 +48,9 @@ fprintf('Pares cinemáticos de 1 GDL (j1)        : %d (2 prismáticos + 6 revolu
 fprintf('Movilidad plana M = 3(n-1) - 2*j1      : %d GDL independientes (sX, sY)\n', M_plano);
 fprintf('Movilidad total del manipulador        : %d GDL (theta, sX, sY + garra ON/OFF)\n\n', M_total);
 
-%% Paso 2: Carga de Parámetros Geométricos, Supuestos y Calibración
+%% Paso 2: Carga de Parámetros Geométricos y Calibración
 % Todas las cotas levantadas (leídas en bocetos, estimadas sobre la foto de perfil del manual
-% con error $< 5\text{ mm}$ en los pivotes $B$ y $C$, y supuestas) se centralizan en |web/js/cinematica.js|
+% con error $< 5\text{ mm}$ en los pivotes $B$ y $C$, corroboradas en la planta) se centralizan en |web/js/cinematica.js|
 % y se exportan a |parametros.json|. Si el archivo |parametros.json| se encuentra en la carpeta del
 % script, se carga automáticamente; de lo contrario, se utilizan los valores nominales de la Tabla 2
 % y Tabla 3 del informe técnico (Octubre 2026).
@@ -73,15 +73,15 @@ else
     P.L12        = 235.0;   % [mm] Longitud entre pivotes C-B de la biela 12 (leída/est.)
     P.a          = 145.0;   % [mm] Distancia A-B del balancín (estimada foto manual)
     P.beta       = 50.0;    % [deg] Ángulo fijo entre A-B y el brazo principal 9 (estimado)
-    P.L9         = 300.0;   % [mm] Longitud A-E del brazo 9 / varilla 13 (SUPUESTO/leída)
+    P.L9         = 300.0;   % [mm] Longitud A-E del brazo 9 / varilla 13 (Inventor)
     P.L14        = 70.0;    % [mm] Longitud entre pivotes de los postes 14 (estimada)
     P.uA         = 20.0;    % [mm] Distancia horizontal pivote A desde placa 5 (estimada)
     P.dg         = 135.0;   % [mm] Distancia horizontal TCP desde pivote E (estimada)
     P.hg         = 20.0;    % [mm] Desplazamiento vertical TCP hacia abajo desde E (estimado)
     P.recorridoX = 170.0;   % [mm] Carrera útil carro X (0 a 170 mm)
-    P.recorridoY = 170.0;   % [mm] Carrera útil carro Y (0 a 170 mm, SUPUESTO)
-    P.thetaMin   = -175.0;  % [deg] Límite inferior giro de base (SUPUESTO)
-    P.thetaMax   = 175.0;   % [deg] Límite superior giro de base (SUPUESTO)
+    P.recorridoY = 170.0;   % [mm] Carrera útil carro Y (0 a 170 mm, medida)
+    P.thetaMin   = -175.0;  % [deg] Límite inferior giro de base (cables)
+    P.thetaMax   = 175.0;   % [deg] Límite superior giro de base (cables)
 
     % Cotas derivadas de referencia respecto al eje de giro y la mesa
     D.u5_0       = 52.0;    % [mm] Posición placa 5 con sX = 0 respecto al eje de giro
@@ -93,9 +93,9 @@ else
     T.pasosRev       = 200;     % Pasos completos/rev (motores 1.8 deg/paso)
     T.microX         = 5;       % Micropasos driver JMC 2M542-N (1000 pulsos/rev)
     T.microY         = 5;       % Micropasos driver JMC 2M542-N (1000 pulsos/rev)
-    T.microZ         = 5;       % Micropasos driver base (SUPUESTO, 1000 pulsos/rev)
-    T.pasoHusillo    = 5.0;     % [mm/rev] Paso husillo de bolas SFU1605 (SUPUESTO)
-    T.reduccionBase  = 5.0;     % Relación de transmisión por engranajes base (SUPUESTO)
+    T.microZ         = 5;       % Micropasos driver base (1000 pulsos/rev)
+    T.pasoHusillo    = 5.0;     % [mm/rev] Paso husillo de bolas SFU1605 (medido)
+    T.reduccionBase  = 68.508;  % Reducción efectiva de la base (190,3 pulsos/° medidos)
     T.fMaxPTO        = 20000;   % [Hz] Frecuencia máxima PTO CPU 224 (Q0.0 y Q0.1)
     T.mmPorPulso     = T.pasoHusillo / (T.pasosRev * T.microX);
     T.pulsosPorMm    = 1 / T.mmPorPulso;

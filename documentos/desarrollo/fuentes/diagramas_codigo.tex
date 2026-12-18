@@ -1,0 +1,157 @@
+% Diagramas de cómo se interconectan los programas del proyecto (TikZ). Se incluye con \input desde los informes
+% y el informe integral; necesita el estilo de gemelo-digital/manual/estilo_manual.tex.
+%   \diagramaModulos      todos los programas y lo que viaja entre ellos
+%   \diagramaOrden        secuencia de una orden «mover», archivo por archivo
+%   \diagramaLectura      secuencia de una lectura del estado y su camino hasta el modelo 3D y la base
+%   \diagramaDatos        de la lectura del PLC a las tablas, las vistas, la API y el dashboard
+%   \diagramaRepositorio  cómo se generan y publican los entregables desde el repositorio
+%   \diagramaCinematica   el archivo cinematica.js y todo lo que depende de él
+\tikzset{
+  mod/.style={draw, rounded corners=3pt, fill=white, align=center, font=\scriptsize, inner sep=3pt, text width=#1},
+  mod/.default=28mm,
+  modn/.style={mod=#1, fill=naranja!12, draw=naranja!70!black},
+  modn/.default=26mm,
+  moda/.style={mod=#1, fill=azulw!8, draw=azulw!70!black},
+  moda/.default=26mm,
+  modv/.style={mod=#1, fill=verde!10, draw=verde!70!black},
+  modv/.default=26mm,
+  modg/.style={mod=#1, fill=black!8, draw=black!60},
+  modg/.default=26mm,
+  zona/.style={draw=black!35, dashed, rounded corners=5pt, inner sep=7pt},
+  tzona/.style={font=\scriptsize\bfseries, text=black!60, anchor=north west},
+  dato/.style={font=\tiny, align=center, fill=white, inner sep=1pt},
+  linea/.style={densely dashed, black!40},
+  msj/.style={-{Stealth[length=2mm]}, thick},
+}
+
+% ------------------------------------------------------------------------------------------------ módulos
+% \figuradiagrama{comando}{leyenda}: el diagrama a lo sumo del ancho de la línea (no se agranda)
+\newcommand{\figuradiagrama}[2]{\begin{figure}[H]\centering\begin{adjustbox}{max width=\linewidth}#1\end{adjustbox}\caption{#2}\end{figure}}
+\newcommand{\diagramaModulos}{%
+\begin{tikzpicture}[x=1cm, y=1cm]
+\node[modg=26mm] (plc) at (0,0) {\textbf{PLC S7-200}\\\codigo{brazo\_gemelo.awl}\\OB1 y SBR0--SBR4};
+\node[modg=26mm] (planta) at (0,-3.4) {\textbf{Planta}\\motores, drivers,\\relés K1 y K2, finales,\\inductivo, garra};
+\draw[dflecha] (plc) -- node[dato, right=1mm]{pulsos Q0.0, Q0.1\\DIR y relés Q0.2--Q0.7\\finales I0.0--I1.5} (planta);
+\node[moda=27mm] (serie) at (4.0,0) {\codigo{serie.py}\\puerto serie\\(termios o Win32)};
+\node[moda=27mm] (ppi) at (7.6,0) {\codigo{ppi.py}\\tramas SD1, SD2, E5\\y mensajes S7};
+\node[moda=31mm] (brazo) at (11.6,0) {\codigo{brazo.py}\\clase \codigo{Brazo}: lectura,\\latido, órdenes, perfiles\\y \codigo{PLCSimulado}};
+\draw[dflecha] (plc) -- node[dato, above=1mm]{RS-485\\cable USB-PPI} (serie);
+\draw[dflecha] (serie) -- node[dato, above=1mm]{bytes} (ppi);
+\draw[dflecha] (ppi) -- node[dato, above=1mm]{VB1100 (20 B)\\VB1120 (40 B)} (brazo);
+\node[modn=34mm] (gemelo) at (11.6,3.6) {\codigo{gemelo\_brazo.py}\\servidores 8050 y 8443,\\menú de modos, sesiones\\y filtros de órdenes};
+\node[moda=27mm] (acceso) at (7.6,3.6) {\codigo{acceso.py}\\\codigo{usuarios.py}\\PBKDF2 y roles};
+\node[modn=36mm] (ui) at (16.4,3.6) {\textbf{Navegador}\\\codigo{conexion-plc.js}\\\codigo{modelo3d.js}, \codigo{cinematica.js}\\three.js y el GLB\\\codigo{dashboard.js}};
+\draw[dflecha] (brazo) -- node[dato, right=1mm]{\codigo{estado}\\\codigo{orden()}} (gemelo);
+\draw[flecha] (acceso) -- node[dato, above=1mm]{sesión} (gemelo);
+\draw[dflecha] (gemelo) -- node[dato, above=1mm]{GET /api/estado\\POST /api/orden} (ui);
+\node[modv=29mm] (tele) at (11.6,-3.4) {\codigo{telemetria.py}\\hilo registrador:\\1 muestra/s y cola};
+\node[modv=29mm] (pg) at (11.6,-6.6) {\textbf{PostgreSQL}\\\codigo{brazo4gdl}\\15 tablas y trigger};
+\node[modv=27mm] (api) at (7.6,-6.6) {\codigo{api\_erp.py}\\API REST /api/v1};
+\node[moda=29mm] (modbus) at (16.4,-3.4) {\codigo{modbus.py}\\esclavo Modbus TCP\\puerto 5020};
+\node[modg=29mm] (scada) at (16.4,-6.6) {SCADA o cliente\\Modbus de la red};
+\draw[flecha] (brazo) -- node[dato, right=1mm]{último estado} (tele);
+\draw[flecha] (tele) -- node[dato, right=1mm]{INSERT\\parametrizado} (pg);
+\draw[flecha] (pg) -- node[dato, above=1mm]{SELECT} (api);
+\draw[flecha] (brazo.east) -| node[dato, pos=0.72, right=1mm]{registros\\40001--40015} (modbus.north);
+\draw[flecha] (modbus) -- node[dato, right=1mm]{función 03} (scada);
+\draw[flecha] (api.west) -- ++(-0.9,0) |- node[dato, pos=0.75, above=1mm]{JSON para el dashboard} ($(gemelo.north)+(0,0.25)$) -- (gemelo.north);
+\begin{scope}[on background layer]
+\node[zona, fit=(plc)(planta)] (zc) {};
+\node[zona, fit=(serie)(acceso)(gemelo)(brazo)(tele)(pg)(api)(modbus)] (zp) {};
+\end{scope}
+\node[tzona] at (zc.north west) {campo};
+\node[tzona] at (zp.north west) {PC del laboratorio: app del gemelo};
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------------------------------------ orden «mover»
+\newcommand{\diagramaOrden}{%
+\begin{tikzpicture}[x=2.9cm, y=-0.7cm]
+\foreach \i/\n/\t in {0/u/{Usuario},1/c/{\codigo{modelo3d.js}\\\codigo{cinematica.js}},2/g/{\codigo{gemelo\_brazo.py}},3/b/{\codigo{brazo.py}},4/p/{\codigo{ppi.py}\\\codigo{serie.py}},5/l/{PLC\\\codigo{brazo\_gemelo}}} {
+  \node[mod=27mm, fill=gris] (\n) at (\i,0) {\t};
+  \draw[linea] (\n.south) -- (\i,17.2);
+}
+\draw[msj] (0,1.6) -- node[dato, above=1mm]{pide X, Y, Z} (1,1.6);
+\node[dato, right, text width=24mm, align=left] at (1.04,2.9) {\codigo{inversa(obj)}\\da $\theta$, $s_X$, $s_Y$};
+\draw[msj] (1,4.6) -- node[dato, above=1mm]{POST /api/orden/mover\\\{theta, sX, sY\}} (2,4.6);
+\node[dato, right, text width=25mm, align=left] at (2.04,6.3) {revisa sesión, origen,\\rol, mando, selector\\en automático y homing};
+\draw[msj] (2,8.0) -- node[dato, above=1mm]{\codigo{orden('mover', datos)}} (3,8.0);
+\node[dato, right, text width=25mm, align=left] at (3.04,9.4) {\codigo{a\_pulsos} menos la\\posición actual:\\$\Delta Z$, $\Delta X$, $\Delta Y$};
+\draw[msj] (3,11.0) -- node[dato, above=1mm]{\codigo{escribir('V', 1100, 20 B)}} (4,11.0);
+\draw[msj] (4,12.0) -- node[dato, above=1mm]{SD2 de 57 bytes} (5,12.0);
+\draw[msj] (5,12.9) -- node[dato, above=1mm]{acuse E5} (4,12.9);
+\node[dato, left, text width=27mm, align=right] at (4.96,14.5) {SBR4 ve la secuencia\\nueva, valida y ejecuta\\los pasos 10 a 15};
+\draw[msj] (3,16.0) -- node[dato, above=1mm]{respuesta \{ok\}} (2,16.0);
+\draw[msj] (2,16.8) -- node[dato, above=1mm]{JSON} (1,16.8);
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------------------------------------ lectura del estado
+\newcommand{\diagramaLectura}{%
+\begin{tikzpicture}[node distance=5mm and 7mm]
+\node[modg=22mm] (plc) {PLC\\VD1124--1132\\posición contada};
+\node[moda=22mm, right=of plc] (ppi) {\codigo{ppi.py}\\lee 40 B desde\\VB1120 (155 ms)};
+\node[moda=24mm, right=of ppi] (brazo) {\codigo{brazo.py}\\\codigo{struct.unpack}\\+ tramo en curso};
+\node[moda=24mm, right=of brazo] (est) {estado:\\\codigo{theta\_deg, sX\_mm,}\\\codigo{sY\_mm, entradas...}};
+\draw[flecha] (plc) -- (ppi); \draw[flecha] (ppi) -- (brazo); \draw[flecha] (brazo) -- node[dato, above]{\codigo{de\_pulsos}} (est);
+\node[modn=25mm, above right=6mm and 10mm of est] (http) {\codigo{gemelo\_brazo.py}\\GET /api/estado};
+\node[modn=25mm, right=10mm of http] (dir) {\codigo{cinematica.js}\\\codigo{directa(q)}\\$\varphi$, $\gamma$, biela, varilla};
+\node[modn=25mm, right=10mm of dir] (pose) {\codigo{modelo3d.js}\\\codigo{aplicarPose()}\\nodos del GLB};
+\node[modv=25mm, below right=6mm and 10mm of est] (tele) {\codigo{telemetria.py}\\1 muestra/s};
+\node[modv=25mm, right=10mm of tele] (trig) {trigger\\\codigo{muestra\_en\_rango}};
+\node[modv=25mm, right=10mm of trig] (tab) {tabla \codigo{muestra}\\o \codigo{evento\_alarma}};
+\draw[flecha] (est) |- (http); \draw[flecha] (http) -- node[dato, above]{JSON} (dir); \draw[flecha] (dir) -- (pose);
+\draw[flecha] (est) |- (tele); \draw[flecha] (tele) -- node[dato, above]{INSERT} (trig); \draw[flecha] (trig) -- (tab);
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------------------------------------ datos
+\newcommand{\diagramaDatos}{%
+\begin{tikzpicture}[node distance=5mm and 8mm]
+\node[moda=24mm] (b) {\codigo{brazo.py}\\último estado\\(con su candado)};
+\node[modv=26mm, right=of b] (r) {\codigo{telemetria.py}\\\codigo{Registrador}: hilo\\propio, cada 1 s};
+\node[modv=24mm, above=of r] (c) {cola de eventos\\órdenes, sesiones,\\cambio de modo};
+\node[modg=20mm, right=of r] (csv) {CSV de respaldo\\(siempre)};
+\node[modv=28mm, below=of r] (ins) {INSERT parametrizado\\\codigo{\%s}: ningún valor\\se pega al SQL};
+\node[modv=26mm, right=of ins] (tr) {BEFORE INSERT\\\codigo{verificar\_limites\_}\\\codigo{variables()}};
+\node[modv=26mm, right=of tr] (t) {\codigo{muestra}, \codigo{estado\_io},\\\codigo{orden}, \codigo{sesion},\\\codigo{evento\_alarma}};
+\node[modv=24mm, above=of t] (v) {vistas \codigo{v\_ciclo},\\\codigo{historico\_telemetria},\\\codigo{registro\_alertas}};
+\node[modn=24mm, above=of v] (api) {\codigo{api\_erp.py}\\/api/v1/kpi, ...};
+\node[modn=22mm, left=of api] (dash) {\codigo{dashboard.js}\\gráficos en canvas};
+\draw[flecha] (b) -- (r); \draw[flecha] (c) -- (r); \draw[flecha] (r) -- (csv); \draw[flecha] (r) -- (ins);
+\draw[flecha] (ins) -- (tr); \draw[flecha] (tr) -- node[dato, above]{válida} (t);
+\draw[flecha, rojo] (tr.south) -- ++(0,-4mm) -| node[dato, pos=0.25, below]{fuera de rango: alarma y planta fuera de operación} (t.south);
+\draw[flecha] (t) -- (v); \draw[flecha] (v) -- node[dato, right]{SELECT} (api); \draw[flecha] (api) -- node[dato, above]{JSON} (dash);
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------------------------------------ repositorio
+\newcommand{\diagramaRepositorio}{%
+\begin{tikzpicture}[node distance=5mm and 7mm]
+\node[modg=27mm] (tex) {\codigo{documentos/desarrollo/}\\\codigo{fuentes/*.tex}};
+\node[mod=27mm, right=of tex] (comp) {\codigo{compilar\_documentos.py}\\pdflatex $\times$3};
+\node[modv=27mm, right=of comp] (pdf) {informes y manuales\\en sus carpetas\\públicas (PDF)};
+\draw[flecha] (tex) -- (comp); \draw[flecha] (comp) -- (pdf);
+\node[modn=27mm, below=of tex] (cin) {\codigo{web/js/cinematica.js}\\parámetros únicos};
+\node[mod=27mm, right=of cin] (pru) {\codigo{pruebas\_cinematica.js}\\2205 poses ida y vuelta};
+\node[modv=27mm, right=of pru] (par) {\codigo{parametros.json}\\$\to$ MATLAB, Python,\\Simulink};
+\draw[flecha] (cin) -- (pru); \draw[flecha] (pru) -- (par);
+\node[mod=27mm, below=of cin] (gen) {\codigo{generar\_modelo.js}\\STL de Inventor};
+\node[modv=27mm, right=of gen] (glb) {\codigo{brazo\_xk-js1-1.glb}};
+\node[mod=27mm, right=of glb] (emp) {\codigo{empaquetar.py}\\$\to$ \codigo{app/ui/}, .zip};
+\draw[flecha] (cin) -- (gen); \draw[flecha] (gen) -- (glb); \draw[flecha] (glb) -- (emp);
+\node[mod=27mm, below=of gen] (cat) {\codigo{build-catalog.js}\\recorre las carpetas};
+\node[modv=27mm, right=of cat] (catjs) {\codigo{catalogo.js}\\índice y buscador};
+\node[modn=27mm, right=of catjs] (gh) {GitHub Actions\\$\to$ GitHub Pages\\y Cloudflare};
+\draw[flecha] (cat) -- (catjs); \draw[flecha] (catjs) -- node[dato, above]{push a main} (gh);
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------------------------------------ cinemática
+\newcommand{\diagramaCinematica}{%
+\begin{tikzpicture}[node distance=5mm and 8mm]
+\node[modg=26mm] (inv) {modelo de Inventor\\\codigo{ensambleGeneral.iam}\\24 piezas};
+\node[mod=26mm, right=of inv] (stl) {STL por pieza\\\codigo{medidas\_inventor.py}};
+\node[modn=30mm, right=of stl] (cin) {\codigo{cinematica.js}\\\codigo{directa}, \codigo{inversa},\\\codigo{jacobiano}, \codigo{aPulsos},\\\codigo{trayectoria}};
+\draw[flecha] (inv) -- (stl); \draw[flecha] (stl) -- node[dato, above]{cotas} (cin);
+\node[moda=24mm, above right=3mm and 10mm of cin] (web) {página web\\simulación 3D};
+\node[moda=24mm, right=10mm of cin] (app) {app del gemelo\\(\codigo{ui/js/}, copia)};
+\node[moda=24mm, below right=3mm and 10mm of cin] (glb) {\codigo{generar\_modelo.js}\\GLB articulado};
+\node[modv=24mm, below=of cin] (mat) {\codigo{parametros.json}\\MATLAB y Python};
+\draw[flecha] (cin) -- (web.west); \draw[flecha] (cin) -- (app); \draw[flecha] (cin) -- (glb.west); \draw[flecha] (cin) -- (mat);
+\end{tikzpicture}}

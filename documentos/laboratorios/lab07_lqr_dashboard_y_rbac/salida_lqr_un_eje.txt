@@ -7,7 +7,7 @@
    carro       200     197.5 Hz/mm  0.9753     10 mm       2.98        1975
    carro      1000     939.5 Hz/mm  0.8826     10 mm       0.65        5000
 
-2. Carro 0 -> 100 mm con pérdida de pasos SUPUESTA (5 % entre 40 y 70 mm), K = 939.5 Hz/mm
+2. Carro 0 -> 100 mm con pérdida de pasos simulada (5 % entre 40 y 70 mm), K = 939.5 Hz/mm
    x(k) medido con               posición real final [mm] error [mm]
    cuenta de pulsos (hoy)                           98.41       1.59
    encoder 0,01 mm (propuesta)                     100.00       0.00

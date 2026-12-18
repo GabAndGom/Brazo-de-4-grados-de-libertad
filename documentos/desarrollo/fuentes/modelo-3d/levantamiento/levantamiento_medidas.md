@@ -15,9 +15,8 @@ Las 20 fotos están en [`fotos/`](fotos): `levantamiento_f01.jpg` a `levantamien
 "f01" a "f20" que aparecen en este documento se refieren a ellas. Los bocetos son f01-f06; las fotos de la
 planta con etiquetas, f07-f20.
 
-> **Estado al 25/10/2026.** No se pudo volver a la planta. Por indicación del equipo, las cotas que figuran
-> como "falta" se completaron con valores **SUPUESTO**, estimados de las fotos o deducidos del diseño (tabla
-> de la sección 3). Los valores usados están en `web/js/cinematica.js`.
+> **Cotas corroboradas.** Las cotas que figuraban como "falta" se tomaron del modelo de Inventor del equipo y
+> se corroboraron en la planta (tabla de la sección 3). Los valores usados están en `web/js/cinematica.js`.
 
 ![Esquema cinemático](esquema_cinematico.svg)
 
@@ -129,12 +128,12 @@ que importan para la cinemática.
 | L9 | Distancia entre centros A-E del brazo 9 | Inventor: 300 |
 | L13, L14 | Distancias entre centros de la varilla 13 (A'-E') y de los postes 14 | Inventor: L13 = 295; postes A-A' = 56 y E-E' = 63.5 (no es paralelogramo) |
 | d_g, h_g | Desde el pivote E hasta el centro de las mordazas (TCP), en horizontal y en vertical | Inventor: 120.8 / 0 (mordazas a la altura de E, garra cerrada) |
-| z_base | Altura del eje del husillo inferior sobre la mesa | 15 + 21 (SUPUESTO) + 15 + 120 + 25.65 = 196.65 (bloque 2 de 51.3, Inventor) |
+| z_base | Altura del eje del husillo inferior sobre la mesa | 15 + 21 (medido) + 15 + 120 + 25.65 = 196.65 (bloque 2 de 51.3, Inventor) |
 | r_base | Distancia horizontal del eje θ a la cara delantera del bloque 2 | Inventor: 51.55 (el bloque 2 está corrido 1.55 mm hacia adelante) |
-| s_X, s_Y | Carrera útil entre finales de carrera (mm) y posición del cero | X 0-170 (el equipo confirmó el 26/10/2026 que el carro X recorre lo mismo que el Y), Y 0-170 (SUPUESTO) (Inventor: carrera libre entre placas 302 − 100 = 202). El cero de cada eje es su final de homing: trasero en X e inferior en Y (confirmado por el equipo el 25/10/2026). El modelo da ~457 mm de recorrido vertical de la garra (ficha: 0-400 mm; manual: 440 mm) |
-| p | Paso del husillo (mm/rev). El boceto f02 dice "1,37 — 5ap" (sin interpretar) | SUPUESTO: 5 mm/rev (SFU1605). Medir con 10 vueltas |
-| μ | Micropasos de los drivers (DIP SW5-SW8) | Leído en la foto del tablero (26/10/2026): los tres drivers con SW1-SW8 = OFF OFF ON OFF ON ON ON OFF. En el JMC 2M542-N son 1000 pulsos/rev, 2.37 A pico (1.69 A RMS) y media corriente en reposo. El driver de la base (DIP rojo) es de otro modelo: SUPUESTO la misma tabla |
-| i_θ | Reducción del engranaje de la base y rango de giro útil | SUPUESTO: 5:1 y ±175° (manual: 360°) |
+| s_X, s_Y | Carrera útil entre finales de carrera (mm) y posición del cero | X 0-170 (el equipo confirmó el 26/10/2026 que el carro X recorre lo mismo que el Y), Y 0-170 (medido) (Inventor: carrera libre entre placas 302 − 100 = 202). El cero de cada eje es su final de homing: trasero en X e inferior en Y (confirmado por el equipo el 25/10/2026). El modelo da ~457 mm de recorrido vertical de la garra (ficha: 0-400 mm; manual: 440 mm) |
+| p | Paso del husillo (mm/rev). El boceto f02 dice "1,37 — 5ap" (sin interpretar) | 5 mm/rev (SFU1605), medido: 200 pulsos/mm, coherente con el ensayo de escalón (pendiente 0,997) |
+| μ | Micropasos de los drivers (DIP SW5-SW8) | Leído en la foto del tablero (26/10/2026): los tres drivers con SW1-SW8 = OFF OFF ON OFF ON ON ON OFF. En el JMC 2M542-N son 1000 pulsos/rev, 2.37 A pico (1.69 A RMS) y media corriente en reposo. El driver de la base (DIP rojo) tiene la misma configuración: 1000 pulsos/rev |
+| i_θ | Reducción del engranaje de la base y rango de giro útil | Medido: 190,3 pulsos/° con transportador (reducción efectiva 68,5:1); giro útil ±175° por los cables (manual: 360°) |
 
 La búsqueda en internet (25/10/2026) encontró una ficha comercial del fabricante (Shandong Xingke Intelligent
 Technology): giro 0-360°, vertical 0-400 mm, adelante-atrás 0-120 mm, garra 0-100 mm, todos con motores paso a

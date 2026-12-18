@@ -9,7 +9,7 @@ El programa original no podía ser la «mitad física» de un gemelo digital: no
 \item un \textbf{buzón de órdenes} en la memoria V para que la PC pida homing, movimientos libres, garra, paro y velocidad;
 \item un \textbf{watchdog}: si la PC deja de dar señales de vida durante un movimiento, el PLC se detiene.
 \end{enumerate}
-Compiló sin errores en STEP 7-Micro/WIN (CPU 224 CN) y está cargado en el PLC desde el 27/10/2026. Su bloque de sistema dejó el puerto en la dirección PPI 2 a 9,6~kbit/s.
+Compiló sin errores en STEP 7-Micro/WIN (CPU 224 CN) y está cargado en el PLC desde. Su bloque de sistema dejó el puerto en la dirección PPI 2 a 9,6~kbit/s.
 
 \begin{figure}[H]
 \centering
@@ -67,6 +67,18 @@ V1201.0 & & tramo de X-Y recién arrancado\\
 \bottomrule
 \end{longtable}
 \end{center}
+
+\paragraph{El buzón en movimiento.} Las dos figuras siguientes muestran el buzón con datos reales: la PC escribe los 20 bytes de una orden de una sola vez y el PLC publica su estado en 40 bytes contiguos, que la app lee con una sola petición PPI.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{buzon_orden.png}
+\caption{Una orden «mover» en VB1100--VB1119 y lo que hace SBR4 al ver que cambió la secuencia.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{buzon_estado.png}
+\caption{El estado en VB1120--VB1159 y su conversión en \codigo{brazo.py}.}
+\end{figure}
 
 \section{Bloque principal OB1}
 \begin{center}\small

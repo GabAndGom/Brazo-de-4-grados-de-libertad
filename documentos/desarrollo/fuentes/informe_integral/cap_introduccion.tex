@@ -1,0 +1,52 @@
+% =====================================================================
+\chapter{Introducción}\label{cap:intro}
+
+\section{El proyecto en una página}
+El Laboratorio de Control tiene un brazo robótico didáctico, el XK-JS1-1, de cuatro grados de libertad: una base que gira, dos carros lineales que mueven el brazo a través de un mecanismo de bielas y una garra que abre y cierra. Lo mueve un PLC Siemens S7-200 (CPU 224) con motores paso a paso. Al empezar la gestión II/2026 el brazo funcionaba con un programa heredado que solo sabía ejecutar dos rutinas fijas, sin planos confiables y sin ninguna forma de saber desde una computadora dónde estaba la garra.
+
+A lo largo de ocho laboratorios, las tres asignaturas del laboratorio integrado (ETN-902 Sistemas de Control II, ETN-1034 Aplicación de Técnicas de Control y ETN-1000 Bases de Datos) llevaron el brazo hasta un \textbf{gemelo digital} completo:
+\begin{itemize}
+\item se auditó la planta y se dibujaron planos normalizados (P\&ID según ISA-5.1 y esquema eléctrico según IEC 60617);
+\item se obtuvo la cinemática del mecanismo de bielas a partir del modelo de Inventor del equipo, con un modelo 3D articulado que la reproduce;
+\item se identificó la dinámica de los ejes con ensayos en la planta real y se escribió el modelo en espacio de estados, discreto al periodo del PLC;
+\item se diseñaron un controlador PI (ejecutado y verificado en el PLC) y un LQR, y se demostró qué hace falta para cerrar el lazo;
+\item se escribió un programa nuevo para el PLC que cuenta la posición al pulso y recibe órdenes de la PC por un buzón de memoria;
+\item se programó desde cero, en Python, el protocolo PPI de Siemens, y sobre él una app que muestra y manda el brazo desde la PC, desde otras computadoras y desde celulares, con usuarios y roles;
+\item la app guarda toda la operación en una base de datos PostgreSQL normalizada que se protege sola con un trigger, y la publica por una API REST y una pasarela Modbus TCP;
+\item todo se validó contra la planta real y quedó en un repositorio versionado que publica una página web.
+\end{itemize}
+
+\fig[0.9]{arquitectura_capas.png}{El gemelo en tres capas: el PLC se lee por PPI, el estado se publica para la interfaz y un hilo aparte lo guarda en la base, que valida cada dato.}
+
+\section{Cómo está organizado este informe}
+\begin{description}[leftmargin=2.6cm, style=nextline]
+\item[Parte I] La planta: componentes, planos, conexionado, drivers, el PLC y el programa que traía.
+\item[Parte II] Modelado: cinemática directa e inversa, jacobiano y modelo 3D; identificación con ensayos de escalón, espacio de estados, discretización y gemelo en Simulink.
+\item[Parte III] Control: el PI discreto en el PLC y el LQR, con el significado de cada término y de la ponderación $\rho$.
+\item[Parte IV] El gemelo digital: cómo se interconectan los programas, el programa del PLC, el protocolo PPI, las aplicaciones, la base de datos y la interoperabilidad.
+\item[Parte V] Validación en la planta real, gestión del proyecto con Git y conclusiones.
+\end{description}
+Cada fórmula lleva debajo una leyenda (\textbf{Donde:}) con el significado y la unidad de cada símbolo. Los recuadros \emph{Qué significa} interpretan un resultado en palabras, y los \emph{Ejemplo con números} lo calculan con los valores reales del brazo. Todas las cotas y constantes están medidas o corroboradas en la planta.
+
+\section{Los números que resumen el trabajo}
+\begin{center}\small
+\begin{longtable}{>{\raggedright}p{6.6cm} >{\raggedright}p{2.8cm} >{\raggedright\arraybackslash}p{5.2cm}}
+\toprule
+\textbf{Resultado} & \textbf{Valor} & \textbf{Dónde se explica}\\
+\midrule
+\endhead
+Poses validadas: directa, inversa y otra vez directa & 2205, error $3\cdot10^{-13}$~mm & capítulo \ref{cap:cinematica}\\
+Mínimo de $|\det J|$ en todo el recorrido & 707~mm$^2$/rad: sin singularidades & capítulo \ref{cap:cinematica}\\
+Pendiente duración medida / modelo $N/f$ & 0,997 & capítulo \ref{cap:identificacion}\\
+Fidelidad del gemelo frente al calibre (11 poses) & 82,3~\% & capítulos \ref{cap:identificacion} y \ref{cap:validacion}\\
+Diferencia entre el PI del PLC y su ecuación & 0~Hz en 60 muestras & capítulo \ref{cap:control}\\
+Periodo medido de la interrupción del PI & 24,997~ms & capítulo \ref{cap:control}\\
+Ganancia LQR de un carro con $\rho = 1000$ & 939,5~Hz/mm, polo 0,883 & capítulo \ref{cap:control}\\
+Una lectura PPI de 40 bytes & 155~ms (antes 568~ms) & capítulo \ref{cap:ppi}\\
+Muestras reales guardadas, sin duplicadas ni fuera de rango & 27\,074 & capítulo \ref{cap:datos}\\
+Prueba de estrés: movimientos y lecturas Modbus en paralelo & 20 de 20; 777 de 777 & capítulos \ref{cap:interop} y \ref{cap:validacion}\\
+Pruebas de acceso por roles & 23 de 23 & capítulo \ref{cap:validacion}\\
+Puntos de una secuencia en el brazo real & 13 de 13 & capítulo \ref{cap:validacion}\\
+\bottomrule
+\end{longtable}
+\end{center}

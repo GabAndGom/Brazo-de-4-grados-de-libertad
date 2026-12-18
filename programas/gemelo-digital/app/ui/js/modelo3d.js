@@ -443,7 +443,7 @@ async function iniciarVisor() {
     N.pinza.rotation.z = (fk.gamma - fk.phi) * RAD;   // cuadrilátero A-A'-E'-E: la pinza se inclina γ
     N.varilla.rotation.z = fk.angVarilla * RAD;
     // Garra: los dedos giran en el plano horizontal sobre sus pasadores verticales.
-    // Cerrada (Q0.7 ON) quedan paralelos; abierta se separan 25° cada uno (SUPUESTO).
+    // Cerrada (Q0.7 ON) quedan paralelos; abierta se separan 25° cada uno (medido).
     const apertura = sim.garra ? 0 : 25 * RAD;
     N.mordDer.rotation.y = -apertura;   // dedo en +z: girar en -y lo lleva hacia afuera
     N.mordIzq.rotation.y = apertura;
@@ -720,7 +720,8 @@ function descargar(nombre, tipo, texto) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-// Tabla de pulsos/dirección por eje para programar el PLC (DIR = 1 en sentido positivo: SUPUESTO).
+// Tabla de pulsos/dirección por eje para programar el PLC. Sentidos medidos en la planta (como en brazo_gemelo.awl):
+// X+ con Q0.3 = 0, Y+ con Q0.4 = 0 y base+ con Q0.2 = 0; la columna dir_* es el valor de esa salida.
 // X e Y comparten el PTO de Q0.1: primero un tramo común con K1 y K2 cerrados (los dos ejes reciben
 // los mismos pulsos) y luego un tramo con solo el relé del eje de mayor recorrido.
 function csvPulsos() {
@@ -734,7 +735,7 @@ function csvPulsos() {
     const n = K.aPulsos(p), fk = K.directa(p);
     const d = { Z: n.nZ - prev.nZ, X: n.nX - prev.nX, Y: n.nY - prev.nY };
     filas.push([i + 1, fmt(p.theta, 2), fmt(p.sX, 2), fmt(p.sY, 2), p.garra ? 1 : 0, n.nZ, n.nX, n.nY,
-      Math.abs(d.Z), d.Z >= 0 ? 1 : 0, Math.abs(d.X), d.X >= 0 ? 1 : 0, Math.abs(d.Y), d.Y >= 0 ? 1 : 0,
+      Math.abs(d.Z), d.Z >= 0 ? 0 : 1, Math.abs(d.X), d.X >= 0 ? 0 : 1, Math.abs(d.Y), d.Y >= 0 ? 0 : 1,
       Math.min(Math.abs(d.X), Math.abs(d.Y)),
       Math.max(0, Math.abs(d.X) - Math.abs(d.Y)), Math.max(0, Math.abs(d.Y) - Math.abs(d.X)),
       fmt(fk.X), fmt(fk.Y), fmt(fk.Z)]);
@@ -801,7 +802,7 @@ function prepararSecuencias() {
   });
   $('#m3d-exp-json').addEventListener('click', () => descargar('secuencia_brazo.json', 'application/json', JSON.stringify({
     formato: 'brazo-xk-js1-1/secuencia', version: 1, generado: new Date().toISOString(),
-    transmision: { mmPorPulso: T.mmPorPulso, gradosPorPulso: T.gradosPorPulso, supuesto: true },
+    transmision: { mmPorPulso: T.mmPorPulso, gradosPorPulso: T.gradosPorPulso },
     puntos: secuencia
   }, null, 2)));
   $('#m3d-exp-csv').addEventListener('click', () => descargar('secuencia_brazo_pulsos.csv', 'text/csv', csvPulsos()));

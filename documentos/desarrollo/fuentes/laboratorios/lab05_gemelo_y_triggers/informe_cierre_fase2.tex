@@ -1,0 +1,174 @@
+% Informe de cierre de la fase 2 (laboratorios 4 y 5): entregable 30 de la guía 5
+% Se compila con desarrollo/compilar_documentos.py (queda en laboratorios/lab05_gemelo_y_triggers/)
+% Solo datos medidos o ya documentados en los informes 4 y 5.
+\documentclass[a4paper,11pt]{article}
+\input{../informe_comun}
+\renewcommand{\tipodoc}{Informe de Cierre de la Fase}
+\renewcommand{\tipocab}{Cierre de la fase}
+
+\begin{document}
+\portada{2}{Modelado dinámico, caja negra y backend: logros de los laboratorios 4 y 5 y lo que falta para cerrar la fase}{martes 15 de septiembre de 2026}{martes 27 de octubre de 2026}{semanas 7 a 13}
+
+\tableofcontents
+\newpage
+
+\section{Propósito de la fase 2}
+La fase 2 (semanas 7 a 13) lleva la planta del papel a las ecuaciones: identificar el brazo, escribir su modelo en espacio de estados, construir su gemelo digital, llevarlo a tiempo discreto y dejar en la base de datos la lógica que protege la telemetría. La guía 5 le pone un filtro de salida: \textbf{ningún algoritmo se carga en el PLC en la fase 3 sin un gemelo aprobado por el docente con una precisión superior al 95~\%}.
+
+El entregable 30 de la guía 5 pide un informe de cierre que \emph{certifique la precisión matemática del gemelo digital y la resiliencia del motor backend ante transacciones SQL inválidas}. Este documento hace eso: resume lo logrado en los laboratorios 4 y 5, dice con datos qué está certificado y qué no, compara todo con las guías y deja el plan de lo que falta. El detalle de cada desarrollo (cómo y por qué) está en los informes 4 y 5; aquí solo se recogen los resultados y las decisiones.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=4mm and 5mm, every node/.style={font=\scriptsize}]
+\node[paso, text width=3.0cm] (a) {\textbf{Lab 4 · Identificar}\\escalón en la planta real, integrador $K e^{-t_d s}/s$};
+\node[paso, right=of a, text width=3.0cm] (b) {\textbf{Lab 4 · Modelar}\\$A = 0$, $B(\kappa)$, $C = J(q_0)$; cinemática; DDL};
+\node[paso, right=of b, text width=3.0cm] (c) {\textbf{Lab 5 · Gemelo}\\app + Simulink; ZOH y $T_s$; rangos};
+\node[paso, right=of c, text width=3.0cm] (d) {\textbf{Lab 5 · Verificar}\\11 poses medidas; trigger atacado con datos inválidos};
+\draw[flecha] (a) -- (b); \draw[flecha] (b) -- (c); \draw[flecha] (c) -- (d);
+\end{tikzpicture}
+\caption{La fase 2 va de la planta a un gemelo verificable y a una base que se defiende sola.}
+\end{figure}
+
+\section{Laboratorio 4: identificación, modelo y estructura física de la base}
+\subsection{Identificación por caja negra (ETN-902)}
+\begin{itemize}
+\item \textbf{Ensayo escalón en la planta real}: \codigo{prueba\_escalon.py} hizo el homing y cuatro escalones del carro X (0 a 170~mm a 1000, 2000, 3000 y 4000~Hz), con una persona en la seta de emergencia. Los CSV quedan marcados como «planta real».
+\item \textbf{Resultado}: la duración medida sigue $T = k\,N/f + T_0$ con $k = 0{,}997$ (la velocidad real es la ordenada, error menor al 0,3~\%) y $T_0 = 0{,}64$~s fijos por movimiento; el tren arranca $t_d \approx 0{,}46 \pm 0{,}10$~s después de la orden.
+\item \textbf{Modelo identificado}: cada eje es un integrador con retardo, $G(s) = K e^{-t_d s}/s$. No hay curva que se estabilice, por eso Smith y Sundaresan (que suponen un primer orden) no son aplicables y $\tau$ no existe en lazo abierto. Se justifica en el informe 4 y figura como «no realizable» en la evaluación.
+\item \textbf{Hallazgo}: el PLC real informa los pulsos de un tramo solo al terminarlo; las primeras corridas tenían pulsos crecientes, lo que prueba que venían del PLC simulado. Desde entonces se distingue siempre «planta real» de «simulador».
+\end{itemize}
+
+\subsection{Modelo analítico multivariable (ETN-1034)}
+\begin{itemize}
+\item Estado: ángulo de la base y carreras de los carros X e Y. Entradas: frecuencias del tren de la base y del tren compartido.
+\item $A = 0$ (el motor paso a paso retiene su posición sin pulsos), $B(\kappa)$ conmutada por los relés K1 y K2, $D = 0$.
+\item Salida: la cinemática directa del brazo; linealizada en el centro, $C = J(q_0)$. La recta tangente solo es exacta (error $< 1$~mm) en unos 7~mm de carro Y, por eso el gemelo usa la cinemática completa.
+\item Cinemática: cotas del ensamble de Inventor (coinciden con las ecuaciones a 0,4~mm en los pivotes), directa en cinco pasos geométricos, inversa por bisección (ida y vuelta en 2205 puntos con error de $10^{-13}$) y jacobiano sin singularidades ($|\det J| \ge 707$~mm$^2$/rad).
+\item Matrices calculadas a mano, en Python y en MATLAB, con el mismo resultado. Leyes de torque e inercia planteadas; sus parámetros numéricos (masas, inercias, fricción) no están medidos.
+\end{itemize}
+
+\subsection{Estructura física de la base (ETN-1000)}
+\begin{itemize}
+\item \codigo{brazo\_4gdl.sql}: 15 tablas en 3FN, 18 claves foráneas con reglas RESTRICT/CASCADE, CHECK y UNIQUE, índices por marca de tiempo, trigger y vistas.
+\item Herramienta CASE: modelo en pgModeler con DDL regenerado; la base creada con ese script es idéntica a la original (185 elementos, 0 diferencias).
+\item Ejecutado sin errores en PostgreSQL 16.2 en la PC del laboratorio, la misma que opera el brazo, donde corre la base real \codigo{brazo4gdl}.
+\end{itemize}
+
+\section{Laboratorio 5: gemelo, discretización y lógica del servidor}
+\subsection{Gemelo digital (ETN-902)}
+\begin{itemize}
+\item \textbf{Aplicación del gemelo}: lee el estado del PLC por PPI cada 155~ms, convierte pulsos en posición de la garra con la cinemática y dibuja el brazo en 3D. El estimador sigue al PLC con 1,2 a 1,7~mm de error. Un latido cada medio segundo detiene el PLC si la PC se cuelga.
+\item \textbf{Simulink}: \codigo{crear\_gemelo\_simulink.m} genera \codigo{gemelo\_brazo.slx} (espacio de estados continuo y discreto); en MATLAB el ajuste fue de 99,4 a 99,9~\%, pero con ensayos del PLC simulado: valida las matemáticas, no la planta.
+\item \textbf{Fidelidad frente a la planta real}: se midió la garra con flexómetro y escuadra en 11 poses (7 repetidas a ciegas). Error cuadrático medio de 47,3~mm: \textbf{82,3~\%}, por debajo del 95~\%. El carro X y la base coinciden; la altura no, y el error crece con el carro Y.
+\end{itemize}
+
+\subsection{Discretización y periodo de muestreo (ETN-902)}
+\begin{itemize}
+\item Con retención de orden cero: $G(z) = b\,T_s/(z-1)$ y, como $A = 0$, $\mathbf{x}(k+1) = \mathbf{x}(k) + T_s B\,\mathbf{u}(k)$, la misma ecuación del estimador del gemelo.
+\item $T_s = 25$~ms para un lazo en el PLC (un paquete de 100 pulsos a 4~kHz) y 155~ms para supervisar desde la PC (una lectura por PPI). Nyquist se cumple con holgura: el movimiento más corto dura 0,88~s ($\approx 0{,}57$~Hz) y los pulsos se cuentan por hardware, sin aliasing.
+\item La regla $\tau/10 \le T_s \le \tau/4$ se aplicará al lazo cerrado de la fase 3: en lazo abierto el brazo no tiene $\tau$.
+\end{itemize}
+
+\subsection{Propiedades estructurales (ETN-1034)}
+Con $A = 0$, la matriz de controlabilidad se reduce a $B$: rango 2 en cualquier modo fijo de los relés y 3 solo conmutando (tramo común y después el eje restante, como hace el PLC). Sin sensores continuos tampoco es observable. Conclusión formal: con un solo tren de pulsos para dos carros, la planta no es apta para realimentación de estados sin un segundo generador de pulsos.
+
+\subsection{Lógica del servidor y seguridad funcional (ETN-1000)}
+\begin{itemize}
+\item \codigo{verificar\_limites\_variables()} con su trigger BEFORE INSERT OR UPDATE: un valor fuera de rango se intercepta, se registra la alerta con \codigo{clock\_timestamp()}, la planta pasa a fuera de operación y el dato se descarta con \codigo{RETURN NULL} (una excepción borraría también la alerta).
+\item Vistas \codigo{historico\_telemetria} y \codigo{registro\_alertas} con los nombres de la guía.
+\item Pruebas de inyección: 8 de 8 correctas. En la operación real (15 ciclos, 27\,074 muestras) el trigger descartó 20 muestras fuera de rango.
+\end{itemize}
+
+\section{Certificación que pide la guía}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{4.2cm} >{\raggedright}X c}
+\toprule
+\textbf{Qué se certifica} & \textbf{Evidencia} & \textbf{Estado}\\
+\midrule
+Precisión matemática del modelo & discretización exacta (a mano, Python y MATLAB); Simulink frente al PLC simulado 99,4--99,9~\%; velocidad de la planta real igual a la ordenada ($\pm 0{,}3$~\%) & \cumple\\
+Fidelidad del gemelo frente a la planta real ($> 95$~\%) & 11 poses medidas con instrumento independiente: 82,3~\% (e$_{rms}$ 47,3~mm) & \falta\\
+Resiliencia del backend ante SQL inválido & 8/8 inyecciones rechazadas; 20 descartes en la operación real; alerta y cambio de estado registrados & \cumple\\
+\bottomrule
+\end{tabularx}
+\end{center}
+La primera y la tercera fila están certificadas. La segunda no: el gemelo acierta la dinámica (velocidades y tiempos) pero no la geometría del carro Y, y es esa fila la que decide la aprobación del gemelo por el docente (tarea 27) y el paso a la fase 3.
+
+\section{Evaluación frente a las guías 4 y 5}
+Cada objetivo y cada tarea, por asignatura, comparados con lo hecho. El porcentaje estima qué parte de lo pedido está hecha y verificada.
+\subsection{Guía 4}
+\input{../lab04_identificacion_y_ddl/evaluacion_lab04}
+\subsection{Guía 5}
+\input{evaluacion_lab05}
+
+\section{Hito y entregables de la fase 2}
+\paragraph{Hito: gemelo digital aprobado ($> 95$~\%) que habilita la fase 3.} \textbf{No cumplido todavía}: la fidelidad medida es 82,3~\%.
+\begin{dod}
+\multicolumn{3}{l}{\textbf{Laboratorio 4}}\\
+Script SQL ejecutable (13) & \cumple & \codigo{database/scripts/brazo\_4gdl.sql} y modelo pgModeler\\
+Telemetría cruda del escalón (14) & \cumple & \codigo{datos/escalon\_X\_*Hz\_*.csv} (planta real)\\
+Modelo continuo identificado (15) & \cumple & $K e^{-t_d s}/s$, $A$, $B(\kappa)$, $C = J(q_0)$ (informe 4)\\
+\multicolumn{3}{l}{\textbf{Laboratorio 5}}\\
+Archivos de simulación .slx / .m (28) & \cumple & \codigo{gemelo\_brazo.slx}, \codigo{crear\_gemelo\_simulink.m}, \codigo{espacio\_estados\_brazo.m}\\
+Script SQL de lógica de servidor (29) & \cumple & función, trigger y vistas en \codigo{brazo\_4gdl.sql}; \codigo{prueba\_reglas.sql}\\
+Informe de cierre de fase 2 (30) & \parcial & este documento: certifica el modelo y el backend, no la fidelidad física\\
+Aprobación del gemelo por el docente (27) & \falta & requiere más de 95~\% frente a la planta\\
+\end{dod}
+
+\section{Lo que falta para cerrar la fase}
+Ordenado por prioridad. Ninguna tarea necesita hardware nuevo.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{c >{\raggedright}X >{\raggedright}p{3.0cm} >{\raggedright\arraybackslash}p{3.2cm}}
+\toprule
+\textbf{Nº} & \textbf{Pendiente} & \textbf{Necesita} & \textbf{Desbloquea}\\
+\midrule
+1 & Medir el carro Y (su cero y su escala) y las cotas de la biela 12 & brazo, calibre, $\approx 30$~min & la corrección de la cinemática\\
+2 & Corregir la cinemática del carro Y en \codigo{web/js/cinematica.js} y volver a medir las 11 poses & brazo, flexómetro, $\approx 40$~min & fidelidad $> 95$~\% (hito)\\
+3 & Ensayo escalón del carro Y y de la base & brazo, \codigo{prueba\_escalon.py} & identificación de los tres ejes\\
+4 & PLC: el tramo del carro Y que a veces no se ejecuta y el tope del homing de la base (gira en un solo sentido hasta $\approx 500\,000$ pulsos) & programa \codigo{brazo\_gemelo} & operación segura\\
+5 & Sumar al gemelo los 0,64~s fijos por movimiento & app del gemelo & tiempos del gemelo iguales a la planta\\
+6 & Revisión del docente: auditoría de modelos y backend (tareas 11--12), revisión de $T_s$ y aprobación del gemelo (26--27) & pendientes 1 y 2 & paso a la fase 3\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\paragraph{Lo que no se puede cerrar con la planta actual.} $\tau$ en lazo abierto (el brazo es un integrador y no tiene sensor continuo de posición) y los parámetros numéricos de inercia y fricción (no hay instrumento para medirlos). Se dejan justificados, no como pendientes.
+
+\paragraph{Hipótesis de trabajo para el pendiente 2.} El patrón de error sugiere que el carro Y real recorre menos y parte de otro cero que el modelo. Un ajuste $s_Y' = 0{,}86\,s_Y + 16$~mm bajaría el error a unos 10~mm. Es una hipótesis de diagnóstico: hay que confirmarlo midiendo el carro Y antes de cambiar la cinemática.
+
+\section{Conclusiones}
+\begin{enumerate}
+\item El brazo es un integrador por eje con una entrada conmutada por relés; lo dicen el análisis y el ensayo en la planta real, que además midió el retardo y el tiempo fijo de cada movimiento.
+\item La cinemática une el estado del modelo con la garra, sin singularidades en todo el recorrido, y es la ecuación de salida que usa el gemelo.
+\item La discretización con ZOH y la elección de $T_s$ están justificadas y coinciden con lo que ejecuta el gemelo.
+\item Con un solo tren de pulsos para dos carros la planta no es apta para realimentación de estados; la fase 3 debe diseñarse con esa restricción o con un segundo generador de pulsos.
+\item La base de datos está completa y se defiende sola: certificada con inyecciones y con la operación real.
+\item El único bloqueo de la fase es la fidelidad física del gemelo (82,3~\% frente a 95~\%), localizado en el carro Y. Con los pendientes 1 y 2, unos 70 minutos con el brazo, se puede volver a medir y pedir la aprobación del docente.
+\end{enumerate}
+
+\newpage
+\section{Firmas del equipo}
+Los integrantes de la escuadra declaran que este informe recopila el trabajo de la fase 2.
+\begin{center}
+\renewcommand{\arraystretch}{2.6}
+\begin{tabular}{>{\raggedright}p{6.2cm} >{\raggedright}p{3.4cm} p{5cm}}
+\toprule
+\textbf{Integrante} & \textbf{Mención} & \textbf{Firma}\\
+\midrule
+Gabriel Andres Gomez Calla & control & \\
+Jose Lenin Mamani Choque & control & \\
+Miguel Alejandro Lima Huarachi & control y cómputo & \\
+Román Abner Machicado Arequipa & control & \\
+Marco Eduardo Chura Rondo & cómputo & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{1.5cm}
+\begin{center}
+\begin{tabular}{c@{\hspace{2cm}}c}
+\rule{6cm}{0.4pt} & \rule{6cm}{0.4pt}\\
+Ing. Jorge Antonio Nava Amador & Auxiliar de docencia\\
+Docente (aprobación del gemelo) & \\
+\end{tabular}
+\end{center}
+
+\end{document}

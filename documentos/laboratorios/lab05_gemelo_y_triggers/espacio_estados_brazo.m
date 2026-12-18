@@ -4,7 +4,7 @@
 % El sistema es conmutado: K1 (Q0.5) y K2 (Q0.6) eligen a qué carro llega el tren f1.
 
 K_theta = 190.3*180/pi;      % pulsos/rad (medido el 26/10/2026)
-K_xy    = 1000/5;            % pulsos/mm (SUPUESTO: husillo de 5 mm)
+K_xy    = 1000/5;            % pulsos/mm (husillo de 5 mm, medido)
 bt = 1/K_theta;  bxy = 1/K_xy;
 
 A = zeros(3);

@@ -351,7 +351,7 @@ El plano muestra que Q0.1 llega al driver X solo con K1 cerrado y al driver Y so
 \end{itemize}
 Por eso el hallazgo O-04 (sección~\ref{sec:hallazgos}) propone un enclavamiento eléctrico entre K1 y K2: hoy solo el programa impide combinaciones peligrosas.
 
-\aviso{\textbf{Procedencia de los planos.} La auditoría del laboratorio 1 dejó dudas sobre la asignación de algunos sensores, que no se podían resolver con el multímetro. Se resolvieron el 26/10/2026, accionando cada sensor con un monitor PPI conectado al PLC (manual técnico, capítulo 2). Los archivos v2.0 del repositorio se emitieron después de esa verificación (fecha del cajetín: 10/11/2026), por lo que ya incluyen las asignaciones confirmadas. La tabla de revisión de cada hoja registra cada corrección.}
+\aviso{\textbf{Procedencia de los planos.} La auditoría del laboratorio 1 dejó dudas sobre la asignación de algunos sensores, que no se podían resolver con el multímetro. Se resolvieron, accionando cada sensor con un monitor PPI conectado al PLC (manual técnico, capítulo 2). Los archivos v2.0 del repositorio se emitieron después de esa verificación, por lo que ya incluyen las asignaciones confirmadas. La tabla de revisión de cada hoja registra cada corrección.}
 
 %======================================================================
 \section{ETN-1000: mockups, organigrama y cuadro de campos}\label{sec:ui}
@@ -539,7 +539,7 @@ Cuadro de campos & diseño $\rightarrow$ implementación & elementos visuales de
 \section{Limitaciones}
 \begin{itemize}
 \item Los planos se generan con un script y se abren en AutoCAD Electrical, pero no usan sus funciones de proyecto (base de datos de componentes, numeración y referencias automáticas); esas funciones se reprodujeron en el script.
-\item El plano eléctrico no indica el calibre de los conductores ni la corriente nominal de los fusibles -F1 y -F2: son datos que todavía no se comprobaron en el tablero y no se dibujaron valores supuestos. Quedan como dato pendiente para la revisión 2.1.
+\item El plano eléctrico no indica el calibre de los conductores ni la corriente nominal de los fusibles -F1 y -F2: son datos que todavía no se comprobaron en el tablero y no se dibujaron valores sin comprobar. Quedan como dato pendiente para la revisión 2.1.
 \item Los mockups son estáticos. La interacción (qué pasa al pulsar cada botón, qué ve un observador frente a un operador) se probó recién en el prototipo navegable de la aplicación del gemelo.
 \item El análisis de contraste se hizo sobre los códigos de color, no en el monitor del laboratorio: el brillo y la iluminación de la sala pueden empeorar el resultado.
 \end{itemize}

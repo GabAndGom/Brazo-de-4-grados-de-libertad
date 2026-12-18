@@ -39,10 +39,10 @@ class Transmision:
             d = json.load(f)
         p, t = d['parametros'], d['transmision']
         self.ppm = t['pulsosPorMm']             # pulsos por mm (X, Y)
-        self.ppg = t['pulsosPorGrado']          # pulsos por grado (base, SUPUESTO)
+        self.ppg = t['pulsosPorGrado']          # pulsos por grado (base, 190,3 medido)
         self.rec_x, self.rec_y = p['recorridoX'], p['recorridoY']
         self.theta_min, self.theta_max = p['thetaMin'], p['thetaMax']
-        self.ppg_supuesto = self.ppg
+        self.ppg_anterior = self.ppg
         self.cal = {}
         self.base_calibrada = False
         try:
@@ -101,8 +101,8 @@ class Estimador:
     """
     CORTO = 300
     # Jog del panel: paquetes de 100 pulsos (25 ms a 4 kHz) y un ciclo de PLC de pausa entre
-    # paquetes -> el eje avanza a f * DUTY mientras el pulsador está apretado (SUPUESTO 0.93,
-    # se corrige en cada final de carrera)
+    # paquetes -> el eje avanza a f * DUTY mientras el pulsador está apretado (0.93 medido en la planta;
+    # se vuelve a ajustar en cada final de carrera)
     DUTY = 0.93
     PULSADORES = {'Z': (('I1.0', 'Q0.2'), ('I1.1', 'Q0.2')), 'X': (('I1.2', 'Q0.3'), ('I1.3', 'Q0.3')),
                   'Y': (('I1.4', 'Q0.4'), ('I1.5', 'Q0.4'))}
@@ -741,12 +741,12 @@ class Brazo:
         n = e['pulsos']['Z']
         if abs(n) < 50:
             raise ValueError('la base no se movió desde el sensor inductivo (I0.0)')
-        ppg = n / angulo            # con signo: si la base gira al revés de lo supuesto, queda negativo
+        ppg = n / angulo            # con signo: si la base gira al revés de lo esperado, queda negativo
         self.tr.ppg = ppg
         self.tr.base_calibrada = True
         self.tr.guardar(pulsosPorGrado=ppg)
         self._log(f'base calibrada: {n} pulsos = {angulo}° -> {ppg:.3f} pulsos/° '
-                  f'(supuesto anterior {self.tr.ppg_supuesto:.3f}); reducción ≈ {abs(ppg) * 360 / 1000:.1f}:1')
+                  f'(valor anterior {self.tr.ppg_anterior:.3f}); reducción ≈ {abs(ppg) * 360 / 1000:.1f}:1')
         return {'ok': True, 'pulsosPorGrado': ppg, 'reduccion': abs(ppg) * 360 / 1000}
 
     def habilitar_mando(self, si, quien='local'):

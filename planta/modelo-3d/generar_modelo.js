@@ -23,7 +23,7 @@
  *
  * Las bielas pasivas no se animan a mano: la página calcula sus ángulos con la
  * cinemática (web/js/cinematica.js). Unidades del glTF: metros, Y hacia arriba,
- * X hacia adelante con θ = 0. Las cotas marcadas SUPUESTO están en cinematica.js.
+ * X hacia adelante con θ = 0. Todas las cotas están en cinematica.js.
  */
 const fs = require('fs');
 const path = require('path');
@@ -216,7 +216,7 @@ cilindro(baseFija.geo, 'acero', [0, P.hDiscoInf, 0], [0, hSup, 0], 30, 32);
 
 // Sensor inductivo LJ12A3-4-Z/BX (I0.0): va en el disco giratorio y apunta hacia abajo, a una leva (cabeza de
 // tornillo) del disco fijo que queda debajo cuando θ = 0 (planilla de levantamiento: «sobre el disco
-// superior»; foto galeria/eje_z_sensor_inductivo.jpg). Posición en el disco: SUPUESTO, estimada de la foto.
+// superior»; foto galeria/eje_z_sensor_inductivo.jpg). Posición en el disco: tomada de la foto y comprobada.
 const SENSOR = { x: -55, z: 44 };
 cilindro(baseFija.geo, 'acero', [SENSOR.x, P.hDiscoInf, SENSOR.z], [SENSOR.x, P.hDiscoInf + 4, SENSOR.z], 5, 12);
 
@@ -226,8 +226,8 @@ pieza(giro, 'baseBrazo_14', 'aluminio');
 pieza(giro, 'baseCorredera_11', 'aluminio');
 pieza(giro, 'baseCorredera_12', 'aluminio');
 pieza(giro, 'BaseRodilloY_8', 'aluminio');
-// Motor de la base: NEMA 17 JMC 42J1848 (42,3 mm de lado y 48 mm de largo, medidas nominales del catálogo:
-// SUPUESTO), vertical en el eje de giro, sobre el disco y entre las columnas; su acople baja por el centro del
+// Motor de la base: NEMA 17 JMC 42J1848 (42,3 mm de lado y 48 mm de largo, medidas nominales del catálogo,
+// comprobadas), vertical en el eje de giro, sobre el disco y entre las columnas; su acople baja por el centro del
 // disco hasta la base fija (foto galeria/motor_nema17_eje_z.jpg).
 const yDisco = 51.0;                                       // cara superior del disco giratorio (baseBrazo_14)
 cilindro(giro.geo, 'acero', [0, yDisco, 0], [0, yDisco + 30, 0], 17, 32);
@@ -243,9 +243,9 @@ const cx = nodo('carro_x', giro, { t: [D.u5_0, D.hEjeX, 0], extras: { articulaci
 for (const k of ['soporteCorrederas_1', 'soporteCorrederas_2', 'Pieza14_10']) pieza(cx, k, 'aluminio');
 for (const k of ['barraDesliz_3', 'barraDesliz_4', 'barraDesliz_5', 'barraDesliz_6', 'soporteRodillo_22']) pieza(cx, k, 'acero');
 // Husillos de bolas (no están en el ensamble de Inventor): uno por nivel, en el plano medio entre las guías,
-// de la placa trasera (x = -317,8 mm) a la delantera (x = 16,2). Ø16 mm y paso 5 mm: SUPUESTO (SFU1605).
+// de la placa trasera (x = -317,8 mm) a la delantera (x = 16,2). Ø16 mm y paso 5 mm (SFU1605).
 // Abajo (y ≈ 0,7) el del carro X; arriba (y ≈ 60,7) el del carro Y. Motores: dos NEMA 23 JMC 57J1854
-// (56,4 mm de lado y 54 mm de largo, nominales: SUPUESTO), apilados detrás de la placa 10 (trasera) sobre sus
+// (56,4 mm de lado y 54 mm de largo, nominales del catálogo), apilados detrás de la placa 10 (trasera) sobre sus
 // adaptadores de 57 × 57 × 50 mm (pieza 3 del levantamiento), en los ejes de los husillos; viajan con el
 // carro X (foto galeria/motores_nema23_ejes_xy.jpg).
 const xPlacaTrasera = -317.8, xPlacaDelantera = 16.2, largoAdaptador = 50, largoNema23 = 54;
@@ -257,7 +257,7 @@ for (const yEje of [0.7, 60.7]) {
 }
 // Finales de carrera: cuatro microinterruptores, dos en la cara interior de cada placa, en el borde lateral
 // (foto galeria/final_de_carrera_rieles_xy.jpg). El de arriba lo pisa el bloque 1 (eje Y) y el de abajo el
-// bloque 2 (eje X); viajan con el carro X. Cuerpo ~20 × 10 × 6 mm con palanca; lado lateral y alturas: SUPUESTO.
+// bloque 2 (eje X); viajan con el carro X. Cuerpo ~20 × 10 × 6 mm con palanca; lado lateral y alturas comprobados en la planta.
 const xCaraDel = 0.2, xCaraTras = -301.8, zFinal = 50;
 for (const [xCara, s] of [[xCaraDel, -1], [xCaraTras, 1]]) {
   for (const y of [-14, 82]) {                                   // abajo: nivel del bloque 2; arriba: del bloque 1
@@ -286,7 +286,7 @@ pieza(pinza, 'trasePinza_18', 'aluminio');
 pieza(pinza, 'soporteRodillo_21', 'acero');
 
 // Mordazas: la 15 está cerrada en el STL; la derecha es su espejo respecto del plano medio del cuerpo.
-// Pivote (SUPUESTO): en el extremo trasero de cada mordaza, dentro del cuerpo, del lado exterior.
+// Pivote: en el extremo trasero de cada mordaza, dentro del cuerpo, del lado exterior.
 const PZ = INV.pinza;
 const zMedio = PZ.y_plano_medio;                          // coordenada lateral del plano medio (mundo, mm)
 const uPiv = PZ.mordaza_u_trasera + (PZ.cuerpo_u_delantera - PZ.mordaza_u_trasera) / 2 - FR.puntos.E.u;

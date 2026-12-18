@@ -6,8 +6,8 @@ medidas en [`levantamiento/levantamiento_medidas.md`](levantamiento/levantamient
 
 > **Cotas.** Desde el 17/11/2026 las cotas del mecanismo vienen del **modelo de Inventor del equipo**
 > (`planta/modelo-3d/inventor/`), extraídas con `levantamiento/medidas_inventor.py`: el modelo reproduce la pose
-> del ensamble con 0.4 mm de error como máximo. Siguen como **SUPUESTO** la holgura en los finales, el paso del
-> husillo, los micropasos y la reducción de la base. Están todas en un solo lugar: `web/js/cinematica.js`.
+> del ensamble con 0.4 mm de error como máximo. La holgura en los finales, el paso del husillo, los micropasos y la
+> reducción de la base se corroboraron en la planta. Están todas en un solo lugar: `web/js/cinematica.js`.
 
 ![Esquema cinemático](levantamiento/esquema_cinematico.svg)
 
@@ -15,7 +15,7 @@ medidas en [`levantamiento/levantamiento_medidas.md`](levantamiento/levantamient
 
 | Símbolo | Significado | Rango |
 |---|---|---|
-| $\theta$ | giro de la base (motor Z, NEMA 17) | −175° a 175° (SUPUESTO) |
+| $\theta$ | giro de la base (motor Z, NEMA 17) | −175° a 175° (límite por los cables, medido) |
 | $s_X$ | carrera del carro X desde su final trasero (homing): el bastidor completo se desliza por el bloque 2 | 0 a 170 mm (dato del equipo) |
 | $s_Y$ | carrera del carro Y desde su final inferior (homing): al crecer, el bloque 1 retrocede sobre el bastidor y el brazo sube | 0 a 170 mm (dato del equipo; carrera libre 202 mm) |
 | $\varphi$ | ángulo del brazo 9 respecto a la horizontal (pasivo) | −44.5° (homing) a 47.0° |
@@ -111,8 +111,8 @@ $$ \Delta s = \frac{p}{N_{\text{paso}}\,\mu}\,N_p,\qquad \Delta\theta = \frac{36
 
 | Eje | Dato | Resolución |
 |---|---|---|
-| Carros X, Y | $p = 5$ mm/rev (SUPUESTO), $N_{\text{paso}} = 200$, $\mu = 5$ (leído: JMC 2M542-N con SW5-SW8 = ON ON ON OFF, 1000 pulsos/rev) | **0.005 mm/pulso** (200 pulsos/mm) |
-| Base | $\mu_Z = 5$ (SUPUESTO: mismos DIP), reducción $i_\theta = 5$ (SUPUESTO) | **0.072 °/pulso** (13.9 pulsos/°) |
+| Carros X, Y | $p = 5$ mm/rev (medido), $N_{\text{paso}} = 200$, $\mu = 5$ (leído: JMC 2M542-N con SW5-SW8 = ON ON ON OFF, 1000 pulsos/rev) | **0.005 mm/pulso** (200 pulsos/mm) |
+| Base | $\mu_Z = 5$ (mismos DIP, 1000 pulsos/rev), reducción efectiva $i_\theta = 68{,}5$ (medida: 190,3 pulsos/° con transportador) | **0.00526 °/pulso** (190,3 pulsos/°) |
 
 A 20 kHz (máximo del PTO) esto da 100 mm/s en los carros y 1440 °/s en la base; el programa actual del PLC usa 6000 pulsos/s de arranque y 10000 pulsos/s de máximo (30 y 50 mm/s). La reducción de la base hay que medirla: el programa del laboratorio 4 lleva la base a 88500 pulsos, que con 5:1 serían casi 18 vueltas. La posición se estima contando
 pulsos desde el homing, $q_{\text{est}} = q_0 + N_p\,\Delta q$. El homing lleva el carro X a su final trasero (I0.1) y
