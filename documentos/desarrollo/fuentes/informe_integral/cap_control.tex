@@ -1,0 +1,108 @@
+% =====================================================================
+\chapter{Control discreto: PI en el PLC y LQR}\label{cap:control}
+
+\section{La planta que ve el controlador}
+Para un solo carro (con su relé cerrado y el otro abierto) el modelo discreto del capítulo anterior es escalar:
+\[
+x(k+1) = x(k) + h\,u(k), \qquad h = b\,T_s = 0{,}005 \cdot 0{,}025 = 1{,}25\cdot10^{-4}~\text{mm/Hz}
+\]
+\leyenda{$x(k)$: posición del carro en la muestra $k$ [mm]; $u(k)$: frecuencia del tren de pulsos durante esa muestra [Hz]; $b$: mm por pulso; $T_s = 25$~ms: periodo de muestreo; $h$: lo que avanza el carro en una muestra por cada Hz.}
+Aplicando la transformada $Z$ (multiplicar por $z$ adelanta una muestra):
+\[
+G(z) = \frac{X(z)}{U(z)} = \frac{h}{z-1}
+\]
+\leyenda{$G(z)$: función de transferencia discreta del carro; $X(z)$, $U(z)$: transformadas de la posición y de la frecuencia; el polo en $z = 1$ es el integrador.}
+
+\section{El PI discreto}
+\subsection{La ley de control}
+Un PI discreto en «forma de velocidad» calcula cuánto cambia la acción respecto de la muestra anterior:
+\[
+u(k) = u(k-1) + b_0\,e(k) + b_1\,e(k-1), \qquad D(z) = \frac{U(z)}{E(z)} = \frac{b_0 z + b_1}{z - 1}
+\]
+\leyenda{$u(k)$: frecuencia pedida [Hz]; $u(k-1)$: la de la muestra anterior, la memoria que da la parte integral; $e(k) = r(k) - y(k)$: error entre la referencia $r$ y la posición medida $y$ [mm]; $b_0$, $b_1$: coeficientes del controlador [Hz/mm]; $D(z)$: función de transferencia del controlador.}
+
+\subsection{De dónde salen 1600 y $-1520$}
+El lazo cerrado tiene la ecuación característica $1 + D(z)G(z) = 0$:
+\[
+(z-1)^2 + h\,(b_0 z + b_1) = 0 \;\Longrightarrow\; z^2 + (h b_0 - 2)\,z + (1 + h b_1) = 0
+\]
+\leyenda{las raíces de este polinomio son los polos del lazo cerrado; $h = 1{,}25\cdot10^{-4}$~mm/Hz.}
+Se pide un polo doble en $p = 0{,}9$ (respuesta sin oscilación), es decir $(z - p)^2 = z^2 - 2p\,z + p^2$. Igualando coeficientes:
+\[
+h b_0 - 2 = -2p \Rightarrow b_0 = \frac{2 - 2p}{h} = 1600~\tfrac{\text{Hz}}{\text{mm}}, \qquad
+1 + h b_1 = p^2 \Rightarrow b_1 = \frac{p^2 - 1}{h} = -1520~\tfrac{\text{Hz}}{\text{mm}}
+\]
+\leyenda{$p$: polo doble deseado (real, entre 0 y 1); el cero del controlador queda en $-b_1/b_0 = 0{,}95$.}
+\significa{Equivale a un PI clásico con $K_p = -b_1 = 1520$~Hz/mm y $K_i = (b_0 + b_1)/T_s = 3200$~Hz/(mm·s). Con el polo en 0,9 la constante de tiempo es $\tau = T_s/(-\ln p) = 0{,}24$~s. El cero en 0,95 produce un sobreimpulso de unos 15~\% en escalones chicos.}
+\fig[0.9]{plano_z_pi.png}{Plano $z$: polo de la planta en 1, polo y cero del PI, y polo doble del lazo cerrado en 0,9.}
+
+\subsection{Saturación, antiwindup y simulación}
+El tren de pulsos no debe pasar de 5000~Hz sin riesgo de que el motor pierda pasos. Mientras la acción está saturada, la parte integral deja de acumular (antiwindup): si $u(k)$ queda fuera de $[-5000, 5000]$, se recorta y $u(k-1)$ guarda el valor recortado.
+\fig[0.85]{pi_respuesta_simulada.png}{PI simulado con la saturación de 5~kHz.}
+
+\subsection{El PI dentro del PLC}
+\codigo{pi\_lazo\_flotante.awl} ejecuta la ecuación en una interrupción temporizada de 25~ms del S7-200, con aritmética de punto flotante. Una interrupción temporizada detiene el programa principal cada 25~ms exactos, ejecuta la rutina y vuelve: así el periodo no depende del largo del programa ni de la comunicación.
+\[
+T_s = \frac{\text{tiempo transcurrido}}{\text{interrupciones}} = \frac{56{,}14~\text{s}}{2246} = 24{,}997~\text{ms}
+\]
+\leyenda{56,14~s: tiempo medido por la PC; 2246: interrupciones contadas por el PLC en ese tiempo.}
+\paragraph{Lazo flotante.} El PLC calcula la acción sobre errores que le manda la PC, sin conectar esa acción al tren de pulsos. En 60 muestras, la frecuencia calculada por el PLC coincide con la ecuación con una diferencia de 0~Hz.
+\fig[0.85]{pi_plc_lazo_flotante.png}{PI ejecutado por el PLC real: los puntos del PLC caen sobre la ecuación.}
+\resultado{El PLC ejecuta exactamente el controlador diseñado, con el periodo exacto. El lazo no se cierra sobre el brazo porque la planta no tiene un sensor de posición: la cuenta de pulsos no ve los pasos perdidos.}
+
+\subsection{Por qué hace falta un sensor}
+Si el motor pierde pasos, la posición real $x$ se separa de la cuenta $y$:
+\[
+x(k) - y(k) = -\sum_{j=0}^{k-1} d(j)
+\]
+\leyenda{$x(k)$: posición real [mm]; $y(k)$: posición contada por el PLC [mm]; $d(j)$: lo que el carro deja de avanzar en la muestra $j$ por pasos perdidos [mm].}
+Cualquier controlador que use la cuenta como medición ve un error nulo aunque el carro esté corrido. En un escenario simulado con 5~\% de pasos perdidos entre 40 y 70~mm, el carro termina en 98,41~mm en lugar de 100~mm; con un encoder de 0,01~mm llegaría a 100,00~mm.
+\fig[0.85]{lazo_abierto_vs_cerrado.png}{Escenario simulado: lazo abierto, lazo cerrado sobre la cuenta y lazo cerrado sobre un encoder.}
+
+\section{El LQR}
+\subsection{Qué minimiza}
+El regulador lineal cuadrático elige la acción que hace mínimo un costo que suma el error al cuadrado y el esfuerzo al cuadrado:
+\[
+J = \sum_{k=0}^{\infty}\Big(\mathbf{x}^T(k)\,Q\,\mathbf{x}(k) + \mathbf{u}^T(k)\,R\,\mathbf{u}(k)\Big), \qquad \mathbf{u}(k) = -K\,\mathbf{x}(k)
+\]
+\leyenda{$J$: costo total; $\mathbf{x}$: error de estado; $\mathbf{u}$: acción (frecuencias) [Hz]; $Q$: peso del error; $R$: peso del esfuerzo; $K$: matriz de ganancias del LQR.}
+La ganancia sale de la ecuación algebraica discreta de Riccati:
+\[
+P = G^TPG - G^TPH\,(R + H^TPH)^{-1}H^TPG + Q, \qquad K = (R + H^TPH)^{-1}H^TPG
+\]
+\leyenda{$P$: matriz de costo futuro (la incógnita); $G$, $H$: matrices del modelo discreto.}
+
+\subsection{Por qué no hay LQR de los tres ejes}
+Con un solo tren de pulsos para los dos carros, la diferencia entre ellos nunca cambia:
+\[
+w(k+1) = s_X(k+1) - s_Y(k+1) = \big[s_X(k) + h f_1(k)\big] - \big[s_Y(k) + h f_1(k)\big] = w(k)
+\]
+\leyenda{$w$: diferencia entre las carreras de los carros X e Y [mm]; $f_1$: frecuencia del tren compartido [Hz].}
+Haga lo que haga el controlador, $w$ queda fija: no existe una ganancia que lleve los tres ejes a la vez a cualquier destino. Con un tren de pulsos por eje (hardware propuesto), los pesos de Bryson dan $K = \operatorname{diag}(121\,636~\text{Hz/rad},\ 2140~\text{Hz/mm},\ 2140~\text{Hz/mm})$ con polos en 0,72, 0,73 y 0,73.
+\fig{dos_carros_problema.png}{Un solo tren para dos carros: la diferencia $w$ no cambia.}
+\fig{dos_carros_un_tren.png}{Con un tren por eje cada carro va a su destino.}
+
+\subsection{El LQR de un eje y el papel de $\rho$}
+Para un carro, $G = 1$, $H = h$, $Q = 1$ y $R = 1/\rho^2$. La ecuación de Riccati se vuelve una cuadrática:
+\[
+h^2P^2 - h^2P - R = 0 \;\Longrightarrow\; P = \frac{h^2 + \sqrt{h^4 + 4h^2R}}{2h^2}, \qquad K = \frac{hP}{R + h^2P}
+\]
+\leyenda{$\rho$: ponderación del diseño, la frecuencia [Hz] que «cuesta» lo mismo que 1~mm de error; $R = 1/\rho^2$; $P$: costo futuro; $K$: ganancia [Hz/mm].}
+\ejemplo{Con $\rho = 1000$: $R = 10^{-6}$, $P = 8{,}516$ y $K = 939{,}5$~Hz/mm. El lazo cerrado queda $x(k+1) = (1 - hK)\,x(k) + hK\,r$, con el polo en $1 - hK = 0{,}883$: el error se multiplica por 0,883 en cada muestra y cae al 5~\% en 24 muestras, 0,6~s.}
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Eje} & $\rho$ & $K$ & \textbf{Polo} & $t_{5\%}$ & $u_{max}$\\
+\midrule
+carro & 200 & 197,5~Hz/mm & 0,975 & 2,98~s & 1975~Hz\\
+carro & 1000 & 939,5~Hz/mm & 0,883 & 0,65~s & 5000~Hz\\
+base & 200 & 197,4~Hz/° & 0,974 & 2,85~s & 5000~Hz\\
+base & 1000 & 936,5~Hz/° & 0,877 & 1,18~s & 5000~Hz\\
+\bottomrule
+\end{tabular}
+\end{center}
+\significa{Un $\rho$ mayor hace barato pedir frecuencia: $K$ crece, el polo se aleja de 1 y el eje llega antes, hasta que la acción satura en 5~kHz. Un $\rho$ menor da un movimiento lento y suave. El polo es real y positivo, así que el error nunca cambia de signo: no hay sobreimpulso, a diferencia del PI.}
+\fig{rho_barrido.png}{Efecto de $\rho$: ganancia $K(\rho)$, respuesta a un escalón de 10~mm y costo que minimiza el LQR.}
+\fig{carreras_rho.png}{Tres valores de $\rho$ en el mismo escalón: más rápido pide más frecuencia.}
+\fig{decaimiento_polo.png}{Con el polo en 0,883 el error se reduce al 5~\% en 0,6~s, sin sobreimpulso.}
+\fig[0.85]{lqr_respuesta_simulada.png}{LQR de un carro con distintos valores de $\rho$ (simulación).}

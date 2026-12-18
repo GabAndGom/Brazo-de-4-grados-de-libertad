@@ -1,0 +1,49 @@
+% =====================================================================
+\chapter{Validación en la planta real}\label{cap:validacion}
+
+Cada modelo y cada programa se comprobó contra el brazo real, con mediciones planificadas, y se reporta también lo que no alcanza la meta.
+
+\section{Qué se midió y con qué}
+\begin{center}\small
+\begin{longtable}{>{\raggedright}p{4.4cm} >{\raggedright}p{5.2cm} >{\raggedright\arraybackslash}p{5cm}}
+\toprule
+\textbf{Qué se valida} & \textbf{Cómo} & \textbf{Resultado}\\
+\midrule
+\endhead
+Constante de los carros (200 pulsos/mm) & duración de cuatro escalones de 34\,000 pulsos & pendiente 0,997\\
+Constante de la base (190,3 pulsos/°) & giro medido con transportador & guardada en \codigo{calibracion.json}\\
+Cinemática y gemelo & calibre en 11 poses (alcance y altura de la garra) & fidelidad 82,3~\%\\
+Cinemática frente a Inventor & pose del ensamble exportado & $\le 0{,}4$~mm en todos los pivotes\\
+PI en el PLC & lazo flotante, 60 muestras & 0~Hz de diferencia; $T_s = 24{,}997$~ms\\
+Corte del tren de pulsos & cinco eventos con el carro en movimiento & Reset y selector en menos de 0,1~s; watchdog a los 2~s; «Stop» no corta en automático\\
+Telemetría & auditoría SQL de los ciclos reales 10 a 24 & 27\,074 muestras; 0 duplicadas; 0 fuera de rango\\
+Pasarela Modbus y app & prueba de estrés de 20 movimientos & 20 de 20; 777 de 777 lecturas\\
+Control de acceso & certificado con tokens inválidos y roles & 23 de 23 pruebas\\
+Secuencias de la app & secuencia predeterminada en el brazo real & 13 de 13 puntos\\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\section{Fidelidad del gemelo}
+Las 11 poses combinan giros de la base y posiciones de los carros que cubren el espacio de trabajo. En cada una se midió con calibre el alcance $r$ y la altura $z$ del punto de trabajo de la garra y se comparó con la cinemática.
+\fig[0.75]{f6_las_11_poses.png}{Las 11 poses medidas.}
+\fig{fidelidad_11_poses.png}{Gemelo frente a la medición: alcance y altura en cada pose.}
+\significa{El carro X traslada el brazo exactamente lo que dice el modelo. La diferencia se concentra en la altura con el carro Y arriba, donde el mecanismo de bielas amplifica cualquier diferencia de cota y la holgura de los pasadores. Repetir la medición en más poses y ajustar ese tramo es el camino para pasar de 82,3~\% a la meta de 95~\%.}
+
+\section{Corte del tren de pulsos}
+La seguridad del brazo depende de que el tren de pulsos se corte ante cualquier evento. Con el carro X yendo de 0 a 160~mm a 1000~Hz se provocaron cinco eventos a mitad de camino, leyendo el estado cada 0,1~s:
+\begin{itemize}
+\item \textbf{Pulsador «Reset» (I0.6)} y \textbf{selector a manual (I0.5)}: el PLC corta el tren en menos de 0,1~s (en la misma lectura en que cambia la entrada), marca la posición como incierta y pide homing.
+\item \textbf{Seta de emergencia}: corta la alimentación del PLC; el paro es por hardware e inmediato.
+\item \textbf{Cable USB-PPI desconectado}: el watchdog detiene el carro a los 2~s sin latido; al reconectar, la app se reconecta sola.
+\item \textbf{Pulsador rojo «Stop» (I1.0)}: \emph{no} detiene un movimiento mandado desde la PC, porque el programa usa I1.0 solo en manual (jog de la base). Quedó documentado como hallazgo de seguridad, con la propuesta de agregar I1.0 a la red de paro en automático.
+\end{itemize}
+\fig{corte_tren_de_pulsos.png}{Corte del tren de pulsos ante cada evento de paro.}
+
+\section{Telemetría real}
+\fig{telemetria_planta_real.png}{La operación real vista desde PostgreSQL: posiciones, muestras por variable e intervalos entre muestras.}
+De los 27\,036 intervalos entre muestras consecutivas, 27\,012 son exactamente de 1~s; los 24 restantes son pausas reales de la operación. Ninguna muestra quedó duplicada ni fuera de rango.
+
+\section{Prueba de estrés}
+Véase el capítulo \ref{cap:interop}: 20 movimientos aleatorios aceptados y 777 lecturas Modbus correctas en paralelo, sin deriva visible en la marca de la garra.
+\fig[0.8]{dashboard_planta_estres_20261215.jpg}{Dashboard con los datos de la planta durante la prueba de estrés.}

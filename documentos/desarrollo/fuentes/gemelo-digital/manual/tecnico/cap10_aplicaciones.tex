@@ -31,11 +31,11 @@ La guía 1 pide pensar el sistema en tres capas. Así quedaron:
 \node[cajab, text width=3.4cm, font=\scriptsize] at (5,-1.6) {\codigo{ppi.py} + \codigo{serie.py}: lee y escribe el PLC};
 \node[cajan, text width=3.4cm, font=\scriptsize] at (5,-3.4) {\codigo{brazo.py} + \codigo{gemelo\_brazo.py}: estado, órdenes, usuarios, API};
 \node[cajab, text width=3.4cm, font=\scriptsize] at (10,-1.6) {página del gemelo (3D) en la PC y en celulares};
-\node[cajab, text width=3.4cm, font=\scriptsize, dashed] at (10,-3.4) {PostgreSQL (capítulo \ref{cap:datos}): telemetría e historial};
+\node[cajan, text width=3.4cm, font=\scriptsize] at (10,-3.4) {PostgreSQL (capítulo \ref{cap:datos}): telemetría, órdenes, alarmas e ingresos; dashboard y API};
 \draw[dflecha] (c1.east |- 0,-2.4) -- node[above, etiq]{PPI} (c2.west |- 0,-2.4);
 \draw[dflecha] (c2.east |- 0,-2.4) -- node[above, etiq]{HTTP/JSON} (c3.west |- 0,-2.4);
 \end{tikzpicture}
-\caption{Arquitectura de tres capas del gemelo. La base de datos (línea punteada) está diseñada pero no conectada.}
+\caption{Arquitectura de tres capas del gemelo. \codigo{telemetria.py} guarda en PostgreSQL una muestra por segundo y por variable, más órdenes, alarmas e ingresos.}
 \end{figure}
 
 \figuradiagrama{\diagramaModulos}{Todos los programas del gemelo y lo que viaja entre ellos.}

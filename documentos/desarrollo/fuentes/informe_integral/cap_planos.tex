@@ -1,0 +1,20 @@
+% =====================================================================
+\chapter{Auditoría y planos normalizados}\label{cap:planos}
+
+\section{Qué se encontró y cómo se corrigió}
+El primer laboratorio fue una auditoría \emph{Kaizen}: comparar lo que decían los planos heredados con lo que había de verdad en el tablero, accionando cada sensor y cada salida con la planta encendida y mirando el estado de las entradas y salidas del PLC. Las discrepancias (finales de carrera mal asignados, pines DIR sin dibujar, un relé que en realidad era el solenoide de la garra, la dirección PPI y la reducción de la base) se listan en el capítulo \ref{cap:planta} y quedaron corregidas en los planos versión 2.0.
+
+\section{El P\&ID según ISA-5.1}
+El diagrama de tuberías e instrumentación de un sistema mecánico como el brazo no tiene tuberías: describe los \emph{lazos} de cada eje. Cada instrumento lleva un tag ISA: la primera letra es la variable medida o controlada (Z para posición, S para velocidad o frecuencia) y las siguientes su función (I indica, C controla, Y calcula o convierte). Así, ZI-102 es el indicador de posición del carro X y SY-100 la frecuencia del tren de pulsos de X e Y. Esos mismos tags son las claves de las variables en la base de datos (capítulo \ref{cap:datos}): el plano y la base hablan el mismo idioma.
+
+\fig{brazo_pid_v2_vista.png}{P\&ID versión 2.0 del brazo: lazos 100 a 104 con sus tags ISA-5.1, el PLC como controlador común y los finales de carrera como interruptores de posición.}
+
+\section{El esquema eléctrico según IEC 60617}
+El esquema eléctrico muestra la alimentación (24~V y 5~V), el PLC con sus entradas y salidas, los tres drivers de los motores paso a paso, los relés K1 y K2 que reparten un solo tren de pulsos entre los carros X e Y, los finales de carrera, el sensor inductivo de la base y el solenoide de la garra. Tiene referencias cruzadas entre hojas y el cajetín de la UMSA.
+
+\fig{brazo_electrico_v2_vista.png}{Esquema eléctrico versión 2.0 (IEC 60617).}
+
+\section{El diagrama de bloques fenomenológico}
+Antes de modelar con ecuaciones, el diagrama de bloques ordena las causas y los efectos: el PLC genera una frecuencia de pulsos, el driver la convierte en pasos del motor, el husillo los convierte en avance del carro y el mecanismo de bielas convierte el avance en la posición de la garra. Ningún bloque devuelve una medición continua de la posición al PLC: los finales de carrera solo informan los extremos. Esa \emph{ruptura de causalidad} explica por qué el brazo trabaja en lazo abierto y por qué el control de la parte III no puede cerrarse sobre el brazo sin un sensor nuevo.
+
+\fig{diagrama_bloques_fenomenologico.png}{Diagrama de bloques fenomenológico de la planta.}

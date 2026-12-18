@@ -1,0 +1,109 @@
+% =====================================================================
+\chapter{Cómo se interconectan los programas}\label{cap:interconexion}
+
+El gemelo digital no es un programa: son unos veinte archivos, escritos en cuatro lenguajes (AWL del PLC, Python, JavaScript y SQL), que se pasan datos entre sí. Este capítulo muestra el mapa completo, sigue una orden y una lectura de punta a punta y explica qué hace cada archivo. Los capítulos siguientes detallan cada pieza.
+
+\section{El mapa}
+\figuradiagrama{\diagramaModulos}{Los programas del gemelo y lo que viaja entre ellos: del PLC a la app, al navegador, a PostgreSQL y a la red Modbus.}
+Se leen de izquierda a derecha:
+\begin{enumerate}
+\item \textbf{Campo.} El PLC ejecuta \codigo{brazo\_gemelo.awl}: genera los trenes de pulsos, cuenta la posición de cada eje, corta el movimiento en los finales de carrera y vigila el latido de la PC. Es el único que mueve la planta.
+\item \textbf{Comunicación.} \codigo{serie.py} abre el puerto del cable USB-PPI y \codigo{ppi.py} arma las tramas del protocolo: de esos dos archivos solo salen y entran \emph{zonas de memoria} del PLC (20 bytes de orden desde VB1100 y 40 bytes de estado desde VB1120).
+\item \textbf{Lógica de la app.} \codigo{brazo.py} interpreta esos bytes: lee el estado unas 6 veces por segundo, lo convierte a unidades de ingeniería, manda el latido y traduce cada orden en pulsos. \codigo{gemelo\_brazo.py} lo publica por HTTP para la interfaz, con usuarios y roles de \codigo{acceso.py}.
+\item \textbf{Interfaz.} En el navegador, \codigo{conexion-plc.js} pide el estado y manda las órdenes, \codigo{cinematica.js} calcula la directa y la inversa y \codigo{modelo3d.js} mueve cada pieza del modelo 3D de Inventor con three.js.
+\item \textbf{Datos.} \codigo{telemetria.py} guarda el estado en PostgreSQL desde un hilo propio; el trigger de la base valida cada fila; \codigo{api\_erp.py} sirve el historial al dashboard y a otros sistemas; \codigo{modbus.py} publica el mismo estado como registros Modbus TCP.
+\end{enumerate}
+
+\section{Qué hace cada archivo}
+\begin{center}\small
+\begin{longtable}{>{\raggedright}p{3.4cm} >{\raggedright}p{5.2cm} >{\raggedright}p{2.9cm} >{\raggedright\arraybackslash}p{2.9cm}}
+\toprule
+\textbf{Archivo} & \textbf{Qué hace} & \textbf{Recibe} & \textbf{Entrega}\\
+\midrule
+\endhead
+\codigo{brazo\_gemelo.awl} (PLC) & trenes PTO0 y PTO1, cuenta de pulsos, finales de carrera, homing, máquina de pasos de los movimientos, watchdog de 2~s & orden en VB1100--VB1119; finales I0.0--I0.4 & pulsos Q0.0/Q0.1, DIR, relés; estado en VB1120--VB1159\\
+\codigo{serie.py} & puerto serie 8E1 a 9,6 o 19,2~kbit/s, sin bibliotecas (termios en Linux, Win32 en Windows) & bytes & bytes\\
+\codigo{ppi.py} & tramas SD1, SD2 y E5; mensajes S7 de lectura y escritura; silencio entre tramas; zonas de escritura permitidas & «leer V 1120, 40» o «escribir V 1100» & bytes de la memoria del PLC\\
+\codigo{brazo.py} & clase \codigo{Brazo}: hilo de lectura, latido, órdenes; perfiles según el programa del PLC (firma 16\#47); estimador; \codigo{PLCSimulado} & bytes del estado; órdenes con destinos en mm y grados & estado (dict con $\theta$, $s_X$, $s_Y$, E/S, errores); pulsos relativos\\
+\codigo{gemelo\_brazo.py} & menú de modos (simulación, local, red); servidores 8050 y 8443 (HTTPS); mando; filtros de cada orden; rutas de la API & peticiones HTTP & JSON del estado, respuestas de órdenes\\
+\codigo{acceso.py}, \codigo{usuarios.py} & contraseñas PBKDF2-SHA256, sesiones de 8~h, bloqueo tras 5 fallos, roles observador y operador & usuario y contraseña & sesión con su rol\\
+\codigo{telemetria.py} & hilo registrador: 1 muestra por segundo y por variable, cambios de E/S, órdenes, alarmas, ingresos; CSV de respaldo & estado y eventos & filas en PostgreSQL\\
+\codigo{api\_erp.py} & API REST de solo lectura: telemetría, alertas, ciclos, órdenes, KPI, sesiones; CSV & consultas \codigo{/api/v1/...} & JSON\\
+\codigo{modbus.py} & esclavo Modbus TCP de solo lectura (puerto 5020); cliente de prueba & función 03 & registros 40001--40015\\
+\codigo{cinematica.js} & parámetros del mecanismo; directa, inversa, jacobiano, espacio de trabajo, pulsos, trayectorias & $q = (\theta, s_X, s_Y)$ o $(X, Y, Z)$ & pose de cada pieza; ejes; pulsos\\
+\codigo{conexion-plc.js} & modo simulación o planta; pide \codigo{/api/estado} y manda \codigo{/api/orden} & estado JSON & órdenes\\
+\codigo{modelo3d.js} & simulación del brazo, visor three.js, modos articular, cartesiano y secuencias & estado; pedidos del usuario & pose del modelo 3D; órdenes\\
+\codigo{dashboard.js} & gráficos propios en canvas, KPI & JSON de \codigo{api\_erp.py} & gráficos\\
+\codigo{generar\_modelo.js} & arma el GLB articulado con los STL de Inventor & STL y cotas & \codigo{brazo\_xk-js1-1.glb}\\
+\codigo{empaquetar.py} & copia a la app la cinemática, el visor y el GLB del repositorio & archivos de \codigo{web/} & carpeta \codigo{ui/} y .zip\\
+\codigo{brazo\_4gdl.sql} & 15 tablas, restricciones, trigger, vistas y catálogo de la planta & -- & base \codigo{brazo4gdl}\\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\section{Una orden, archivo por archivo}
+\figuradiagrama{\diagramaOrden}{Secuencia de una orden «mover», archivo por archivo.}
+\fig{bucle_ida.png}{Ida: de un punto pedido en la interfaz a los pulsos que genera el PLC.}
+\begin{enumerate}
+\item En el modo cartesiano el usuario escribe $(X, Y, Z)$. \codigo{modelo3d.js} llama a \codigo{cinematica.inversa()}, que devuelve $\theta$, $s_X$ y $s_Y$ (o el punto alcanzable más cercano si el pedido está fuera del espacio de trabajo).
+\item \codigo{conexion-plc.js} envía \codigo{POST /api/orden/mover} con \codigo{\{theta, sX, sY\}}.
+\item \codigo{gemelo\_brazo.py} revisa, en este orden: sesión válida, que la petición venga de la propia página, rol de operador, que ese usuario tenga el mando, selector del panel en automático (I0.5) y homing hecho. Si algo falla, responde con el motivo y la orden queda registrada como rechazada.
+\item \codigo{brazo.py} convierte el destino en pulsos con las constantes medidas y resta la posición actual contada por el PLC:
+\[
+\Delta n_X = 200\,s_X - n_X, \qquad \Delta n_Y = 200\,s_Y - n_Y, \qquad \Delta n_\theta = \operatorname{round}(190{,}3\,\theta) - n_\theta
+\]
+\leyenda{$s_X$, $s_Y$: destinos [mm]; $\theta$: destino de la base [°]; $n_X$, $n_Y$, $n_\theta$: posición contada por el PLC [pulsos]; $\Delta n$: pulsos relativos que se envían.}
+\item Empaqueta los 20 bytes del buzón con \codigo{struct.pack('>BBHiiiHH', ...)} (orden 2, secuencia nueva, latido, $\Delta n$ de los tres ejes y los ciclos de los trenes) y \codigo{ppi.py} los escribe en VB1100 con una trama SD2 de 57 bytes.
+\item El PLC (SBR4) ve que la secuencia cambió, valida la orden (referenciado, destino dentro de 0--34\,000 pulsos) y ejecuta la máquina de pasos: tramo común con K1 y K2, resto al eje de mayor recorrido, base en paralelo.
+\end{enumerate}
+\fig{buzon_orden.png}{La orden de 20 bytes en el buzón: ejemplo X $+20$~mm e Y $-10$~mm.}
+
+\section{Una lectura, del contador al modelo 3D}
+\figuradiagrama{\diagramaLectura}{Una lectura del estado: del contador de pulsos del PLC al modelo 3D y a la base de datos.}
+\fig{bucle_vuelta.png}{Vuelta: de la cuenta de pulsos al modelo 3D.}
+\begin{enumerate}
+\item El hilo de lectura de \codigo{brazo.py} pide 40 bytes desde VB1120 (155~ms por lectura).
+\item Desempaqueta la posición contada (\codigo{struct.unpack('>iii', v[4:16])}), las banderas, el error y las E/S. Mientras un tramo está en marcha interpola su avance con el tiempo transcurrido y el ciclo del tren, porque el PLC suma el tramo a la cuenta recién al terminarlo.
+\item Convierte a unidades: $\theta = n_\theta/190{,}3$, $s_X = n_X/200$, $s_Y = n_Y/200$, y guarda el estado con su candado. Las páginas leen siempre ese último estado: nunca esperan al PLC.
+\item \codigo{conexion-plc.js} lo pide 6 veces por segundo; \codigo{modelo3d.js} llama a \codigo{cinematica.directa(q)}, que resuelve los dos lazos de bielas, y \codigo{aplicarPose()} gira y desplaza cada nodo del GLB (base, carros, biela, brazo, pinza, varilla y mordazas).
+\item En paralelo, \codigo{telemetria.py} toma ese mismo estado una vez por segundo y lo inserta en la tabla \codigo{muestra}, donde el trigger lo valida.
+\end{enumerate}
+\fig{buzon_estado.png}{El estado de 40 bytes y su conversión en \codigo{brazo.py}.}
+
+\section{La cinemática dentro del gemelo}
+\figuradiagrama{\diagramaCinematica}{El archivo de la cinemática y todo lo que depende de él.}
+Un solo archivo, \codigo{web/js/cinematica.js}, guarda las cotas del mecanismo y todas las funciones. De él dependen la página web (simulación), la app (\codigo{empaquetar.py} lo copia a \codigo{ui/js/}), el generador del modelo 3D y, a través de \codigo{parametros.json}, los scripts de MATLAB, Python y Simulink. Si cambia una cota, cambia en todos lados a la vez.
+\begin{itemize}
+\item \textbf{Para mostrar}: la posición del PLC entra a \codigo{directa(q)}, que devuelve el ángulo del brazo $\varphi$, la inclinación de la pinza $\gamma$, el ángulo de la biela y el de la varilla, y la posición de la garra. Las piezas pasivas no se animan a mano: cada cuadro se calculan.
+\item \textbf{Para mandar}: el punto pedido entra a \codigo{inversa(obj)}, que da $\theta$ con un arco tangente, el carro Y por bisección sobre la altura y el carro X despejado del alcance; \codigo{aPulsos(q)} lo pasa a pulsos.
+\end{itemize}
+\fig{inversa_pasos.png}{La inversa paso a paso, como la ejecuta el gemelo, para el punto $(500, 200, 250)$~mm.}
+\begin{lstlisting}[style=js, caption={Cómo el visor coloca cada pieza con la cinemática directa (\texttt{modelo3d.js}).}]
+function aplicarPose() {
+  const fk = K.directa(sim.q);          // q -> phi, gamma, biela, varilla
+  N.giro.rotation.y   = sim.q.theta * RAD;
+  N.carroX.position.x = base.carroX.x + sim.q.sX * M;
+  N.carroY.position.x = base.carroY.x + fk.posBloque1 * M;
+  N.biela.rotation.z  = fk.angBiela * RAD;
+  N.brazo.rotation.z  = fk.phi * RAD;
+  N.pinza.rotation.z  = (fk.gamma - fk.phi) * RAD;
+  N.varilla.rotation.z = fk.angVarilla * RAD;
+}
+\end{lstlisting}
+
+\section{Del modelo de Inventor al modelo 3D}
+\fig{inventor_a_glb.png}{Del ensamble de Inventor al GLB articulado: la jerarquía de nodos sigue al mecanismo.}
+El equipo replicó el brazo pieza por pieza en Autodesk Inventor (\codigo{planta/modelo-3d/inventor/}). El ensamble se exportó a STL, un archivo por pieza y en su posición. \codigo{medidas\_inventor.py} ubica los pasadores ajustando circunferencias a los agujeros y escribe las cotas que usa \codigo{cinematica.js}; el modelo reproduce la pose del ensamble con un error de 0,4~mm como máximo en todos los pivotes. \codigo{generar\_modelo.js} toma los mismos STL, los lleva al marco de cada pieza móvil y escribe el GLB con la jerarquía del mecanismo: la base gira $\theta$, el carro X se desplaza $s_X$, el carro Y $s_Y$, y la biela, el brazo, la pinza y la varilla son articulaciones pasivas que resuelve la cinemática.
+\fig[0.6]{comparacion_inventor.png}{El modelo cinemático sobre el ensamble de Inventor.}
+
+\section{Hilos, perfiles y simulación}
+\fig{hilos_app.png}{Tres segundos de los hilos de la app: lectura PPI, latido, servidor HTTP y registrador.}
+La app separa el trabajo en hilos para que nada espere a nada: el lector PPI corre sin pausa, el latido cambia VW1102 cada medio segundo mientras hay mando (el PLC se detiene si pasan 2~s sin cambio), el servidor HTTP atiende a las páginas con el último estado y el registrador escribe en la base a su ritmo. Al conectarse, \codigo{brazo.py} lee VB1141: si encuentra la firma 16\#47 usa el perfil \emph{gemelo} (posición contada y órdenes libres); si encuentra la marca del programa original usa el perfil \emph{cargado} (posición estimada con los trenes de pulsos); si no, \emph{monitor} (solo lectura). El modo simulación reemplaza el cliente PPI por \codigo{PLCSimulado}, que imita a \codigo{brazo\_gemelo} con la misma interfaz de lectura y escritura: toda la app se prueba sin brazo.
+
+\section{De la app a la base y a otros sistemas}
+\figuradiagrama{\diagramaDatos}{Cómo llegan los datos a las tablas y cómo salen hacia la API y el dashboard.}
+\fig{trigger_rango.png}{El trigger de rangos: las muestras válidas entran; ZI-102 = 250~mm se rechaza, se registra la alarma y la planta queda fuera de operación.}
+
+\section{Del repositorio a los entregables}
+\figuradiagrama{\diagramaRepositorio}{Qué programa del repositorio genera cada entregable y cómo se publica.}
+Ningún entregable se arma a mano: los informes se compilan desde sus fuentes \LaTeX{}, las figuras desde sus scripts, el modelo 3D desde los STL y la app desde los archivos de la página. \codigo{build-catalog.js} recorre las carpetas y genera el índice de la página, que también alimenta su buscador de documentos.

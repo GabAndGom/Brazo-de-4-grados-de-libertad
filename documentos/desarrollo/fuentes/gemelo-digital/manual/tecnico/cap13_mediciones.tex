@@ -27,7 +27,16 @@ con \codigo{brazo\_gemelo} & PPI dirección 2, 9,6~kbit/s &\\
 lectura E/S + VB1000--1011 a 19,2~kbit/s & 145~ms & cliente PPI, solo lectura\\
 lectura de 40 bytes a 9,6~kbit/s & 568~ms $\rightarrow$ 155~ms & antes y después del silencio entre tramas\\
 \multicolumn{3}{@{}l}{\textbf{Calibración}}\\
-base & 190,3 pulsos/grado & giro medido con transportador (\codigo{calibracion.json})\\
+base & 190,3 pulsos/grado & giro medido con transportador (\codigo{calibracion.json}); sentido positivo con Q0.2 = 0\\
+husillos & 5~mm/vuelta (200 pulsos/mm) & ensayo de escalón: pendiente 0,997 entre la duración y $N/f$\\
+\multicolumn{3}{@{}l}{\textbf{Ensayos y validación}}\\
+escalones del carro X (1000--4000~Hz) & $T = 0{,}997\,N/f + 0{,}64$~s & cuatro ensayos de 34\,000 pulsos\\
+fidelidad del gemelo & 82,3~\% & calibre en 11 poses (alcance y altura de la garra)\\
+periodo de la interrupción del PI & 24,997~ms & 2246 interrupciones en 56,14~s\\
+PI en el PLC (lazo flotante) & 0~Hz de diferencia & 60 muestras frente a la ecuación\\
+corte del tren de pulsos & menos de 0,1~s & Reset y selector con el carro en movimiento\\
+prueba de estrés & 20 de 20 movimientos & con 777 de 777 lecturas Modbus en paralelo (mediana 1,1~ms)\\
+telemetría real & 27\,074 muestras & ciclos 10 a 24, sin duplicadas ni valores fuera de rango\\
 \bottomrule
 \end{longtable}
 \end{center}
@@ -41,7 +50,7 @@ base & 190,3 pulsos/grado & giro medido con transportador (\codigo{calibracion.j
 \endhead
 Cinemática: directa seguida de inversa en toda la grilla de carreras (\codigo{pruebas\_cinematica.js}) & devuelve el mismo $q$\\
 Modelo frente a fotos del manual y de la planta & diferencia menor a 5~mm en los pivotes B y C\\
-Estimador con el programa original (\codigo{pruebas\_estimador.py}) & error máximo 1,35~mm en X/Y; autocalibración del jog\\
+Estimador con el programa original (\codigo{pruebas\_estimador.py}) & error máximo de unos 1,5~mm en X/Y; autocalibración del jog\\
 Compilación de \codigo{brazo\_gemelo} en Micro/WIN & 0 errores; cargado en el PLC\\
 App con el brazo real (programa del gemelo) & conexión estable a 9,6~kbit/s, sin cortes\\
 Cliente PPI contra un PLC falso (pseudoterminal) & lecturas, escrituras y protección de zonas correctas\\
@@ -57,6 +66,7 @@ El hito de la Fase 2 pide gemelos validados en simulación. En el brazo:
 \begin{itemize}
 \item la geometría del modelo reproduce las fotos con menos de 5~mm de diferencia;
 \item el PLC simulado reproduce el comportamiento de \codigo{brazo\_gemelo} (mismos pasos, errores y tiempos) y permite probar toda la app sin hardware;
-\item con el programa del gemelo cargado, la posición del modelo es la contada por el PLC (exacta al pulso mientras no se pierdan pasos).
+\item con el programa del gemelo cargado, la posición del modelo es la contada por el PLC (exacta al pulso mientras no se pierdan pasos);
+\item la medición con calibre en 11 poses da una fidelidad de 82,3~\%: el alcance que fija el carro X coincide con el modelo y la mayor diferencia está en la altura con el carro Y arriba;
+\item el paso del husillo (5~mm), las cotas del mecanismo y el sentido de la base están medidos en la planta.
 \end{itemize}
-\pendiente{Medir con regla o calibre el error de posición de la garra en varios puntos del espacio de trabajo y confirmar el paso del husillo (5~mm), las cotas del mecanismo y el sentido de la base.}

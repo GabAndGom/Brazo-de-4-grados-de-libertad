@@ -1,0 +1,76 @@
+% =====================================================================
+\chapter{Identificación, espacio de estados y gemelo en Simulink}\label{cap:identificacion}
+
+\section{Qué se puede medir en esta planta}
+La identificación clásica aplica una entrada conocida (un escalón) y mide la salida. En el brazo la entrada es la frecuencia del tren de pulsos y la salida es la posición; pero el PLC no tiene un sensor de posición: lo único que puede informar es la \emph{cuenta} de los pulsos que mandó y, al final del recorrido, el final de carrera. Por eso el ensayo se diseñó para medir \emph{tiempos}: cuánto tarda el carro X en recorrer 170~mm (34\,000 pulsos) a una frecuencia fija, desde la orden hasta que el PLC informa que terminó.
+
+\section{Ensayo de escalón en la planta real}
+El script \codigo{prueba\_escalon.py} toma el mando de la app, hace homing, manda el carro X de un extremo al otro a 1000, 2000, 3000 y 4000~Hz y registra el estado unas 6 veces por segundo. Si el eje fuera un integrador puro, la duración sería exactamente $N/f$:
+\[
+T_{ideal} = \frac{N}{f}
+\]
+\leyenda{$T_{ideal}$: duración esperada del movimiento [s]; $N = 34\,000$: pulsos del recorrido completo; $f$: frecuencia del tren de pulsos [Hz].}
+El ajuste por mínimos cuadrados de las cuatro duraciones medidas da
+\[
+T = 0{,}997\,\frac{N}{f} + 0{,}64~\text{s}.
+\]
+\leyenda{$T$: duración medida [s]; 0,997: pendiente (la fracción de la frecuencia que el eje sigue de verdad); 0,64~s: tiempo fijo de cada movimiento (esperas de los relés en el programa del PLC y la comunicación).}
+\significa{La pendiente es 1 dentro del 0,3~\%: el carro avanza exactamente lo que ordenan los pulsos, sin pérdida de pasos en todo el rango de 1000 a 4000~Hz. Eso confirma a la vez el modelo integrador y la constante de 200 pulsos/mm (husillo de 5~mm/vuelta y driver a 1000 pulsos/vuelta).}
+
+\fig{ajuste_T.png}{Duración medida frente al modelo integrador: los cuatro ensayos caen sobre una recta de pendiente 0,997.}
+\fig{estimada_vs_contada.png}{Ensayo real a 1000~Hz: la app estima la posición integrando la frecuencia (curva continua) y el PLC suma el tramo a su cuenta al terminarlo (escalón); las dos llegan a 170~mm.}
+\fig[0.8]{escalon_planta.png}{Los cuatro escalones registrados en la planta.}
+
+\section{Las leyes físicas y el modelo en espacio de estados}
+Cada eje lo mueve un motor paso a paso: mientras no pierda pasos, su velocidad es proporcional a la frecuencia de pulsos. Para los tres ejes:
+\[
+\dot\theta = b_\theta\,f_0, \qquad \dot s_X = \kappa_1\,b_{XY}\,f_1, \qquad \dot s_Y = \kappa_2\,b_{XY}\,f_1
+\]
+\leyenda{$\theta$: giro de la base [rad]; $s_X$, $s_Y$: carreras de los carros [mm]; $f_0$: frecuencia del tren PTO0 (base) [Hz]; $f_1$: frecuencia del tren PTO1, compartido por los carros [Hz]; $\kappa_1$, $\kappa_2$: estado de los relés K1 y K2 (1 = cerrado, el carro recibe los pulsos); $b_\theta = 9{,}1715\cdot10^{-5}$~rad/pulso (190,3 pulsos/° medidos); $b_{XY} = 0{,}005$~mm/pulso.}
+En forma matricial, con el estado $\mathbf{x} = (\theta, s_X, s_Y)$ y la entrada $\mathbf{u} = (f_0, f_1)$:
+\[
+\dot{\mathbf{x}} = A\,\mathbf{x} + B(\kappa)\,\mathbf{u}, \qquad
+A = 0_{3\times3}, \qquad
+B(\kappa) = \begin{bmatrix} b_\theta & 0\\ 0 & \kappa_1 b_{XY}\\ 0 & \kappa_2 b_{XY}\end{bmatrix}, \qquad
+\mathbf{y} = C\,\mathbf{x}
+\]
+\leyenda{$A$: matriz de estado (nula: sin pulsos nada se mueve); $B(\kappa)$: matriz de entrada, que cambia con los relés; $\mathbf{y}$: salida; $C$: matriz de salida (la cuenta de pulsos, $C = I$, o la posición de la garra linealizada, $C = J(q_0)$).}
+\significa{El brazo es un sistema \emph{conmutado}: según qué relés estén cerrados, el mismo tren de pulsos mueve el carro X, el Y o los dos a la vez. Por eso los movimientos del PLC tienen un tramo común (los dos carros juntos) y un resto (solo el que tiene más recorrido).}
+
+\section{Discretización con retención de orden cero}
+El PLC mantiene la frecuencia constante durante cada periodo de muestreo $T_s$ (retención de orden cero, ZOH). Para un sistema $\dot{\mathbf{x}} = A\mathbf{x} + B\mathbf{u}$ el equivalente discreto exacto es
+\[
+\mathbf{x}(k+1) = G\,\mathbf{x}(k) + H\,\mathbf{u}(k), \qquad G = e^{AT_s}, \qquad H = \int_0^{T_s} e^{A\tau}\,d\tau\;B
+\]
+\leyenda{$k$: número de muestra ($t = kT_s$); $G$: matriz de transición en un periodo; $H$: matriz de entrada discreta; $T_s$: periodo de muestreo [s].}
+Como $A = 0$, $e^{AT_s} = I$ y la integral vale $T_sI$, de modo que
+\[
+\mathbf{x}(k+1) = \mathbf{x}(k) + T_s\,B(\kappa)\,\mathbf{u}(k), \qquad
+H(1,1) = \begin{bmatrix} 2{,}293\cdot10^{-6} & 0\\ 0 & 1{,}25\cdot10^{-4}\\ 0 & 1{,}25\cdot10^{-4}\end{bmatrix} \ \text{con } T_s = 25~\text{ms}
+\]
+\leyenda{$H(1,1)$: matriz de entrada con los dos relés cerrados; $2{,}293\cdot10^{-6}$~rad/Hz y $1{,}25\cdot10^{-4}$~mm/Hz: lo que avanza cada eje en una muestra por cada Hz.}
+\ejemplo{A 4000~Hz, en una muestra de 25~ms el carro avanza $1{,}25\cdot10^{-4}\cdot4000 = 0{,}5$~mm: 100 pulsos de 0,005~mm.}
+\fig{zoh_escalera.png}{Retención de orden cero a 4000~Hz: la escalera discreta toca la rampa continua en cada muestra. Para un integrador, la discretización es exacta.}
+
+\section{Controlabilidad y observabilidad}
+El estado es controlable si con las entradas disponibles se lo puede llevar a cualquier valor. La matriz de controlabilidad es
+\[
+M_C = \begin{bmatrix} H & GH & G^2H\end{bmatrix} = \begin{bmatrix} H & H & H\end{bmatrix}
+\]
+\leyenda{$M_C$: matriz de controlabilidad de un sistema de orden 3; como $G = I$, sus bloques se repiten.}
+Su rango es 2 con cualquier combinación fija de relés: solo hay dos trenes de pulsos para tres ejes, y con K1 y K2 cerrados los carros reciben los mismos pulsos. Conmutando entre K1 y K2 en distintos instantes, en cambio, $\operatorname{rango}[B(1,0)\ \ B(0,1)] = 3$: los tres estados se alcanzan, pero no a la vez. La observabilidad tiene rango 3 con $C = I$ (la cuenta de pulsos) y con $C = J(q_0)$, cuyo determinante nunca se anula.
+\significa{El brazo es controlable «por partes» y no admite una realimentación de estados de los tres ejes a la vez con el hardware actual. Esta es la conclusión estructural que limita el diseño del LQR en el capítulo \ref{cap:control}.}
+
+\section{El gemelo en Simulink}
+\codigo{crear\_gemelo\_simulink.m} arma el modelo \codigo{gemelo\_brazo.slx}: los integradores continuos y su versión discreta en paralelo, con la entrada que ya trae el estado de los relés, y lo compara con la cuenta del PLC.
+\fig[0.85]{gemelo_brazo_diagrama.png}{Gemelo en Simulink: modelo continuo y discreto en paralelo.}
+\fig[0.8]{gemelo_vs_plc_4000Hz.png}{El gemelo de Simulink frente a la cuenta del PLC en un movimiento a 4000~Hz.}
+
+\section{Fidelidad frente a una medición independiente}
+La cuenta del PLC no sirve para validar el gemelo, porque es la misma información que lo alimenta. Por eso se midió la garra con calibre en 11 poses que recorren el espacio de trabajo y se compararon con lo que calcula la cinemática:
+\[
+\text{fidelidad} = 100\left(1 - \frac{e_{rms}}{\text{rango}}\right) = 82{,}3~\%
+\]
+\leyenda{$e_{rms}$: error cuadrático medio entre la posición calculada y la medida de la garra [mm]; rango: 268~mm, el rango de las magnitudes medidas.}
+\fig{fidelidad_11_poses.png}{Gemelo frente a la medición en 11 poses: el alcance que fija el carro X coincide; la altura con el carro Y arriba es la que más difiere.}
+\significa{El carro X reproduce lo que manda el modelo (sus pasos de 85~mm se miden como 83 a 90~mm). La diferencia se concentra en la altura con el carro Y cerca de su extremo superior, donde el mecanismo de bielas amplifica cualquier diferencia de cota. Es el punto de mejora identificado para subir la fidelidad hacia el 95~\% de la guía.}

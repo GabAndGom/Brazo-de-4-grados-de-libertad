@@ -1,0 +1,22 @@
+% =====================================================================
+\chapter{Conclusiones}\label{cap:conclusiones}
+
+\section{Lo que quedó funcionando}
+\begin{itemize}
+\item \textbf{Planta documentada}: auditoría, ficha técnica, P\&ID y esquema eléctrico versión 2.0 con normas ISA-5.1 e IEC 60617, y todas las constantes medidas (200 pulsos/mm, 190,3 pulsos/°, sentidos de cada eje).
+\item \textbf{Modelo cinemático completo} del mecanismo de bielas, con directa, inversa y jacobiano validados en 2205 poses, sin singularidades en el recorrido, y un modelo 3D articulado hecho con las piezas de Inventor del equipo.
+\item \textbf{Modelo dinámico identificado}: cada eje es un integrador (pendiente 0,997 en la planta real), escrito en espacio de estados, discretizado exactamente al periodo del PLC y analizado en controlabilidad y observabilidad.
+\item \textbf{Control discreto}: PI diseñado por ubicación de polos y ejecutado por el PLC en una interrupción de 25~ms con 0~Hz de diferencia; LQR resuelto a mano, con el papel de $\rho$ explicado, y la demostración de qué hardware hace falta para el LQR de tres ejes.
+\item \textbf{Gemelo digital}: programa nuevo del PLC con cuenta exacta de pulsos, buzón y watchdog; protocolo PPI programado desde cero; app con tres modos, acceso por red con roles y PLC simulado; modelo 3D que sigue a la planta.
+\item \textbf{Datos}: base normalizada en 3FN, trigger que la protege, telemetría real sin errores, dashboard, API REST, pasarela Modbus TCP y respaldos programados.
+\item \textbf{Gestión}: repositorio versionado con ramas y pull requests, entregables generados desde sus fuentes y página publicada automáticamente, con buscador de documentos.
+\end{itemize}
+
+\section{Límites y siguientes pasos}
+\begin{enumerate}
+\item \textbf{Sensor de posición}: sin encoders el brazo trabaja en lazo abierto con supervisión discreta; la cuenta de pulsos no ve los pasos perdidos. Agregar un encoder por eje (o usar el contador rápido del PLC) permite cerrar el lazo del PI y del LQR sobre la posición real.
+\item \textbf{Un tren de pulsos por eje}: los carros X e Y comparten el tren de Q0.1; con un tren por eje (otro PLC o un módulo de posicionamiento) existe el LQR de los tres ejes.
+\item \textbf{Fidelidad}: repetir la medición con calibre en más poses, sobre todo con el carro Y arriba, y ajustar ese tramo del modelo para pasar de 82,3~\% a 95~\%.
+\item \textbf{Seguridad}: hacer que el pulsador «Stop» detenga el brazo también en modo automático.
+\item \textbf{Rampas}: agregar rampas de aceleración al tren de pulsos para subir la velocidad sin riesgo de perder pasos.
+\end{enumerate}

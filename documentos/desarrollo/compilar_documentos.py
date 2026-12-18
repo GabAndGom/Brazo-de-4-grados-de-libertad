@@ -35,6 +35,7 @@ DOCUMENTOS.update({
     'modelo-3d/informe/informe_cinematica_modelo_3d.tex': 'planta/modelo-3d/informe/informe_cinematica_modelo_3d.pdf',
     'documentacion/planos_isa/guia/guia_lectura_planos.tex': 'documentos/documentacion/planos_isa/guia_lectura_planos.pdf',
     'modelo-3d/levantamiento/planilla_mediciones.tex': None,
+    'informe_integral/informe_integral.tex': 'documentos/informe_integral_brazo_4gdl.pdf',
 })
 # copias que pide la guía 3 en otra carpeta (destino -> copia)
 COPIAS = {'documentos/laboratorios/lab01_auditoria/informe_lab01.pdf': 'documentos/documentacion/manuales_inversa/informe_1_auditoria_y_requerimientos.pdf'}

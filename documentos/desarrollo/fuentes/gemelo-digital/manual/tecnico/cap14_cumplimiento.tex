@@ -17,13 +17,13 @@ Plano eléctrico versión 2.0 & \cumple & \codigo{documentacion/planos\_isa/elec
 P\&ID con tags ISA-5.1 & \cumple & \codigo{documentacion/planos\_isa/pid/brazo\_pid\_v2.dwg}, lazos 100 a 104\\
 Mockups HMI y dashboard & \parcial & mockups del equipo en \codigo{database/mockups/}; la app y la página son la interfaz real\\
 \multicolumn{3}{@{}l}{\textbf{Laboratorio 3: Git y modelo de datos}}\\
-Repositorio estructurado, ramas y pull requests & \cumple & estructura según la guía 3, ramas \codigo{feature/*} y Pull Request \#1 en revisión\\
+Repositorio estructurado, ramas y pull requests & \cumple & estructura según la guía 3, ramas \codigo{feature/*} y 11 pull requests fusionados\\
 Modelo E-R normalizado en 3FN & \cumple & capítulo \ref{cap:datos}\\
 Scripts en \codigo{/database/scripts/} & \cumple & \codigo{brazo\_4gdl.sql} ejecutado en PostgreSQL 16.2, con registro de ejecución\\
 \multicolumn{3}{@{}l}{\textbf{Fase 2: modelado y backend}}\\
 Modelado y linealización del brazo & \cumple & capítulo \ref{cap:cinematica}: jacobiano y linealización con errores medidos\\
 Redes de Petri & \cumple & sección \ref{sec:petri}\\
-Triggers contra datos fuera de rango & \parcial & \codigo{verificar\_limites\_variables()} descarta el dato, registra la alerta y saca la planta de operación; probado en PostgreSQL 16.2\\
+Triggers contra datos fuera de rango & \cumple & \codigo{verificar\_limites\_variables()} descarta el dato, registra la alerta y saca la planta de operación; probado con inyecciones y con la operación real\\
 Gemelo validado en simulación & \cumple & capítulo \ref{cap:mediciones}\\
 \multicolumn{3}{@{}l}{\textbf{Fase 3: implementación}}\\
 Programa del PLC con PTO y comunicación & \cumple & capítulo \ref{cap:gemeloplc}\\
@@ -31,14 +31,15 @@ Comunicación PLC--PC por tramas binarias & \cumple & capítulo \ref{cap:ppi} (P
 Middleware en Python & \cumple & capítulo \ref{cap:aplicaciones}\\
 Control de acceso por roles & \cumple & sección \ref{sec:acceso}\\
 Lazo cerrado en el hardware & \falta & sin encoders: el brazo sigue en lazo abierto con supervisión discreta\\
-Telemetría en PostgreSQL y dashboard & \falta & diseño listo; falta conectar la app a la base\\
+Telemetría en PostgreSQL y dashboard & \cumple & \codigo{telemetria.py}, 27\,074 muestras reales, dashboard y API REST\\
+Control discreto en el PLC & \cumple & PI por interrupción de 25~ms verificado en lazo flotante (0~Hz de diferencia)\\
+Modbus y API REST & \cumple & pasarela Modbus TCP y API con tokens; prueba de estrés 20 de 20\\
 \bottomrule
 \end{longtable}
 \end{center}
 
 \section{Siguientes pasos}
 \begin{enumerate}
-\item Instalar PostgreSQL en la PC del laboratorio y agregar a la app el registro de telemetría.
 \item Implementar rampas en el PTO y subir la corriente de X e Y.
 \item Repetir la medición del error de posición de la garra en más poses (fidelidad de 82,3~\%).
 \item Agregar encoders (o el contador rápido HSC del PLC) para cerrar el lazo de posición.
